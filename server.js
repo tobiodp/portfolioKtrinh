@@ -84,6 +84,14 @@ const pool = mysql.createPool({
     if (colCheck[0].cnt === 0) {
       await pool.execute(`ALTER TABLE classes ADD COLUMN tuition_per_session INT NOT NULL DEFAULT 60000`);
     }
+    const [activeColCheck] = await pool.execute(`
+      SELECT COUNT(*) AS cnt
+      FROM INFORMATION_SCHEMA.COLUMNS
+      WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'users' AND COLUMN_NAME = 'is_active'
+    `);
+    if (activeColCheck[0].cnt === 0) {
+      await pool.execute(`ALTER TABLE users ADD COLUMN is_active TINYINT(1) NOT NULL DEFAULT 1`);
+    }
     await pool.execute(`
       CREATE TABLE IF NOT EXISTS attendance_records (
         id INT AUTO_INCREMENT PRIMARY KEY,
@@ -452,6 +460,9 @@ app.post('/api/auth/login', async (req, res) => {
     }
 
     const user = rows[0];
+    if (user.is_active === 0) {
+      return res.status(403).json({ error: 'Tài khoản này đang tạm khóa. Vui lòng liên hệ Cô Trinh.' });
+    }
     const match = await bcrypt.compare(password, user.password_hash);
     if (!match) {
       return res.status(401).json({ error: 'Mật khẩu không chính xác' });
@@ -660,6 +671,274 @@ app.delete('/api/classes/:classId/students/:studentId', authenticateToken, async
     if (req.user.role !== 'teacher') return res.status(403).json({ error: 'Chỉ giáo viên có quyền' });
     await pool.execute('DELETE FROM class_members WHERE class_id = ? AND student_id = ?', [req.params.classId, req.params.studentId]);
     res.json({ success: true, message: 'Đã xóa học sinh khỏi lớp' });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// ==================== TEACHER STUDENT ACCOUNT MANAGEMENT ====================
+async function sendStudentAccountEmail({ to, fullName, username, password, baseUrl, isReset = false }) {
+  try {
+    const loginUrl = `${baseUrl}/classroom.html`;
+    const subject = isReset
+      ? `[Lớp Học Cô Trinh] 🔑 Mật khẩu mới tài khoản Classroom của em ${fullName}`
+      : `[Lớp Học Cô Trinh] 🎓 Thông tin đăng nhập Classroom của em ${fullName}`;
+    const html = `
+      <div style="font-family: 'Segoe UI', Tahoma, sans-serif; line-height: 1.6; color: #3d312a; max-width: 580px; margin: 0 auto; padding: 24px; border: 2px solid #f7c5cc; border-radius: 18px; background: #faf6f0;">
+        <div style="text-align: center; border-bottom: 2px solid #f7c5cc; padding-bottom: 12px; margin-bottom: 16px;">
+          <h2 style="color: #e7786b; margin: 0; font-size: 22px;">🌸 LỚP HỌC CÔ TRINH</h2>
+          <p style="margin: 4px 0 0 0; font-size: 13px; color: #7e6857;">${isReset ? 'Cấp Lại Mật Khẩu Đăng Nhập' : 'Thông Tin Tài Khoản Học Tập'}</p>
+        </div>
+        <p>Chào em <strong>${fullName}</strong> và Quý Phụ huynh,</p>
+        <p>${isReset ? 'Cô Trinh vừa đặt lại mật khẩu đăng nhập Classroom cho em:' : 'Cô Trinh đã tạo tài khoản đăng nhập hệ thống Lớp Học Cô Trinh cho em:'}</p>
+        <div style="background: #ffffff; padding: 16px; border-radius: 14px; border: 1px solid #cde4dc; margin: 14px 0;">
+          <p style="margin: 4px 0;">👤 <strong>Tên đăng nhập:</strong> <code style="background:#faf6f0; padding:2px 6px; border-radius:6px; font-weight:bold;">${username}</code></p>
+          <p style="margin: 4px 0;">🔐 <strong>Mật khẩu:</strong> <code style="background:#faf6f0; padding:2px 6px; border-radius:6px; font-weight:bold; color:#e7786b;">${password}</code></p>
+          <p style="margin: 4px 0;">🔗 <strong>Link đăng nhập:</strong> <a href="${loginUrl}" style="color:#e7786b;">${loginUrl}</a></p>
+        </div>
+        <div style="text-align: center; margin: 18px 0;">
+          <a href="${loginUrl}" target="_blank" style="display: inline-block; background: #e7786b; color: #ffffff; font-weight: bold; padding: 11px 22px; border-radius: 12px; text-decoration: none; font-size: 14px;">
+            🚀 Đăng Nhập Classroom Ngay
+          </a>
+        </div>
+      </div>
+    `;
+    return await sendAppEmail({
+      to,
+      subject,
+      html,
+      logBody: `${isReset ? 'Đặt lại MK' : 'Cấp TK'} @${username}`
+    });
+  } catch (err) {
+    return { success: false, error: err.message };
+  }
+}
+
+function normalizeStudentUsername(raw, fallbackName = 'hocsinh') {
+  let clean = String(raw || '').trim().toLowerCase().replace(/[^a-z0-9._]/g, '');
+  if (!clean) {
+    const ascii = String(fallbackName || 'hocsinh')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/đ/g, 'd')
+      .replace(/Đ/g, 'd')
+      .toLowerCase()
+      .replace(/[^a-z0-9]/g, '')
+      .slice(0, 12) || 'hs';
+    clean = `${ascii}${Math.floor(10 + Math.random() * 89)}`;
+  }
+  return clean;
+}
+
+app.get('/api/teacher/students', authenticateToken, async (req, res) => {
+  try {
+    if (req.user.role !== 'teacher') return res.status(403).json({ error: 'Chỉ giáo viên có quyền' });
+    const [[users], [memberships]] = await Promise.all([
+      pool.execute(`
+        SELECT id, full_name, username, email, phone, is_active, created_at
+        FROM users
+        WHERE role = 'student'
+        ORDER BY created_at DESC, full_name ASC
+      `),
+      pool.execute(`
+        SELECT cm.student_id, c.id AS class_id, c.name AS class_name, c.color, c.grade
+        FROM class_members cm
+        JOIN classes c ON cm.class_id = c.id
+        WHERE c.teacher_id = ?
+        ORDER BY c.name ASC
+      `, [req.user.id])
+    ]);
+
+    const byStudent = {};
+    for (const m of memberships) {
+      if (!byStudent[m.student_id]) byStudent[m.student_id] = [];
+      byStudent[m.student_id].push({
+        id: m.class_id,
+        name: m.class_name,
+        color: m.color || '#E7786B',
+        grade: m.grade || ''
+      });
+    }
+
+    const students = users.map((u) => ({
+      ...u,
+      is_active: u.is_active === undefined || u.is_active === null ? 1 : Number(u.is_active),
+      classes: byStudent[u.id] || []
+    }));
+    res.json({ students });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.post('/api/teacher/students', authenticateToken, async (req, res) => {
+  try {
+    if (req.user.role !== 'teacher') return res.status(403).json({ error: 'Chỉ giáo viên có quyền' });
+    const { full_name, username, password, email, phone, class_ids, send_email, origin } = req.body || {};
+    const cleanName = String(full_name || '').trim();
+    if (!cleanName) return res.status(400).json({ error: 'Vui lòng nhập họ tên học sinh' });
+
+    const cleanUsername = normalizeStudentUsername(username, cleanName);
+    const rawPassword = password !== undefined && String(password).trim() !== '' ? String(password).trim() : '123456';
+    if (rawPassword.length < 4) return res.status(400).json({ error: 'Mật khẩu tối thiểu 4 ký tự' });
+
+    const [dup] = await pool.execute('SELECT id FROM users WHERE username = ?', [cleanUsername]);
+    if (dup.length > 0) {
+      return res.status(409).json({ error: `Tên đăng nhập "@${cleanUsername}" đã tồn tại. Hãy chọn tên khác.` });
+    }
+
+    const cleanEmail = email && String(email).trim() ? String(email).trim() : `${cleanUsername}@student.local`;
+    const cleanPhone = phone ? String(phone).trim() : '';
+    const hashed = await bcrypt.hash(rawPassword, 10);
+
+    const [ins] = await pool.execute(`
+      INSERT INTO users (role, full_name, username, email, phone, password_hash, is_active)
+      VALUES ('student', ?, ?, ?, ?, ?, 1)
+    `, [cleanName, cleanUsername, cleanEmail, cleanPhone, hashed]);
+    const studentId = ins.insertId;
+
+    const reqClassIds = Array.isArray(class_ids) ? class_ids.map((v) => parseInt(v, 10)).filter((v) => v > 0) : [];
+    if (reqClassIds.length > 0) {
+      const [teacherClasses] = await pool.query(
+        'SELECT id FROM classes WHERE teacher_id = ? AND id IN (?)',
+        [req.user.id, reqClassIds]
+      );
+      if (teacherClasses.length > 0) {
+        const vals = teacherClasses.map((c) => [c.id, studentId]);
+        await pool.query('INSERT IGNORE INTO class_members (class_id, student_id) VALUES ?', [vals]);
+      }
+    }
+
+    let emailSent = false;
+    if (send_email && !cleanEmail.endsWith('@student.local')) {
+      const baseUrl = String(origin || process.env.PUBLIC_URL || `${req.protocol}://${req.get('host')}`).replace(/\/+$/, '');
+      const mailRes = await sendStudentAccountEmail({
+        to: cleanEmail,
+        fullName: cleanName,
+        username: cleanUsername,
+        password: rawPassword,
+        baseUrl,
+        isReset: false
+      });
+      emailSent = !!(mailRes && mailRes.success && !mailRes.simulated);
+    }
+
+    res.json({
+      success: true,
+      student: { id: studentId, full_name: cleanName, username: cleanUsername, email: cleanEmail, phone: cleanPhone, is_active: 1 },
+      initialPassword: rawPassword,
+      emailSent,
+      message: `Đã cấp tài khoản @${cleanUsername} cho em ${cleanName}!`
+    });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.put('/api/teacher/students/:id', authenticateToken, async (req, res) => {
+  try {
+    if (req.user.role !== 'teacher') return res.status(403).json({ error: 'Chỉ giáo viên có quyền' });
+    const studentId = parseInt(req.params.id, 10);
+    const { full_name, username, email, phone, is_active, class_ids } = req.body || {};
+
+    const [rows] = await pool.execute("SELECT id, full_name, username, email, phone, is_active FROM users WHERE id = ? AND role = 'student'", [studentId]);
+    if (rows.length === 0) return res.status(404).json({ error: 'Không tìm thấy tài khoản học sinh' });
+    const cur = rows[0];
+
+    const nextName = full_name !== undefined ? String(full_name).trim() : cur.full_name;
+    if (!nextName) return res.status(400).json({ error: 'Họ tên không được để trống' });
+
+    const nextUsername = username !== undefined ? String(username).trim().toLowerCase().replace(/[^a-z0-9._]/g, '') : cur.username;
+    if (!nextUsername) return res.status(400).json({ error: 'Tên đăng nhập không hợp lệ' });
+
+    if (nextUsername !== cur.username) {
+      const [dup] = await pool.execute('SELECT id FROM users WHERE username = ? AND id != ?', [nextUsername, studentId]);
+      if (dup.length > 0) return res.status(409).json({ error: `Tên đăng nhập "@${nextUsername}" đã được sử dụng` });
+    }
+
+    const nextEmail = email !== undefined ? (String(email).trim() || `${nextUsername}@student.local`) : cur.email;
+    const nextPhone = phone !== undefined ? String(phone).trim() : (cur.phone || '');
+    const nextActive = is_active !== undefined ? (is_active === false || is_active === 0 || is_active === '0' ? 0 : 1) : Number(cur.is_active ?? 1);
+
+    await pool.execute(
+      'UPDATE users SET full_name = ?, username = ?, email = ?, phone = ?, is_active = ? WHERE id = ?',
+      [nextName, nextUsername, nextEmail, nextPhone, nextActive, studentId]
+    );
+
+    if (Array.isArray(class_ids)) {
+      const [ownedClasses] = await pool.execute('SELECT id FROM classes WHERE teacher_id = ?', [req.user.id]);
+      const ownedIds = ownedClasses.map((c) => c.id);
+      if (ownedIds.length > 0) {
+        const ownedSet = new Set(ownedIds);
+        const targetIds = class_ids.map((v) => parseInt(v, 10)).filter((v) => ownedSet.has(v));
+        await pool.query('DELETE FROM class_members WHERE student_id = ? AND class_id IN (?)', [studentId, ownedIds]);
+        if (targetIds.length > 0) {
+          await pool.query('INSERT IGNORE INTO class_members (class_id, student_id) VALUES ?', [targetIds.map((cid) => [cid, studentId])]);
+        }
+      }
+    }
+
+    res.json({ success: true, message: 'Đã cập nhật thông tin tài khoản học sinh!' });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.post('/api/teacher/students/:id/reset-password', authenticateToken, async (req, res) => {
+  try {
+    if (req.user.role !== 'teacher') return res.status(403).json({ error: 'Chỉ giáo viên có quyền' });
+    const studentId = parseInt(req.params.id, 10);
+    const { new_password, send_email, origin } = req.body || {};
+    const rawPwd = new_password && String(new_password).trim() ? String(new_password).trim() : '123456';
+    if (rawPwd.length < 4) return res.status(400).json({ error: 'Mật khẩu mới tối thiểu 4 ký tự' });
+
+    const [rows] = await pool.execute("SELECT id, full_name, username, email FROM users WHERE id = ? AND role = 'student'", [studentId]);
+    if (rows.length === 0) return res.status(404).json({ error: 'Không tìm thấy tài khoản học sinh' });
+    const st = rows[0];
+
+    const hashed = await bcrypt.hash(rawPwd, 10);
+    await pool.execute('UPDATE users SET password_hash = ? WHERE id = ?', [hashed, studentId]);
+
+    let emailSent = false;
+    if (send_email && st.email && !st.email.endsWith('@student.local')) {
+      const baseUrl = String(origin || process.env.PUBLIC_URL || `${req.protocol}://${req.get('host')}`).replace(/\/+$/, '');
+      const mailRes = await sendStudentAccountEmail({
+        to: st.email,
+        fullName: st.full_name,
+        username: st.username,
+        password: rawPwd,
+        baseUrl,
+        isReset: true
+      });
+      emailSent = !!(mailRes && mailRes.success && !mailRes.simulated);
+    }
+
+    res.json({
+      success: true,
+      username: st.username,
+      new_password: rawPwd,
+      emailSent,
+      message: `Đã đặt lại mật khẩu mới cho @${st.username}!`
+    });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.delete('/api/teacher/students/:id', authenticateToken, async (req, res) => {
+  try {
+    if (req.user.role !== 'teacher') return res.status(403).json({ error: 'Chỉ giáo viên có quyền' });
+    const studentId = parseInt(req.params.id, 10);
+    const [rows] = await pool.execute("SELECT id, full_name, username FROM users WHERE id = ? AND role = 'student'", [studentId]);
+    if (rows.length === 0) return res.status(404).json({ error: 'Không tìm thấy tài khoản học sinh' });
+
+    await Promise.all([
+      pool.execute('DELETE FROM class_members WHERE student_id = ?', [studentId]),
+      pool.execute('DELETE FROM submissions WHERE student_id = ?', [studentId])
+    ]);
+    await pool.execute("DELETE FROM users WHERE id = ? AND role = 'student'", [studentId]);
+
+    res.json({ success: true, message: `Đã xóa tài khoản học sinh @${rows[0].username}!` });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }

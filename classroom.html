@@ -139,7 +139,7 @@
 
   <!-- ==================== HEADER ==================== -->
   <header class="bg-white/85 backdrop-blur-lg border-b border-brand-pink/35 sticky top-0 z-40 shadow-[0_4px_20px_-10px_rgba(83,62,45,0.14)]">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
       
       <!-- Brand & Home Button -->
       <div class="flex items-center gap-3">
@@ -173,7 +173,7 @@
   </header>
 
   <!-- ==================== MAIN CONTAINER ==================== -->
-  <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-7">
+  <main class="flex-grow max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-7">
 
     <!-- ==================== 1. LOGIN SCREEN ==================== -->
     <section id="loginSection" class="max-w-md mx-auto my-10">
@@ -222,98 +222,159 @@
       </div>
     </section>
 
-    <!-- ==================== 2. TEACHER PORTAL ==================== -->
-    <section id="teacherPortal" class="hidden space-y-6">
-      
-      <!-- Teacher Stats Overview Cards -->
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4" id="teacherStatsCards">
-        <div class="bg-white/95 p-4 sm:p-5 rounded-2xl border border-brand-pink/40 card-elevated flex items-center justify-between gap-3 hover:-translate-y-0.5 transition-transform">
-          <div class="space-y-1">
-            <span class="text-xs text-brand-brownLight font-semibold">Lớp giảng dạy</span>
-            <p class="font-display font-extrabold text-2xl sm:text-3xl text-brand-brownDark tabular-nums" id="statClasses">0</p>
-          </div>
-          <div class="w-11 h-11 rounded-2xl bg-brand-cream border border-brand-pink/40 text-brand-brownDark flex items-center justify-center shrink-0">
-            <i data-lucide="book-open" class="w-5 h-5"></i>
-          </div>
-        </div>
-        <div class="bg-white/95 p-4 sm:p-5 rounded-2xl border border-brand-sage card-elevated flex items-center justify-between gap-3 hover:-translate-y-0.5 transition-transform">
-          <div class="space-y-1">
-            <span class="text-xs text-brand-brownLight font-semibold">Tổng số học sinh</span>
-            <p class="font-display font-extrabold text-2xl sm:text-3xl text-brand-sageDark tabular-nums" id="statStudents">0</p>
-          </div>
-          <div class="w-11 h-11 rounded-2xl bg-brand-sageSoft border border-brand-sage text-brand-sageDark flex items-center justify-center shrink-0">
-            <i data-lucide="users" class="w-5 h-5"></i>
-          </div>
-        </div>
-        <div class="bg-white/95 p-4 sm:p-5 rounded-2xl border border-brand-pink/50 card-elevated flex items-center justify-between gap-3 hover:-translate-y-0.5 transition-transform">
-          <div class="space-y-1">
-            <span class="text-xs text-brand-brownLight font-semibold">Bài tập đang giao</span>
-            <p class="font-display font-extrabold text-2xl sm:text-3xl text-brand-accent tabular-nums" id="statAssignments">0</p>
-          </div>
-          <div class="w-11 h-11 rounded-2xl bg-brand-pinkSoft border border-brand-pink text-brand-accent flex items-center justify-center shrink-0">
-            <i data-lucide="clipboard-list" class="w-5 h-5"></i>
-          </div>
-        </div>
-        <div class="bg-white/95 p-4 sm:p-5 rounded-2xl border border-amber-200 card-elevated flex items-center justify-between gap-3 hover:-translate-y-0.5 transition-transform">
-          <div class="space-y-1">
-            <span class="text-xs text-brand-brownLight font-semibold">Đăng ký mới từ web</span>
-            <p class="font-display font-extrabold text-2xl sm:text-3xl text-amber-600 tabular-nums" id="statLeads">0</p>
-          </div>
-          <div class="w-11 h-11 rounded-2xl bg-amber-50 border border-amber-200 text-amber-600 flex items-center justify-center shrink-0">
-            <i data-lucide="sparkles" class="w-5 h-5"></i>
-          </div>
-        </div>
+    <!-- ==================== 2. TEACHER PORTAL (ADMIN SIDEBAR LAYOUT) ==================== -->
+    <section id="teacherPortal" class="hidden space-y-5">
+
+      <!-- Mobile Admin Menu Bar (< lg) -->
+      <div class="lg:hidden bg-white/95 rounded-2xl p-3 border border-brand-pink/40 card-elevated flex items-center justify-between gap-3">
+        <button type="button" onclick="toggleAdminSidebar()" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-brand-accent to-brand-pinkDark text-white font-bold text-xs flex items-center gap-2 shadow-xs">
+          <i data-lucide="menu" class="w-4 h-4"></i>
+          <span>Menu Quản Trị</span>
+        </button>
+        <span id="mobileActiveTabLabel" class="text-xs font-extrabold text-brand-brownDark truncate">Lớp Học</span>
       </div>
 
-      <!-- Navigation Bar Tabs -->
-      <div class="bg-white/95 backdrop-blur rounded-2xl p-2.5 sm:p-3 border border-brand-pink/40 card-elevated flex flex-col xl:flex-row xl:items-center justify-between gap-3">
-        
-        <!-- Tabs -->
-        <div class="flex flex-wrap gap-1.5 sm:gap-2">
-          <button onclick="switchTeacherTab('classes')" id="tabBtn-classes" class="px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-brand-accent text-white shadow-md shadow-brand-accent/25 flex items-center gap-2 transition-all">
-            <i data-lucide="book-open" class="w-4 h-4"></i>
-            <span>Lớp Học</span>
-          </button>
-          <button onclick="switchTeacherTab('assignments')" id="tabBtn-assignments" class="px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-brand-cream/80 text-brand-brown hover:bg-brand-pinkSoft flex items-center gap-2 transition-all">
-            <i data-lucide="file-text" class="w-4 h-4"></i>
-            <span>Bài Tập & Chấm Điểm</span>
-          </button>
-          <button onclick="switchTeacherTab('schedules')" id="tabBtn-schedules" class="px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-brand-cream/80 text-brand-brown hover:bg-brand-pinkSoft flex items-center gap-2 transition-all">
-            <i data-lucide="calendar" class="w-4 h-4"></i>
-            <span>Lịch Dạy Tuần</span>
-          </button>
-          <button onclick="switchTeacherTab('leads')" id="tabBtn-leads" class="px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-brand-cream/80 text-brand-brown hover:bg-brand-pinkSoft flex items-center gap-2 transition-all">
-            <i data-lucide="user-check" class="w-4 h-4"></i>
-            <span>Phụ Huynh Đăng Ký</span>
-            <span id="leadBadgeCount" class="hidden px-1.5 py-0.5 rounded-full bg-amber-500 text-white text-[10px] font-extrabold leading-none">0</span>
-          </button>
-          <button onclick="switchTeacherTab('reminders')" id="tabBtn-reminders" class="px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-brand-cream/80 text-brand-brown hover:bg-brand-pinkSoft flex items-center gap-2 transition-all">
-            <i data-lucide="mail" class="w-4 h-4"></i>
-            <span>Nhắc Lịch & Email</span>
-          </button>
-          <button onclick="switchTeacherTab('tuition')" id="tabBtn-tuition" class="px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-brand-cream/80 text-brand-brown hover:bg-brand-pinkSoft flex items-center gap-2 transition-all">
-            <i data-lucide="calendar-check" class="w-4 h-4"></i>
-            <span>Điểm Danh & Học Phí</span>
-          </button>
-          <button onclick="switchTeacherTab('salary')" id="tabBtn-salary" class="px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-brand-cream/80 text-brand-brown hover:bg-brand-pinkSoft flex items-center gap-2 transition-all">
-            <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
-            <span>Thống Kê Lương</span>
-          </button>
-        </div>
+      <!-- Mobile Sidebar Drawer Backdrop -->
+      <div id="adminSidebarBackdrop" onclick="closeAdminSidebar()" class="hidden fixed inset-0 z-40 bg-black/45 backdrop-blur-xs lg:hidden"></div>
 
-        <!-- Quick Action on Top Bar -->
-        <div class="flex items-center gap-2 shrink-0">
-          <button onclick="openModal('createClassModal')" class="px-3.5 py-2.5 rounded-xl bg-brand-sageSoft text-brand-sageDark border border-brand-sage hover:bg-brand-sage font-bold text-xs flex items-center gap-1.5 transition-all">
-            <i data-lucide="plus-circle" class="w-4 h-4"></i>
-            <span>Tạo Lớp</span>
-          </button>
-          <button onclick="openModal('createAssignmentModal')" class="px-3.5 py-2.5 rounded-xl bg-gradient-to-r from-brand-accent to-brand-pinkDark text-white font-bold text-xs flex items-center gap-1.5 shadow-sm shadow-brand-accent/25 hover:opacity-95 transition-all">
-            <i data-lucide="plus" class="w-4 h-4"></i>
-            <span>Giao Bài Tập</span>
-          </button>
-        </div>
+      <!-- 2-Column Admin Shell -->
+      <div class="flex flex-col lg:flex-row gap-6 items-start">
 
-      </div>
+        <!-- Left Vertical Admin Sidebar -->
+        <aside id="adminSidebar" class="hidden fixed inset-y-0 left-0 z-50 w-72 p-3 lg:p-0 bg-brand-cream lg:bg-transparent lg:block lg:sticky lg:top-24 lg:w-64 xl:w-[272px] shrink-0 overflow-y-auto lg:overflow-visible max-h-screen lg:max-h-none">
+          <div class="bg-white/95 backdrop-blur rounded-3xl border border-brand-pink/45 card-elevated overflow-hidden">
+            <!-- Sidebar Header -->
+            <div class="px-4 py-3.5 bg-gradient-to-r from-brand-pinkSoft/90 via-brand-cream/80 to-brand-sageSoft/70 border-b border-brand-pink/30 flex items-center justify-between">
+              <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-brand-accent to-brand-pinkDark text-white flex items-center justify-center shadow-xs">
+                  <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+                </div>
+                <div>
+                  <p class="font-display font-extrabold text-sm text-brand-brownDark leading-tight">Quản Trị Lớp Học</p>
+                  <p class="text-[10px] font-semibold text-brand-brownLight">Admin Cô Trinh</p>
+                </div>
+              </div>
+              <button type="button" onclick="closeAdminSidebar()" class="lg:hidden p-1.5 rounded-lg text-brand-brownLight hover:bg-white">
+                <i data-lucide="x" class="w-4 h-4"></i>
+              </button>
+            </div>
+
+            <!-- Grouped Vertical Navigation -->
+            <nav class="p-3 space-y-4">
+              <!-- Group 1: Giảng dạy -->
+              <div class="space-y-1">
+                <p class="px-3 text-[10px] font-extrabold uppercase tracking-wider text-brand-brownLight/80 pb-1">Giảng dạy</p>
+                <button onclick="switchTeacherTab('classes')" id="tabBtn-classes" class="w-full px-3.5 py-2.5 rounded-xl text-xs sm:text-[13px] font-bold bg-gradient-to-r from-brand-accent to-brand-pinkDark text-white shadow-md shadow-brand-accent/25 flex items-center gap-2.5 transition-all text-left">
+                  <i data-lucide="book-open" class="w-4 h-4 shrink-0"></i>
+                  <span>Lớp Học</span>
+                </button>
+                <button onclick="switchTeacherTab('students')" id="tabBtn-students" class="w-full px-3.5 py-2.5 rounded-xl text-xs sm:text-[13px] font-bold text-brand-brown hover:bg-brand-pinkSoft/70 flex items-center gap-2.5 transition-all text-left">
+                  <i data-lucide="users" class="w-4 h-4 shrink-0"></i>
+                  <span>Học Sinh</span>
+                </button>
+                <button onclick="switchTeacherTab('assignments')" id="tabBtn-assignments" class="w-full px-3.5 py-2.5 rounded-xl text-xs sm:text-[13px] font-bold text-brand-brown hover:bg-brand-pinkSoft/70 flex items-center gap-2.5 transition-all text-left">
+                  <i data-lucide="file-text" class="w-4 h-4 shrink-0"></i>
+                  <span>Bài Tập & Chấm Điểm</span>
+                </button>
+                <button onclick="switchTeacherTab('schedules')" id="tabBtn-schedules" class="w-full px-3.5 py-2.5 rounded-xl text-xs sm:text-[13px] font-bold text-brand-brown hover:bg-brand-pinkSoft/70 flex items-center gap-2.5 transition-all text-left">
+                  <i data-lucide="calendar" class="w-4 h-4 shrink-0"></i>
+                  <span>Lịch Dạy Tuần</span>
+                </button>
+              </div>
+
+              <!-- Group 2: Tài chính & Học phí -->
+              <div class="space-y-1 pt-2 border-t border-brand-pink/25">
+                <p class="px-3 text-[10px] font-extrabold uppercase tracking-wider text-brand-brownLight/80 pb-1">Tài chính & Học phí</p>
+                <button onclick="switchTeacherTab('tuition')" id="tabBtn-tuition" class="w-full px-3.5 py-2.5 rounded-xl text-xs sm:text-[13px] font-bold text-brand-brown hover:bg-brand-pinkSoft/70 flex items-center gap-2.5 transition-all text-left">
+                  <i data-lucide="calendar-check" class="w-4 h-4 shrink-0"></i>
+                  <span>Điểm Danh & Học Phí</span>
+                </button>
+                <button onclick="switchTeacherTab('salary')" id="tabBtn-salary" class="w-full px-3.5 py-2.5 rounded-xl text-xs sm:text-[13px] font-bold text-brand-brown hover:bg-brand-pinkSoft/70 flex items-center gap-2.5 transition-all text-left">
+                  <i data-lucide="bar-chart-3" class="w-4 h-4 shrink-0"></i>
+                  <span>Thống Kê Lương</span>
+                </button>
+              </div>
+
+              <!-- Group 3: Liên hệ & Thông báo -->
+              <div class="space-y-1 pt-2 border-t border-brand-pink/25">
+                <p class="px-3 text-[10px] font-extrabold uppercase tracking-wider text-brand-brownLight/80 pb-1">Liên hệ & Thông báo</p>
+                <button onclick="switchTeacherTab('leads')" id="tabBtn-leads" class="w-full px-3.5 py-2.5 rounded-xl text-xs sm:text-[13px] font-bold text-brand-brown hover:bg-brand-pinkSoft/70 flex items-center justify-between gap-2 transition-all text-left">
+                  <span class="flex items-center gap-2.5 min-w-0">
+                    <i data-lucide="user-check" class="w-4 h-4 shrink-0"></i>
+                    <span class="truncate">Phụ Huynh Đăng Ký</span>
+                  </span>
+                  <span id="leadBadgeCount" class="hidden px-1.5 py-0.5 rounded-full bg-amber-500 text-white text-[10px] font-extrabold leading-none shrink-0">0</span>
+                </button>
+                <button onclick="switchTeacherTab('reminders')" id="tabBtn-reminders" class="w-full px-3.5 py-2.5 rounded-xl text-xs sm:text-[13px] font-bold text-brand-brown hover:bg-brand-pinkSoft/70 flex items-center gap-2.5 transition-all text-left">
+                  <i data-lucide="mail" class="w-4 h-4 shrink-0"></i>
+                  <span>Nhắc Lịch & Email</span>
+                </button>
+              </div>
+
+              <!-- Quick Actions -->
+              <div class="space-y-2 pt-3 border-t border-brand-pink/25">
+                <p class="px-1 text-[10px] font-extrabold uppercase tracking-wider text-brand-brownLight/80">Thao tác nhanh</p>
+                <div class="grid grid-cols-2 gap-2">
+                  <button onclick="openModal('createClassModal'); closeAdminSidebar();" class="px-2.5 py-2 rounded-xl bg-brand-sageSoft text-brand-sageDark border border-brand-sage hover:bg-brand-sage font-bold text-[11px] flex items-center justify-center gap-1 transition-all">
+                    <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i>
+                    <span>Tạo Lớp</span>
+                  </button>
+                  <button onclick="openModal('createAssignmentModal'); closeAdminSidebar();" class="px-2.5 py-2 rounded-xl bg-brand-pinkSoft text-brand-accent border border-brand-pink hover:bg-brand-pink font-bold text-[11px] flex items-center justify-center gap-1 transition-all">
+                    <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                    <span>Giao Bài</span>
+                  </button>
+                </div>
+                <button onclick="openCreateStudentAccountModal(); closeAdminSidebar();" class="w-full px-3 py-2 rounded-xl bg-brand-cream hover:bg-brand-pinkSoft border border-brand-pink/40 text-brand-brownDark font-bold text-[11px] flex items-center justify-center gap-1.5 transition-all">
+                  <i data-lucide="user-plus" class="w-3.5 h-3.5 text-brand-accent"></i>
+                  <span>+ Cấp Tài Khoản Học Sinh</span>
+                </button>
+              </div>
+            </nav>
+          </div>
+        </aside>
+
+        <!-- Right Main Content Area -->
+        <div class="flex-1 min-w-0 w-full space-y-6">
+
+          <!-- Teacher Stats Overview Cards -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-4" id="teacherStatsCards">
+            <div class="bg-white/95 p-4 sm:p-5 rounded-2xl border border-brand-pink/40 card-elevated flex items-center justify-between gap-3 hover:-translate-y-0.5 transition-transform">
+              <div class="space-y-1">
+                <span class="text-xs text-brand-brownLight font-semibold">Lớp giảng dạy</span>
+                <p class="font-display font-extrabold text-2xl sm:text-3xl text-brand-brownDark tabular-nums" id="statClasses">0</p>
+              </div>
+              <div class="w-11 h-11 rounded-2xl bg-brand-cream border border-brand-pink/40 text-brand-brownDark flex items-center justify-center shrink-0">
+                <i data-lucide="book-open" class="w-5 h-5"></i>
+              </div>
+            </div>
+            <div class="bg-white/95 p-4 sm:p-5 rounded-2xl border border-brand-sage card-elevated flex items-center justify-between gap-3 hover:-translate-y-0.5 transition-transform">
+              <div class="space-y-1">
+                <span class="text-xs text-brand-brownLight font-semibold">Tổng số học sinh</span>
+                <p class="font-display font-extrabold text-2xl sm:text-3xl text-brand-sageDark tabular-nums" id="statStudents">0</p>
+              </div>
+              <div class="w-11 h-11 rounded-2xl bg-brand-sageSoft border border-brand-sage text-brand-sageDark flex items-center justify-center shrink-0">
+                <i data-lucide="users" class="w-5 h-5"></i>
+              </div>
+            </div>
+            <div class="bg-white/95 p-4 sm:p-5 rounded-2xl border border-brand-pink/50 card-elevated flex items-center justify-between gap-3 hover:-translate-y-0.5 transition-transform">
+              <div class="space-y-1">
+                <span class="text-xs text-brand-brownLight font-semibold">Bài tập đang giao</span>
+                <p class="font-display font-extrabold text-2xl sm:text-3xl text-brand-accent tabular-nums" id="statAssignments">0</p>
+              </div>
+              <div class="w-11 h-11 rounded-2xl bg-brand-pinkSoft border border-brand-pink text-brand-accent flex items-center justify-center shrink-0">
+                <i data-lucide="clipboard-list" class="w-5 h-5"></i>
+              </div>
+            </div>
+            <div class="bg-white/95 p-4 sm:p-5 rounded-2xl border border-amber-200 card-elevated flex items-center justify-between gap-3 hover:-translate-y-0.5 transition-transform">
+              <div class="space-y-1">
+                <span class="text-xs text-brand-brownLight font-semibold">Đăng ký mới từ web</span>
+                <p class="font-display font-extrabold text-2xl sm:text-3xl text-amber-600 tabular-nums" id="statLeads">0</p>
+              </div>
+              <div class="w-11 h-11 rounded-2xl bg-amber-50 border border-amber-200 text-amber-600 flex items-center justify-center shrink-0">
+                <i data-lucide="sparkles" class="w-5 h-5"></i>
+              </div>
+            </div>
+          </div>
 
       <!-- Tab Content: Classes Management -->
       <div id="teacherTab-classes" class="space-y-4">
@@ -323,6 +384,70 @@
         </div>
         <div id="classesList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           <!-- Rendered by JS -->
+        </div>
+      </div>
+
+      <!-- Tab Content: Student Accounts Management -->
+      <div id="teacherTab-students" class="hidden space-y-5">
+        <div class="bg-white/95 rounded-3xl p-5 sm:p-7 border border-brand-pink/40 card-elevated space-y-5">
+          <!-- Header & Action -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-brand-pink/25">
+            <div>
+              <h2 class="font-display font-extrabold text-xl text-brand-brownDark flex items-center gap-2.5">
+                <span class="w-9 h-9 rounded-xl bg-brand-sageSoft border border-brand-sage text-brand-sageDark flex items-center justify-center shadow-xs">
+                  <i data-lucide="users" class="w-5 h-5"></i>
+                </span>
+                <span>Quản Lý Tài Khoản Học Sinh</span>
+              </h2>
+              <p class="text-xs text-brand-brownLight mt-1">Cấp tài khoản mới, xếp lớp nhanh, đặt lại mật khẩu, tạm khóa hoặc gửi thông tin đăng nhập qua Zalo / Email</p>
+            </div>
+            <button onclick="openCreateStudentAccountModal()" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-brand-accent to-brand-pinkDark text-white font-bold text-xs sm:text-sm shadow-sm shadow-brand-accent/25 hover:opacity-95 flex items-center gap-1.5 shrink-0 transition-all">
+              <i data-lucide="user-plus" class="w-4 h-4"></i>
+              <span>+ Cấp Tài Khoản Mới</span>
+            </button>
+          </div>
+
+          <!-- Compact KPI Badges + Search / Class Filter -->
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div class="flex flex-wrap gap-2">
+              <span class="px-3 py-1.5 rounded-xl bg-brand-cream border border-brand-pink/40 text-xs font-bold text-brand-brownDark tabular-nums">
+                Tổng học sinh: <strong id="saStatTotal" class="text-brand-accent">0</strong>
+              </span>
+              <span class="px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-bold text-emerald-800 tabular-nums">
+                Đang hoạt động: <strong id="saStatActive">0</strong>
+              </span>
+              <span class="px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-xs font-bold text-amber-800 tabular-nums">
+                Chưa xếp lớp: <strong id="saStatUnassigned">0</strong>
+              </span>
+            </div>
+
+            <div class="flex flex-wrap sm:flex-nowrap items-center gap-2 flex-grow lg:max-w-lg">
+              <div class="relative flex-grow">
+                <i data-lucide="search" class="w-3.5 h-3.5 text-brand-brownLight absolute left-3 top-1/2 -translate-y-1/2"></i>
+                <input type="text" id="studentSearchInput" oninput="renderStudentAccountsTable()" placeholder="Tìm theo tên, @username, SĐT, email..." class="w-full pl-8 pr-3 py-2 rounded-xl bg-brand-cream/80 border border-brand-pink/50 text-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-accent">
+              </div>
+              <select id="studentClassFilterSelect" onchange="renderStudentAccountsTable()" class="px-3 py-2 rounded-xl bg-brand-cream/80 border border-brand-pink/50 text-xs font-bold text-brand-brownDark">
+                <option value="">Tất cả lớp</option>
+                <option value="unassigned">Chưa xếp lớp</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Student Accounts Table -->
+          <div class="overflow-x-auto rounded-2xl border border-brand-pink/35 bg-white">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-brand-cream/90 font-bold text-brand-brownDark border-b border-brand-pink/30 text-[11px] uppercase tracking-wider">
+                <tr>
+                  <th class="p-3.5">Học sinh & Tài khoản</th>
+                  <th class="p-3.5">Email & SĐT</th>
+                  <th class="p-3.5">Lớp đang học</th>
+                  <th class="p-3.5 text-center">Trạng thái</th>
+                  <th class="p-3.5 text-right">Thao tác</th>
+                </tr>
+              </thead>
+              <tbody id="teacherStudentsAccountBody" class="divide-y divide-brand-pink/20"></tbody>
+            </table>
+          </div>
         </div>
       </div>
 
@@ -363,7 +488,7 @@
             <span>Thêm Buổi Dạy</span>
           </button>
         </div>
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4" id="teacherScheduleGrid">
+        <div class="space-y-4" id="teacherScheduleGrid">
           <!-- Rendered by JS -->
         </div>
       </div>
@@ -866,6 +991,9 @@
               </table>
             </div>
           </div>
+        </div>
+      </div>
+
         </div>
       </div>
 
@@ -1470,6 +1598,123 @@
     </div>
   </div>
 
+  <!-- Modal: Create / Edit Student Account (Teacher) -->
+  <div id="studentAccountModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 space-y-4 shadow-2xl relative max-h-[92vh] overflow-y-auto modal-card border border-brand-pink/40">
+      <button onclick="closeModal('studentAccountModal')" class="absolute top-4 right-4 p-2 text-gray-400 hover:text-brand-brownDark hover:bg-brand-cream rounded-full transition-colors">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+      <div>
+        <h3 class="font-display font-extrabold text-lg text-brand-brownDark" id="saModalTitle">Cấp Tài Khoản Học Sinh Mới</h3>
+        <p class="text-xs text-brand-brownLight" id="saModalSub">Điền thông tin học sinh và chọn lớp học tham gia</p>
+      </div>
+
+      <!-- Success Card right after creating account -->
+      <div id="saCreatedSuccessBox" class="hidden p-4 rounded-2xl bg-emerald-50 border border-emerald-300 space-y-2.5 text-xs">
+        <p class="font-bold text-emerald-900 flex items-center gap-1.5">✅ Đã cấp tài khoản thành công!</p>
+        <div class="bg-white p-3 rounded-xl border border-emerald-200 space-y-1 text-brand-brownDark">
+          <p>Học sinh: <strong id="saCreatedName"></strong></p>
+          <p>Tên đăng nhập: <strong id="saCreatedUsername" class="font-mono text-brand-accent"></strong></p>
+          <p>Mật khẩu: <strong id="saCreatedPassword" class="font-mono text-emerald-700"></strong></p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="copyLastCreatedAccountZalo()" class="px-3.5 py-2 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700 flex items-center gap-1.5">
+            <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
+            <span>Copy Tin Nhắn Zalo Cấp Tài Khoản</span>
+          </button>
+          <button type="button" onclick="closeModal('studentAccountModal')" class="px-3.5 py-2 rounded-xl bg-white border border-emerald-300 text-emerald-800 font-bold">Đóng</button>
+        </div>
+      </div>
+
+      <form id="saForm" onsubmit="handleSaveStudentAccount(event)" class="space-y-3 text-xs">
+        <input type="hidden" id="saStudentId">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold text-brand-brownDark mb-1">Họ tên học sinh *</label>
+            <input type="text" id="saFullName" required oninput="onSaFullNameInput()" placeholder="VD: Nguyễn Minh Anh" class="w-full px-3 py-2.5 rounded-xl bg-brand-cream border border-brand-pink/50">
+          </div>
+          <div>
+            <label class="block font-bold text-brand-brownDark mb-1">Tên đăng nhập *</label>
+            <input type="text" id="saUsername" required oninput="saUsernameTouched = true" placeholder="VD: minhanh7" class="w-full px-3 py-2.5 rounded-xl bg-brand-cream border border-brand-pink/50 font-mono">
+          </div>
+        </div>
+
+        <div id="saPasswordWrap">
+          <label class="block font-bold text-brand-brownDark mb-1">Mật khẩu khởi tạo *</label>
+          <div class="flex gap-2">
+            <input type="text" id="saPassword" value="123456" minlength="4" class="w-full px-3 py-2.5 rounded-xl bg-brand-cream border border-brand-pink/50 font-mono font-bold">
+            <button type="button" onclick="generateRandomSimplePwd('saPassword')" class="px-3 py-2 rounded-xl bg-brand-sageSoft border border-brand-sage text-brand-sageDark font-bold shrink-0 hover:bg-brand-sage">Ngẫu nhiên</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold text-brand-brownDark mb-1">Email phụ huynh / HS</label>
+            <input type="email" id="saEmail" placeholder="VD: phuhuynh@gmail.com" class="w-full px-3 py-2.5 rounded-xl bg-brand-cream border border-brand-pink/50">
+          </div>
+          <div>
+            <label class="block font-bold text-brand-brownDark mb-1">Số điện thoại / Zalo</label>
+            <input type="text" id="saPhone" placeholder="VD: 0905xxxxxx" class="w-full px-3 py-2.5 rounded-xl bg-brand-cream border border-brand-pink/50">
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-bold text-brand-brownDark mb-1.5">Xếp vào lớp học</label>
+          <div id="saClassesWrap" class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-36 overflow-y-auto p-2.5 rounded-2xl bg-brand-cream/60 border border-brand-pink/35"></div>
+        </div>
+
+        <label id="saSendEmailWrap" class="flex items-center gap-2 text-xs text-brand-brownDark cursor-pointer pt-1">
+          <input type="checkbox" id="saSendEmail" class="rounded text-brand-accent">
+          <span>Gửi Email thông tin tài khoản ngay (nếu có nhập Email thật)</span>
+        </label>
+
+        <button type="submit" id="saSubmitBtn" class="w-full py-3 rounded-xl bg-gradient-to-r from-brand-accent to-brand-pinkDark text-white font-bold text-sm shadow-sm hover:opacity-95 transition-all">
+          Lưu Tài Khoản Học Sinh
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Reset Student Password -->
+  <div id="resetStudentPwdModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl relative modal-card border border-brand-pink/40">
+      <button onclick="closeModal('resetStudentPwdModal')" class="absolute top-4 right-4 p-2 text-gray-400 hover:text-brand-brownDark hover:bg-brand-cream rounded-full transition-colors">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+      <div>
+        <h3 class="font-display font-extrabold text-lg text-brand-brownDark">Đặt Lại Mật Khẩu Học Sinh</h3>
+        <p class="text-xs font-semibold text-brand-accent mt-0.5" id="rpStudentInfo"></p>
+      </div>
+
+      <div id="rpSuccessBox" class="hidden p-4 rounded-2xl bg-emerald-50 border border-emerald-300 space-y-2.5 text-xs">
+        <p class="font-bold text-emerald-900">✅ Đã đổi mật khẩu thành công!</p>
+        <p>Tài khoản: <strong id="rpSuccessUsername" class="font-mono"></strong> • Mật khẩu mới: <strong id="rpSuccessPassword" class="font-mono text-emerald-700"></strong></p>
+        <button type="button" onclick="copyLastResetPwdZalo()" class="w-full py-2 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700 flex items-center justify-center gap-1.5">
+          <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
+          <span>Copy Tin Nhắn Zalo Gửi Mật Khẩu Mới</span>
+        </button>
+      </div>
+
+      <form onsubmit="handleResetStudentPwd(event)" class="space-y-3 text-xs">
+        <input type="hidden" id="rpStudentId">
+        <div>
+          <label class="block font-bold text-brand-brownDark mb-1">Mật khẩu mới *</label>
+          <div class="flex gap-2">
+            <input type="text" id="rpNewPassword" required minlength="4" value="123456" class="w-full px-3 py-2.5 rounded-xl bg-brand-cream border border-brand-pink/50 font-mono font-bold">
+            <button type="button" onclick="generateRandomSimplePwd('rpNewPassword')" class="px-3 py-2 rounded-xl bg-brand-sageSoft border border-brand-sage text-brand-sageDark font-bold shrink-0 hover:bg-brand-sage">Ngẫu nhiên</button>
+          </div>
+        </div>
+        <label class="flex items-center gap-2 text-xs text-brand-brownDark cursor-pointer">
+          <input type="checkbox" id="rpSendEmail" class="rounded text-brand-accent">
+          <span>Gửi Email báo mật khẩu mới cho học sinh/phụ huynh</span>
+        </label>
+        <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-brand-accent to-brand-pinkDark text-white font-bold text-sm hover:opacity-95 shadow-sm">
+          Xác Nhận Đổi Mật Khẩu
+        </button>
+      </form>
+    </div>
+  </div>
+
 
   <!-- ==================== JAVASCRIPT LOGIC ==================== -->
   <script>
@@ -1639,22 +1884,62 @@
     }
 
     // ==================== TEACHER FUNCTIONS ====================
+    const TEACHER_TAB_LABELS = {
+      classes: 'Lớp Học',
+      students: 'Quản Lý Học Sinh',
+      assignments: 'Bài Tập & Chấm Điểm',
+      schedules: 'Lịch Dạy Tuần',
+      leads: 'Phụ Huynh Đăng Ký',
+      reminders: 'Nhắc Lịch & Email',
+      tuition: 'Điểm Danh & Học Phí',
+      salary: 'Thống Kê Lương'
+    };
+
+    function toggleAdminSidebar() {
+      const aside = document.getElementById('adminSidebar');
+      const backdrop = document.getElementById('adminSidebarBackdrop');
+      if (!aside) return;
+      const isClosed = aside.classList.contains('hidden');
+      if (isClosed) {
+        aside.classList.remove('hidden');
+        if (backdrop) backdrop.classList.remove('hidden');
+      } else {
+        aside.classList.add('hidden');
+        if (backdrop) backdrop.classList.add('hidden');
+      }
+    }
+
+    function closeAdminSidebar() {
+      const aside = document.getElementById('adminSidebar');
+      const backdrop = document.getElementById('adminSidebarBackdrop');
+      if (aside) aside.classList.add('hidden');
+      if (backdrop) backdrop.classList.add('hidden');
+    }
+
     function switchTeacherTab(tab) {
-      ['classes', 'assignments', 'schedules', 'leads', 'reminders', 'tuition', 'salary'].forEach(t => {
+      const inactiveCls = ['text-brand-brown', 'hover:bg-brand-pinkSoft/70'];
+      const activeCls = ['bg-gradient-to-r', 'from-brand-accent', 'to-brand-pinkDark', 'text-white', 'shadow-md', 'shadow-brand-accent/25'];
+
+      ['classes', 'students', 'assignments', 'schedules', 'leads', 'reminders', 'tuition', 'salary'].forEach(t => {
         document.getElementById(`teacherTab-${t}`).classList.add('hidden');
         const btn = document.getElementById(`tabBtn-${t}`);
         if (btn) {
-          btn.classList.remove('bg-brand-accent', 'text-white', 'shadow-md', 'shadow-brand-accent/25');
-          btn.classList.add('bg-brand-cream/80', 'text-brand-brown');
+          btn.classList.remove(...activeCls);
+          btn.classList.add(...inactiveCls);
         }
       });
       document.getElementById(`teacherTab-${tab}`).classList.remove('hidden');
       const activeBtn = document.getElementById(`tabBtn-${tab}`);
       if (activeBtn) {
-        activeBtn.classList.remove('bg-brand-cream/80', 'text-brand-brown');
-        activeBtn.classList.add('bg-brand-accent', 'text-white', 'shadow-md', 'shadow-brand-accent/25');
+        activeBtn.classList.remove(...inactiveCls);
+        activeBtn.classList.add(...activeCls);
       }
 
+      const mobLabel = document.getElementById('mobileActiveTabLabel');
+      if (mobLabel) mobLabel.innerText = TEACHER_TAB_LABELS[tab] || tab;
+      closeAdminSidebar();
+
+      if (tab === 'students') loadTeacherStudentAccounts();
       if (tab === 'schedules') loadTeacherSchedules();
       if (tab === 'leads') loadTeacherLeads();
       if (tab === 'reminders') {
@@ -2182,39 +2467,216 @@
       }
     }
 
-    // ==================== SCHEDULES (TEACHER) ====================
+    // ==================== SCHEDULES (SHARED 3-SHIFT x 7-DAY MATRIX) ====================
+    function getScheduleMinutes(timeStr) {
+      const parts = String(timeStr || '00:00').split(':');
+      return (parseInt(parts[0], 10) || 0) * 60 + (parseInt(parts[1], 10) || 0);
+    }
+
+    function getScheduleShiftKey(startTime) {
+      const mins = getScheduleMinutes(startTime);
+      if (mins < 12 * 60) return 'morning';
+      if (mins < 17 * 60 + 30) return 'afternoon';
+      return 'evening';
+    }
+
+    function renderScheduleSessionCard(s, isTeacher) {
+      const color = s.color || '#E7786B';
+      const startStr = String(s.start_time || '').substring(0, 5);
+      const endStr = String(s.end_time || '').substring(0, 5);
+      const caBadge = s._dayCount >= 2
+        ? `<span class="px-1.5 py-0.5 rounded-md bg-amber-100 border border-amber-300 text-amber-900 text-[10px] font-extrabold shrink-0">Ca ${s._caIndex}</span>`
+        : '';
+
+      if (isTeacher) {
+        return `
+          <div class="p-2.5 rounded-xl bg-white border border-brand-pink/40 shadow-xs space-y-1.5 relative group hover:shadow-sm transition-all" style="border-left: 4px solid ${color};">
+            <button type="button" onclick="deleteSchedule(${s.id})" class="absolute top-1.5 right-1.5 w-5 h-5 rounded-full bg-red-50 text-red-500 hover:bg-red-100 flex items-center justify-center md:opacity-0 md:group-hover:opacity-100 transition-opacity" title="Xóa buổi dạy">
+              <i data-lucide="x" class="w-3 h-3"></i>
+            </button>
+            <div class="flex flex-wrap items-center gap-1 pr-5">
+              ${caBadge}
+              <span class="text-[10px] font-extrabold text-brand-brownDark bg-brand-cream px-1.5 py-0.5 rounded-md tabular-nums">⏰ ${startStr} - ${endStr}</span>
+            </div>
+            <p class="font-bold text-xs text-brand-brownDark leading-snug">${escapeHtml(s.class_name)}</p>
+            <div class="flex flex-wrap items-center justify-between gap-1 text-[10px] text-brand-brownLight pt-1 border-t border-brand-pink/20">
+              <span class="truncate max-w-[115px]" title="${escapeHtml(s.room_location || 'Tại nhà cô')}">📍 ${escapeHtml(s.room_location || 'Tại nhà cô')}</span>
+              ${s.student_count !== undefined ? `<span class="font-bold text-brand-sageDark">${s.student_count} HS</span>` : ''}
+            </div>
+          </div>
+        `;
+      }
+
+      const roomText = escapeHtml(s.room_location || 'Tại nhà cô Trinh (Hòa Tiến)');
+      const teacherText = escapeHtml(s.teacher_name || 'Cô Trinh');
+      return `
+        <div class="p-2.5 rounded-xl bg-white border border-brand-pink/40 shadow-xs space-y-1.5 hover:shadow-sm transition-all" style="border-left: 4px solid ${color};">
+          <div class="flex flex-wrap items-center gap-1">
+            ${caBadge}
+            <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-brand-cream text-[10px] font-extrabold text-brand-brownDark tabular-nums">
+              <i data-lucide="clock" class="w-3 h-3 text-brand-accent"></i>
+              <span>${startStr} - ${endStr}</span>
+            </span>
+          </div>
+          <h5 class="font-bold text-xs text-brand-brownDark leading-snug">${escapeHtml(s.class_name)}</h5>
+          <div class="space-y-0.5 text-[10px] text-brand-brownLight pt-1 border-t border-brand-pink/20">
+            <p class="leading-tight">
+              📍 <a href="https://www.google.com/maps/place/15%C2%B057'04.6%22N+108%C2%B008'03.7%22E/@15.9512692,108.1317826,17z" target="_blank" class="font-semibold underline text-brand-accent hover:text-brand-brownDark" title="Xem trên Google Maps">${roomText}</a>
+            </p>
+            <p class="leading-tight">👩‍🏫 <strong class="text-brand-brownDark">${teacherText}</strong></p>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderWeeklySessionTimetable(schedules, { isTeacher }) {
+      const weekDays = ['Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7', 'Chủ Nhật'];
+      const jsDayNames = ['Chủ Nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'];
+      const todayName = jsDayNames[new Date().getDay()];
+      const shifts = [
+        { key: 'morning', icon: '☀️', label: 'Sáng', range: '06:00 – 11:59', rowBg: 'bg-amber-50/35', badgeCls: 'bg-amber-100 text-amber-900 border-amber-200' },
+        { key: 'afternoon', icon: '🌤️', label: 'Chiều', range: '12:00 – 17:29', rowBg: 'bg-sky-50/30', badgeCls: 'bg-sky-100 text-sky-900 border-sky-200' },
+        { key: 'evening', icon: '🌙', label: 'Tối', range: '17:30 – 22:00', rowBg: 'bg-indigo-50/30', badgeCls: 'bg-indigo-100 text-indigo-900 border-indigo-200' }
+      ];
+
+      // Group chronologically per day first so Ca 1, Ca 2 numbering is always in exact time order
+      const byDay = {};
+      const byDayShift = {};
+      weekDays.forEach(d => {
+        byDay[d] = [];
+        byDayShift[d] = { morning: [], afternoon: [], evening: [] };
+      });
+      (schedules || []).forEach(s => {
+        const dKey = byDay[s.day_of_week] ? s.day_of_week : 'Thứ 2';
+        byDay[dKey].push({ ...s });
+      });
+      weekDays.forEach(d => {
+        byDay[d].sort((a, b) => getScheduleMinutes(a.start_time) - getScheduleMinutes(b.start_time));
+        const total = byDay[d].length;
+        byDay[d].forEach((s, idx) => {
+          s._caIndex = idx + 1;
+          s._dayCount = total;
+          const sh = getScheduleShiftKey(s.start_time);
+          byDayShift[d][sh].push(s);
+        });
+      });
+
+      const headerColsHtml = weekDays.map(day => {
+        const isToday = day === todayName;
+        const isWeekend = day === 'Thứ 7' || day === 'Chủ Nhật';
+        const cnt = byDay[day].length;
+        return `
+          <th class="p-2.5 border-l border-brand-pink/30 align-middle min-w-[125px] ${isToday ? 'bg-brand-pinkSoft/85' : 'bg-brand-cream/85'}">
+            <div class="flex items-center justify-between gap-1">
+              <span class="font-display font-extrabold text-xs ${isToday ? 'text-brand-accent' : (isWeekend ? 'text-rose-700' : 'text-brand-brownDark')}">${day}</span>
+              ${isToday
+                ? `<span class="px-1.5 py-0.5 rounded-full bg-brand-accent text-white text-[9px] font-extrabold">Hôm nay</span>`
+                : (cnt >= 2
+                    ? `<span class="px-1.5 py-0.5 rounded-full bg-amber-100 border border-amber-300 text-amber-900 text-[9px] font-extrabold">${cnt} buổi</span>`
+                    : (cnt === 1
+                        ? `<span class="px-1.5 py-0.5 rounded-full bg-brand-sageSoft text-brand-sageDark text-[9px] font-bold">1 buổi</span>`
+                        : `<span class="text-[9px] text-gray-400 font-normal">Nghỉ</span>`))
+              }
+            </div>
+          </th>
+        `;
+      }).join('');
+
+      const rowsHtml = shifts.map(sh => {
+        const dayCells = weekDays.map(day => {
+          const isToday = day === todayName;
+          const items = byDayShift[day][sh.key] || [];
+          return `
+            <td class="p-2 border-l border-t border-brand-pink/25 align-top ${isToday ? 'bg-brand-pinkSoft/30' : sh.rowBg}">
+              ${items.length > 0
+                ? `<div class="space-y-2">${items.map(s => renderScheduleSessionCard(s, isTeacher)).join('')}</div>`
+                : `<div class="min-h-[44px] flex items-center justify-center text-[10px] text-gray-300 select-none">—</div>`
+              }
+            </td>
+          `;
+        }).join('');
+
+        return `
+          <tr>
+            <td class="p-2.5 border-t border-brand-pink/25 bg-brand-cream/65 align-middle w-28">
+              <div class="inline-flex flex-col items-start gap-0.5 px-2.5 py-1.5 rounded-xl border ${sh.badgeCls}">
+                <span class="font-extrabold text-xs whitespace-nowrap">${sh.icon} ${sh.label}</span>
+                <span class="text-[9px] opacity-80 whitespace-nowrap tabular-nums">${sh.range}</span>
+              </div>
+            </td>
+            ${dayCells}
+          </tr>
+        `;
+      }).join('');
+
+      // Mobile view (< md): 7-day stacked cards divided by shift
+      const mobileHtml = weekDays.map(day => {
+        const isToday = day === todayName;
+        const items = byDay[day];
+        const shiftBlocks = shifts.map(sh => {
+          const sItems = byDayShift[day][sh.key] || [];
+          if (sItems.length === 0) return '';
+          return `
+            <div class="space-y-1.5">
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg border text-[10px] font-extrabold ${sh.badgeCls}">${sh.icon} Buổi ${sh.label}</span>
+              <div class="space-y-2">${sItems.map(s => renderScheduleSessionCard(s, isTeacher)).join('')}</div>
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <div class="rounded-2xl p-3 border space-y-2.5 ${isToday ? 'bg-brand-pinkSoft/45 border-2 border-brand-accent' : 'bg-brand-cream/45 border-brand-pink/35'}">
+            <div class="flex items-center justify-between pb-2 border-b border-brand-pink/25">
+              <span class="font-display font-extrabold text-sm ${isToday ? 'text-brand-accent' : 'text-brand-brownDark'}">${day}${isToday ? ' • Hôm nay' : ''}</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${items.length >= 2 ? 'bg-amber-100 text-amber-900' : (items.length === 1 ? 'bg-brand-sageSoft text-brand-sageDark' : 'bg-white text-gray-400')}">${items.length} buổi</span>
+            </div>
+            ${items.length > 0 ? `<div class="space-y-3">${shiftBlocks}</div>` : `<p class="text-[11px] text-gray-400 italic text-center py-2">Trống lịch</p>`}
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <div class="bg-white/95 rounded-3xl p-4 sm:p-6 border border-brand-pink/40 card-elevated space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-brand-pink/25">
+            <div>
+              <h3 class="font-display font-extrabold text-base sm:text-lg text-brand-brownDark flex items-center gap-2">
+                <span class="w-8 h-8 rounded-xl bg-brand-sageSoft border border-brand-sage text-brand-sageDark flex items-center justify-center">
+                  <i data-lucide="calendar-days" class="w-4 h-4"></i>
+                </span>
+                <span>${isTeacher ? 'Thời Khóa Biểu 7 Ngày Theo Buổi (Sáng / Chiều / Tối)' : 'Thời Khóa Biểu 7 Ngày Theo Buổi'}</span>
+              </h3>
+              <p class="text-xs text-brand-brownLight mt-0.5">Phân rõ <strong>☀️ Sáng / 🌤️ Chiều / 🌙 Tối</strong> • Ngày có từ 2 buổi tự đánh số <strong>Ca 1, Ca 2</strong> • Hôm nay: <strong class="text-brand-accent">${todayName}</strong></p>
+            </div>
+            <span class="px-3 py-1 rounded-full bg-brand-sageSoft border border-brand-sage text-brand-sageDark text-xs font-extrabold">
+              ${(schedules || []).length} buổi / tuần
+            </span>
+          </div>
+
+          <div class="hidden md:block overflow-x-auto rounded-2xl border border-brand-pink/35 bg-white">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr>
+                  <th class="p-2.5 bg-brand-cream/95 text-[11px] font-extrabold uppercase tracking-wider text-brand-brownDark w-28">Buổi / Thứ</th>
+                  ${headerColsHtml}
+                </tr>
+              </thead>
+              <tbody>${rowsHtml}</tbody>
+            </table>
+          </div>
+
+          <div class="md:hidden space-y-3">${mobileHtml}</div>
+        </div>
+      `;
+    }
+
     async function loadTeacherSchedules() {
       try {
         const res = await fetch(API_BASE + '/api/schedules', { headers: getAuthHeaders() });
         const data = await res.json();
         const schedules = data.schedules || [];
-
         const gridEl = document.getElementById('teacherScheduleGrid');
-        const days = ['Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7', 'Chủ Nhật'];
-
-        gridEl.innerHTML = days.map(day => {
-          const dayItems = schedules.filter(s => s.day_of_week === day);
-          return `
-            <div class="bg-white rounded-2xl p-4 border border-brand-pink/40 space-y-3">
-              <div class="flex items-center justify-between pb-2 border-b border-brand-pink/20">
-                <span class="font-bold text-xs sm:text-sm text-brand-brownDark">${day}</span>
-                <span class="text-[10px] text-brand-accent font-semibold">${dayItems.length} buổi</span>
-              </div>
-              <div class="space-y-2">
-                ${dayItems.length === 0 ? `<p class="text-[11px] text-gray-400 italic">Trống lịch</p>` : dayItems.map(item => `
-                  <div class="p-2.5 rounded-xl text-xs space-y-1 relative group" style="background-color: ${item.color}15; border-left: 3px solid ${item.color}">
-                    <button onclick="deleteSchedule(${item.id})" class="absolute top-1.5 right-1.5 text-gray-400 hover:text-red-500 opacity-0 group-hover:opacity-100 transition-opacity">
-                      <i data-lucide="x" class="w-3.5 h-3.5"></i>
-                    </button>
-                    <p class="font-bold text-brand-brownDark">${item.class_name}</p>
-                    <p class="text-[11px] text-brand-brownLight">⏰ ${item.start_time.substring(0, 5)} - ${item.end_time.substring(0, 5)}</p>
-                    <p class="text-[10px] text-brand-brownLight">📍 ${item.room_location || 'Tại nhà cô'}</p>
-                  </div>
-                `).join('')}
-              </div>
-            </div>
-          `;
-        }).join('');
+        if (!gridEl) return;
+        gridEl.innerHTML = renderWeeklySessionTimetable(schedules, { isTeacher: true });
         lucide.createIcons();
       } catch (e) {
         console.error(e);
@@ -2800,102 +3262,9 @@
       const res = await fetch(API_BASE + '/api/schedules', { headers: getAuthHeaders() });
       const data = await res.json();
       const schedules = data.schedules || [];
-
       const listEl = document.getElementById('studentScheduleList');
       if (!listEl) return;
-
-      const weekDays = ['Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7', 'Chủ Nhật'];
-      const jsDayNames = ['Chủ Nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'];
-      const todayName = jsDayNames[new Date().getDay()];
-
-      const grouped = {};
-      weekDays.forEach(d => { grouped[d] = []; });
-      schedules.forEach(s => {
-        const key = grouped[s.day_of_week] ? s.day_of_week : 'Thứ 2';
-        grouped[key].push(s);
-      });
-      weekDays.forEach(d => {
-        grouped[d].sort((a, b) => String(a.start_time || '').localeCompare(String(b.start_time || '')));
-      });
-
-      const colsHtml = weekDays.map(day => {
-        const isToday = day === todayName;
-        const isWeekend = day === 'Thứ 7' || day === 'Chủ Nhật';
-        const items = grouped[day] || [];
-
-        const cardsHtml = items.length > 0
-          ? items.map(s => {
-              const color = s.color || '#E7786B';
-              const startStr = String(s.start_time || '').substring(0, 5);
-              const endStr = String(s.end_time || '').substring(0, 5);
-              const roomText = escapeHtml(s.room_location || 'Tại nhà cô Trinh (Hòa Tiến)');
-              const teacherText = escapeHtml(s.teacher_name || 'Cô Trinh');
-              return `
-                <div class="p-3 rounded-xl bg-white border border-brand-pink/40 shadow-xs space-y-2 hover:shadow-sm transition-all" style="border-left: 4px solid ${color};">
-                  <div class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-brand-cream text-[11px] font-extrabold text-brand-brownDark tabular-nums">
-                    <i data-lucide="clock" class="w-3 h-3 text-brand-accent"></i>
-                    <span>${startStr} - ${endStr}</span>
-                  </div>
-                  <h5 class="font-bold text-xs sm:text-[13px] text-brand-brownDark leading-snug">${escapeHtml(s.class_name)}</h5>
-                  <div class="space-y-1 text-[11px] text-brand-brownLight pt-1 border-t border-brand-pink/20">
-                    <p class="leading-tight">
-                      📍 <a href="https://www.google.com/maps/place/15%C2%B057'04.6%22N+108%C2%B008'03.7%22E/@15.9512692,108.1317826,17z" target="_blank" class="font-semibold underline text-brand-accent hover:text-brand-brownDark" title="Xem trên Google Maps">${roomText}</a>
-                    </p>
-                    <p class="leading-tight">👩‍🏫 <strong class="text-brand-brownDark">${teacherText}</strong></p>
-                  </div>
-                </div>
-              `;
-            }).join('')
-          : `
-            <div class="flex-grow min-h-[108px] flex flex-col items-center justify-center text-center px-2 py-4 rounded-xl border border-dashed border-brand-pink/35 bg-white/55 text-[11px] text-brand-brownLight/75">
-              <span>Trống lịch</span>
-            </div>
-          `;
-
-        return `
-          <div class="rounded-2xl p-2.5 flex flex-col gap-2.5 border ${
-            isToday
-              ? 'bg-gradient-to-b from-brand-pinkSoft/70 to-white border-2 border-brand-accent shadow-sm'
-              : 'bg-brand-cream/55 border-brand-pink/35'
-          }">
-            <div class="flex items-center justify-between gap-1 px-1 pb-2 border-b ${isToday ? 'border-brand-accent/30' : 'border-brand-pink/25'}">
-              <span class="font-display font-extrabold text-xs sm:text-sm ${
-                isToday ? 'text-brand-accent' : (isWeekend ? 'text-rose-700' : 'text-brand-brownDark')
-              }">${day}</span>
-              ${isToday
-                ? `<span class="px-2 py-0.5 rounded-full bg-brand-accent text-white text-[10px] font-extrabold">Hôm nay</span>`
-                : (items.length > 0
-                    ? `<span class="px-2 py-0.5 rounded-full bg-brand-sageSoft text-brand-sageDark text-[10px] font-bold">${items.length} buổi</span>`
-                    : `<span class="text-[10px] font-semibold text-brand-brownLight/70">Nghỉ</span>`)
-              }
-            </div>
-            <div class="flex flex-col gap-2 flex-grow">${cardsHtml}</div>
-          </div>
-        `;
-      }).join('');
-
-      listEl.innerHTML = `
-        <div class="bg-white/95 rounded-3xl p-4 sm:p-6 border border-brand-pink/40 card-elevated space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-brand-pink/25">
-            <div>
-              <h3 class="font-display font-extrabold text-base sm:text-lg text-brand-brownDark flex items-center gap-2">
-                <span class="w-8 h-8 rounded-xl bg-brand-sageSoft border border-brand-sage text-brand-sageDark flex items-center justify-center">
-                  <i data-lucide="calendar-days" class="w-4 h-4"></i>
-                </span>
-                <span>Thời Khóa Biểu 7 Ngày Trong Tuần</span>
-              </h3>
-              <p class="text-xs text-brand-brownLight mt-0.5">Xem nhanh toàn bộ lịch học từ Thứ 2 đến Chủ Nhật • Hôm nay: <strong class="text-brand-accent">${todayName}</strong></p>
-            </div>
-            <span class="px-3 py-1 rounded-full bg-brand-sageSoft border border-brand-sage text-brand-sageDark text-xs font-extrabold">
-              ${schedules.length} buổi / tuần
-            </span>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-2.5">
-            ${colsHtml}
-          </div>
-        </div>
-      `;
+      listEl.innerHTML = renderWeeklySessionTimetable(schedules, { isTeacher: false });
       lucide.createIcons();
     }
 
@@ -4339,6 +4708,381 @@
         `${API_BASE}/api/tuition/export-salary-excel?year=${year}`,
         `ThongKe_TienLuong_Nam_${year}.xlsx`
       );
+    }
+
+    // ==================== STUDENT ACCOUNT MANAGEMENT (TEACHER) ====================
+    let studentAccountsCache = [];
+    let saUsernameTouched = false;
+    let lastCreatedAccountInfo = null;
+    let lastResetPwdInfo = null;
+
+    function vietnameseSlug(str) {
+      return String(str || '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/đ/g, 'd')
+        .replace(/Đ/g, 'd')
+        .toLowerCase()
+        .replace(/[^a-z0-9]/g, '')
+        .slice(0, 16);
+    }
+
+    function generateRandomSimplePwd(inputId) {
+      const pwd = String(Math.floor(100000 + Math.random() * 900000));
+      const el = document.getElementById(inputId);
+      if (el) el.value = pwd;
+    }
+
+    function onSaFullNameInput() {
+      const id = document.getElementById('saStudentId').value;
+      if (id || saUsernameTouched) return;
+      const slug = vietnameseSlug(document.getElementById('saFullName').value);
+      if (slug) document.getElementById('saUsername').value = slug;
+    }
+
+    async function loadTeacherStudentAccounts() {
+      const tbody = document.getElementById('teacherStudentsAccountBody');
+      if (tbody) {
+        tbody.innerHTML = `<tr><td colspan="5" class="p-6 text-center text-brand-brownLight">Đang tải danh sách tài khoản học sinh...</td></tr>`;
+      }
+      try {
+        if (!classesCache || classesCache.length === 0) {
+          await loadTeacherClasses();
+        }
+        const filterSel = document.getElementById('studentClassFilterSelect');
+        if (filterSel) {
+          const prev = filterSel.value;
+          filterSel.innerHTML = `<option value="">Tất cả lớp</option><option value="unassigned">Chưa xếp lớp</option>` +
+            (classesCache || []).map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('');
+          filterSel.value = prev;
+        }
+
+        const res = await fetch(API_BASE + '/api/teacher/students', { headers: getAuthHeaders() });
+        const data = await res.json();
+        if (!res.ok) {
+          if (tbody) tbody.innerHTML = `<tr><td colspan="5" class="p-6 text-center text-red-600">${escapeHtml(data.error || 'Lỗi tải dữ liệu')}</td></tr>`;
+          return;
+        }
+        studentAccountsCache = data.students || [];
+        renderStudentAccountsTable();
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    function renderStudentAccountsTable() {
+      const list = studentAccountsCache || [];
+      const search = (document.getElementById('studentSearchInput')?.value || '').trim().toLowerCase();
+      const clsFilter = document.getElementById('studentClassFilterSelect')?.value || '';
+
+      document.getElementById('saStatTotal').innerText = list.length;
+      document.getElementById('saStatActive').innerText = list.filter(s => Number(s.is_active) !== 0).length;
+      document.getElementById('saStatUnassigned').innerText = list.filter(s => !s.classes || s.classes.length === 0).length;
+
+      const filtered = list.filter(st => {
+        if (clsFilter === 'unassigned') {
+          if (st.classes && st.classes.length > 0) return false;
+        } else if (clsFilter) {
+          if (!st.classes || !st.classes.some(c => String(c.id) === String(clsFilter))) return false;
+        }
+        if (search) {
+          const hay = `${st.full_name} ${st.username} ${st.email} ${st.phone || ''}`.toLowerCase();
+          if (!hay.includes(search)) return false;
+        }
+        return true;
+      });
+
+      const tbody = document.getElementById('teacherStudentsAccountBody');
+      if (!tbody) return;
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" class="p-8 text-center text-xs text-brand-brownLight">Không tìm thấy tài khoản học sinh nào phù hợp.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(st => {
+        const isActive = Number(st.is_active) !== 0;
+        const emailShow = st.email && !st.email.endsWith('@student.local')
+          ? escapeHtml(st.email)
+          : `<span class="text-gray-400 italic">Chưa có email thật</span>`;
+        const clsPills = (st.classes && st.classes.length > 0)
+          ? st.classes.map(c => `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] font-bold border" style="background:${c.color}18; color:${c.color}; border-color:${c.color}40">${escapeHtml(c.name)}</span>`).join(' ')
+          : `<span class="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200">Chưa xếp lớp</span>`;
+
+        return `
+          <tr class="hover:bg-brand-cream/40 transition-colors ${!isActive ? 'opacity-65 bg-gray-50/60' : ''}">
+            <td class="p-3.5">
+              <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl border ${getAvatarClasses(st.id)} flex items-center justify-center font-display font-extrabold text-xs shrink-0">
+                  ${getInitials(st.full_name)}
+                </div>
+                <div>
+                  <p class="font-bold text-brand-brownDark text-xs sm:text-sm leading-tight">${escapeHtml(st.full_name)}</p>
+                  <p class="text-[11px] font-mono font-bold text-brand-accent">@${escapeHtml(st.username)}</p>
+                </div>
+              </div>
+            </td>
+            <td class="p-3.5 text-[11px]">
+              <p class="text-brand-brownDark">${emailShow}</p>
+              <p class="text-brand-brownLight mt-0.5">📞 ${st.phone ? escapeHtml(st.phone) : '<span class="italic text-gray-400">Chưa có SĐT</span>'}</p>
+            </td>
+            <td class="p-3.5">
+              <div class="flex flex-wrap gap-1 max-w-[260px]">${clsPills}</div>
+            </td>
+            <td class="p-3.5 text-center">
+              <span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold ${isActive ? 'bg-emerald-100 text-emerald-800 border border-emerald-200' : 'bg-red-100 text-red-700 border border-red-200'}">
+                ${isActive ? 'Hoạt động' : 'Tạm khóa'}
+              </span>
+            </td>
+            <td class="p-3.5 text-right">
+              <div class="flex flex-wrap justify-end gap-1.5">
+                <button type="button" onclick="copyStudentLoginZalo(${st.id})" class="px-2.5 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-700 font-bold text-[11px]" title="Copy link đăng nhập & tên tài khoản gửi Zalo">Copy Zalo</button>
+                <button type="button" onclick="openEditStudentAccountModal(${st.id})" class="px-2.5 py-1.5 rounded-xl bg-brand-cream hover:bg-brand-pinkSoft border border-brand-pink/50 text-brand-brownDark font-bold text-[11px]">Sửa / Lớp</button>
+                <button type="button" onclick="openResetStudentPwdModal(${st.id})" class="px-2.5 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 font-bold text-[11px]">Đổi MK</button>
+                <button type="button" onclick="toggleStudentActive(${st.id}, ${isActive ? 0 : 1})" class="px-2.5 py-1.5 rounded-xl ${isActive ? 'bg-gray-100 hover:bg-gray-200 text-gray-700' : 'bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200'} font-bold text-[11px]">
+                  ${isActive ? 'Khóa' : 'Mở khóa'}
+                </button>
+                <button type="button" onclick="deleteStudentAccount(${st.id})" class="px-2.5 py-1.5 rounded-xl bg-red-50 hover:bg-red-100 border border-red-200 text-red-700 font-bold text-[11px]">Xóa</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    function renderSaClassesCheckboxes(selectedIds = []) {
+      const selSet = new Set((selectedIds || []).map(Number));
+      const wrap = document.getElementById('saClassesWrap');
+      if (!wrap) return;
+      if (!classesCache || classesCache.length === 0) {
+        wrap.innerHTML = `<p class="text-[11px] text-brand-brownLight col-span-full">Chưa có lớp nào. Bạn có thể tạo lớp trước hoặc xếp lớp sau.</p>`;
+        return;
+      }
+      wrap.innerHTML = classesCache.map(c => `
+        <label class="flex items-center gap-2 p-2 rounded-xl bg-white border border-brand-pink/35 cursor-pointer hover:bg-brand-pinkSoft/40">
+          <input type="checkbox" value="${c.id}" name="saClassIds" ${selSet.has(Number(c.id)) ? 'checked' : ''} class="rounded text-brand-accent">
+          <span class="text-[11px] font-bold text-brand-brownDark truncate">${escapeHtml(c.name)}</span>
+        </label>
+      `).join('');
+    }
+
+    function openCreateStudentAccountModal() {
+      saUsernameTouched = false;
+      lastCreatedAccountInfo = null;
+      document.getElementById('saModalTitle').innerText = 'Cấp Tài Khoản Học Sinh Mới';
+      document.getElementById('saModalSub').innerText = 'Nhập họ tên, mật khẩu khởi tạo và chọn lớp học tham gia';
+      document.getElementById('saStudentId').value = '';
+      document.getElementById('saFullName').value = '';
+      document.getElementById('saUsername').value = '';
+      document.getElementById('saPassword').value = '123456';
+      document.getElementById('saEmail').value = '';
+      document.getElementById('saPhone').value = '';
+      document.getElementById('saSendEmail').checked = false;
+      document.getElementById('saPasswordWrap').classList.remove('hidden');
+      document.getElementById('saSendEmailWrap').classList.remove('hidden');
+      document.getElementById('saCreatedSuccessBox').classList.add('hidden');
+      document.getElementById('saForm').classList.remove('hidden');
+      document.getElementById('saSubmitBtn').innerText = 'Cấp Tài Khoản Học Sinh';
+      renderSaClassesCheckboxes([]);
+      openModal('studentAccountModal');
+      lucide.createIcons();
+    }
+
+    function openEditStudentAccountModal(studentId) {
+      const st = studentAccountsCache.find(s => s.id === studentId);
+      if (!st) return;
+      saUsernameTouched = true;
+      document.getElementById('saModalTitle').innerText = `Sửa Thông Tin — ${st.full_name}`;
+      document.getElementById('saModalSub').innerText = 'Chỉnh sửa họ tên, tên đăng nhập, liên hệ và lớp đang tham gia';
+      document.getElementById('saStudentId').value = st.id;
+      document.getElementById('saFullName').value = st.full_name || '';
+      document.getElementById('saUsername').value = st.username || '';
+      document.getElementById('saEmail').value = st.email && !st.email.endsWith('@student.local') ? st.email : '';
+      document.getElementById('saPhone').value = st.phone || '';
+      document.getElementById('saPasswordWrap').classList.add('hidden');
+      document.getElementById('saSendEmailWrap').classList.add('hidden');
+      document.getElementById('saCreatedSuccessBox').classList.add('hidden');
+      document.getElementById('saForm').classList.remove('hidden');
+      document.getElementById('saSubmitBtn').innerText = 'Lưu Thay Đổi';
+      renderSaClassesCheckboxes((st.classes || []).map(c => c.id));
+      openModal('studentAccountModal');
+      lucide.createIcons();
+    }
+
+    async function handleSaveStudentAccount(e) {
+      e.preventDefault();
+      const id = document.getElementById('saStudentId').value;
+      const full_name = document.getElementById('saFullName').value.trim();
+      const username = document.getElementById('saUsername').value.trim();
+      const email = document.getElementById('saEmail').value.trim();
+      const phone = document.getElementById('saPhone').value.trim();
+      const class_ids = Array.from(document.querySelectorAll('input[name="saClassIds"]:checked')).map(el => parseInt(el.value, 10));
+
+      const btn = document.getElementById('saSubmitBtn');
+      if (btn) btn.disabled = true;
+
+      try {
+        if (!id) {
+          const password = document.getElementById('saPassword').value.trim() || '123456';
+          const send_email = document.getElementById('saSendEmail').checked;
+          const res = await fetch(API_BASE + '/api/teacher/students', {
+            method: 'POST',
+            headers: getAuthHeaders(),
+            body: JSON.stringify({
+              full_name,
+              username,
+              password,
+              email,
+              phone,
+              class_ids,
+              send_email,
+              origin: API_BASE || window.location.origin
+            })
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) {
+            showToast(data.error || 'Lỗi cấp tài khoản', 'error');
+            return;
+          }
+          lastCreatedAccountInfo = {
+            full_name: data.student.full_name,
+            username: data.student.username,
+            password: data.initialPassword
+          };
+          document.getElementById('saCreatedName').innerText = lastCreatedAccountInfo.full_name;
+          document.getElementById('saCreatedUsername').innerText = lastCreatedAccountInfo.username;
+          document.getElementById('saCreatedPassword').innerText = lastCreatedAccountInfo.password;
+          document.getElementById('saForm').classList.add('hidden');
+          document.getElementById('saCreatedSuccessBox').classList.remove('hidden');
+          showToast(data.message || 'Đã cấp tài khoản mới!');
+        } else {
+          const res = await fetch(`${API_BASE}/api/teacher/students/${id}`, {
+            method: 'PUT',
+            headers: getAuthHeaders(),
+            body: JSON.stringify({ full_name, username, email, phone, class_ids })
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) {
+            showToast(data.error || 'Lỗi cập nhật tài khoản', 'error');
+            return;
+          }
+          closeModal('studentAccountModal');
+          showToast(data.message || 'Đã cập nhật tài khoản!');
+        }
+        await Promise.all([loadTeacherStudentAccounts(), loadTeacherClasses(), loadTeacherStats()]);
+      } finally {
+        if (btn) btn.disabled = false;
+        lucide.createIcons();
+      }
+    }
+
+    function copyAccountCredentialsZalo(fullName, username, password) {
+      const baseOrigin = API_BASE || window.location.origin;
+      const loginUrl = `${baseOrigin}/classroom.html`;
+      const lines = [
+        `Chào ba mẹ và em ${fullName},`,
+        `Cô Trinh gửi thông tin đăng nhập Lớp Học Cô Trinh để xem bài tập, thời khóa biểu và học phí:`,
+        `🔗 Link: ${loginUrl}`,
+        `👤 Tên đăng nhập: ${username}`
+      ];
+      if (password) {
+        lines.push(`🔐 Mật khẩu: ${password}`);
+      } else {
+        lines.push(`(Nếu quên mật khẩu, ba mẹ nhắn cô để cô đặt lại nhanh trong 5 giây ạ)`);
+      }
+      navigator.clipboard?.writeText(lines.join('\n')).then(() => showToast('Đã copy tin nhắn Zalo gửi học sinh/phụ huynh!'));
+    }
+
+    function copyLastCreatedAccountZalo() {
+      if (!lastCreatedAccountInfo) return;
+      copyAccountCredentialsZalo(lastCreatedAccountInfo.full_name, lastCreatedAccountInfo.username, lastCreatedAccountInfo.password);
+    }
+
+    function copyStudentLoginZalo(studentId) {
+      const st = studentAccountsCache.find(s => s.id === studentId);
+      if (!st) return;
+      copyAccountCredentialsZalo(st.full_name, st.username, null);
+    }
+
+    function openResetStudentPwdModal(studentId) {
+      const st = studentAccountsCache.find(s => s.id === studentId);
+      if (!st) return;
+      lastResetPwdInfo = null;
+      document.getElementById('rpStudentId').value = st.id;
+      document.getElementById('rpStudentInfo').innerText = `${st.full_name} (@${st.username})`;
+      document.getElementById('rpNewPassword').value = '123456';
+      document.getElementById('rpSendEmail').checked = false;
+      document.getElementById('rpSuccessBox').classList.add('hidden');
+      openModal('resetStudentPwdModal');
+      lucide.createIcons();
+    }
+
+    async function handleResetStudentPwd(e) {
+      e.preventDefault();
+      const id = document.getElementById('rpStudentId').value;
+      const new_password = document.getElementById('rpNewPassword').value.trim();
+      const send_email = document.getElementById('rpSendEmail').checked;
+      const st = studentAccountsCache.find(s => String(s.id) === String(id));
+
+      const res = await fetch(`${API_BASE}/api/teacher/students/${id}/reset-password`, {
+        method: 'POST',
+        headers: getAuthHeaders(),
+        body: JSON.stringify({ new_password, send_email, origin: API_BASE || window.location.origin })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        showToast(data.error || 'Lỗi đổi mật khẩu', 'error');
+        return;
+      }
+      lastResetPwdInfo = {
+        full_name: st ? st.full_name : data.username,
+        username: data.username,
+        password: data.new_password
+      };
+      document.getElementById('rpSuccessUsername').innerText = data.username;
+      document.getElementById('rpSuccessPassword').innerText = data.new_password;
+      document.getElementById('rpSuccessBox').classList.remove('hidden');
+      showToast(data.message || 'Đã đặt lại mật khẩu!');
+      lucide.createIcons();
+    }
+
+    function copyLastResetPwdZalo() {
+      if (!lastResetPwdInfo) return;
+      copyAccountCredentialsZalo(lastResetPwdInfo.full_name, lastResetPwdInfo.username, lastResetPwdInfo.password);
+    }
+
+    async function toggleStudentActive(studentId, nextActive) {
+      const actionLabel = nextActive ? 'mở khóa' : 'tạm khóa';
+      if (!confirm(`Cô muốn ${actionLabel} tài khoản học sinh này?`)) return;
+      const res = await fetch(`${API_BASE}/api/teacher/students/${studentId}`, {
+        method: 'PUT',
+        headers: getAuthHeaders(),
+        body: JSON.stringify({ is_active: nextActive })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok) {
+        showToast(nextActive ? 'Đã mở khóa tài khoản!' : 'Đã tạm khóa tài khoản!');
+        await loadTeacherStudentAccounts();
+      } else {
+        showToast(data.error || 'Lỗi cập nhật trạng thái', 'error');
+      }
+    }
+
+    async function deleteStudentAccount(studentId) {
+      const st = studentAccountsCache.find(s => s.id === studentId);
+      const label = st ? `${st.full_name} (@${st.username})` : `#${studentId}`;
+      if (!confirm(`Xóa vĩnh viễn tài khoản ${label}? Học sinh sẽ bị xóa khỏi các lớp và bài nộp.`)) return;
+      const res = await fetch(`${API_BASE}/api/teacher/students/${studentId}`, {
+        method: 'DELETE',
+        headers: getAuthHeaders()
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok) {
+        showToast(data.message || 'Đã xóa tài khoản học sinh!');
+        await Promise.all([loadTeacherStudentAccounts(), loadTeacherClasses(), loadTeacherStats()]);
+      } else {
+        showToast(data.error || 'Lỗi xóa tài khoản', 'error');
+      }
     }
   </script>
 </body>
