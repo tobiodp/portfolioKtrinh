@@ -45,6 +45,75 @@
   <script src="https://unpkg.com/lucide@latest"></script>
 
   <style>
+    .app-bg-mesh {
+      background-color: #FAF6F0;
+      background-image:
+        radial-gradient(at 8% 4%, rgba(247, 197, 204, 0.28) 0px, transparent 48%),
+        radial-gradient(at 92% 8%, rgba(205, 228, 220, 0.34) 0px, transparent 50%),
+        radial-gradient(at 50% 96%, rgba(254, 240, 138, 0.16) 0px, transparent 52%);
+      background-attachment: fixed;
+    }
+
+    .card-elevated {
+      box-shadow: 0 10px 30px -14px rgba(83, 62, 45, 0.14), 0 2px 8px -2px rgba(83, 62, 45, 0.05);
+    }
+
+    .modal-card {
+      animation: modalPopIn 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes modalPopIn {
+      from { opacity: 0; transform: scale(0.96) translateY(6px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    /* Modern attendance calendar tiles */
+    .cal-tile {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 52px;
+      border-radius: 14px;
+      border: 1.5px solid rgba(83, 62, 45, 0.12);
+      background: #FFFFFF;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 90ms ease, box-shadow 120ms ease, background-color 120ms ease, border-color 120ms ease;
+    }
+    .cal-tile:hover {
+      transform: translateY(-1px);
+      border-color: rgba(231, 120, 107, 0.55);
+      box-shadow: 0 4px 12px -4px rgba(83, 62, 45, 0.18);
+    }
+    .cal-tile:active {
+      transform: scale(0.94);
+    }
+    .cal-tile-present {
+      background: linear-gradient(145deg, #FEF08A 0%, #FDE047 100%);
+      border-color: #EAB308;
+      box-shadow: 0 3px 10px -3px rgba(234, 179, 8, 0.45);
+    }
+    .cal-tile-makeup {
+      background: linear-gradient(145deg, #FEF9C3 0%, #FDE68A 100%);
+      border-color: #F59E0B;
+      box-shadow: 0 3px 10px -3px rgba(245, 158, 11, 0.32);
+    }
+    .cal-tile-excused {
+      background: linear-gradient(145deg, #E0F2FE 0%, #BAE6FD 100%);
+      border-color: #38BDF8;
+    }
+    .cal-tile-unexcused {
+      background: linear-gradient(145deg, #FEE2E2 0%, #FECACA 100%);
+      border-color: #F87171;
+    }
+
+    /* Clean thin scrollbar */
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: rgba(243, 237, 226, 0.6); border-radius: 99px; }
+    ::-webkit-scrollbar-thumb { background: rgba(126, 104, 87, 0.28); border-radius: 99px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(126, 104, 87, 0.45); }
+
     /* Toast styles */
     #toastContainer {
       position: fixed;
@@ -66,28 +135,31 @@
     }
   </style>
 </head>
-<body class="bg-brand-cream text-brand-brown font-sans antialiased min-h-screen flex flex-col selection:bg-brand-pink selection:text-brand-brownDark">
+<body class="app-bg-mesh text-brand-brown font-sans antialiased min-h-screen flex flex-col selection:bg-brand-pink selection:text-brand-brownDark">
 
   <!-- ==================== HEADER ==================== -->
-  <header class="bg-white/95 backdrop-blur-md border-b border-brand-pink/30 sticky top-0 z-40 shadow-sm">
+  <header class="bg-white/85 backdrop-blur-lg border-b border-brand-pink/35 sticky top-0 z-40 shadow-[0_4px_20px_-10px_rgba(83,62,45,0.14)]">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
       
       <!-- Brand & Home Button -->
       <div class="flex items-center gap-3">
-        <a href="index.html" class="flex items-center gap-1.5 text-xs font-bold text-brand-brownLight hover:text-brand-accent px-3 py-2 rounded-xl hover:bg-brand-pinkSoft transition-colors" title="Trở về trang landing page">
+        <a href="index.html" class="flex items-center gap-1.5 text-xs font-bold text-brand-brownLight hover:text-brand-accent px-3 py-2 rounded-xl bg-brand-cream/70 hover:bg-brand-pinkSoft border border-brand-pink/30 transition-all" title="Trở về trang landing page">
           <i data-lucide="arrow-left" class="w-4 h-4"></i>
           <span class="hidden sm:inline">Về Trang Chủ</span>
         </a>
         <div class="h-6 w-px bg-brand-pink/40 hidden sm:block"></div>
         <div class="flex items-center gap-3">
-          <div class="w-11 h-11 rounded-2xl bg-brand-pinkSoft border border-brand-pink flex items-center justify-center text-brand-accent shadow-sm">
+          <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-brand-accent to-brand-pinkDark text-white flex items-center justify-center shadow-md shadow-brand-accent/25">
             <i data-lucide="graduation-cap" class="w-6 h-6"></i>
           </div>
           <div>
-            <h1 class="font-display font-bold text-lg sm:text-xl text-brand-brownDark leading-tight">
+            <h1 class="font-display font-extrabold text-lg sm:text-xl text-brand-brownDark leading-tight tracking-tight">
               Classroom Cô Trinh
             </h1>
-            <p class="text-[11px] font-medium text-brand-brownLight">Cổng Học Tập & Quản Lý Giảng Dạy</p>
+            <p class="text-[11px] font-semibold text-brand-brownLight flex items-center gap-1.5">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block"></span>
+              Cổng Học Tập & Quản Lý Giảng Dạy
+            </p>
           </div>
         </div>
       </div>
@@ -101,51 +173,52 @@
   </header>
 
   <!-- ==================== MAIN CONTAINER ==================== -->
-  <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+  <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-7">
 
     <!-- ==================== 1. LOGIN SCREEN ==================== -->
     <section id="loginSection" class="max-w-md mx-auto my-10">
-      <div class="bg-white rounded-3xl p-6 sm:p-8 border-2 border-brand-pink shadow-lg space-y-6">
-        
-        <div class="text-center space-y-2">
-          <div class="w-14 h-14 mx-auto rounded-2xl bg-brand-pinkSoft border border-brand-pink flex items-center justify-center text-brand-accent">
-            <i data-lucide="shield-check" class="w-7 h-7"></i>
-          </div>
-          <h2 class="font-display font-bold text-2xl text-brand-brownDark">Đăng Nhập Lớp Học</h2>
-          <p class="text-xs text-brand-brownLight">Dành cho Giáo viên & Học sinh đã được cấp tài khoản</p>
-        </div>
-
-        <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-4">
-          <div>
-            <label class="block text-xs font-bold text-brand-brownDark mb-1.5" for="username">Tên đăng nhập / Tài khoản</label>
-            <input type="text" id="username" required placeholder="Nhập tên tài khoản..." class="w-full px-4 py-3 rounded-xl bg-brand-cream border border-brand-pink/50 focus:outline-none focus:ring-2 focus:ring-brand-accent text-sm text-brand-brownDark">
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-brand-brownDark mb-1.5" for="password">Mật khẩu</label>
-            <div class="relative">
-              <input type="password" id="password" required placeholder="Nhập mật khẩu..." class="w-full px-4 py-3 pr-11 rounded-xl bg-brand-cream border border-brand-pink/50 focus:outline-none focus:ring-2 focus:ring-brand-accent text-sm text-brand-brownDark">
-              <button type="button" onclick="togglePasswordVisibility()" class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-gray-400 hover:text-brand-brownDark focus:outline-none">
-                <i data-lucide="eye" id="togglePasswordIcon" class="w-4 h-4"></i>
-              </button>
+      <div class="bg-white/95 backdrop-blur rounded-3xl overflow-hidden border border-brand-pink/60 card-elevated">
+        <div class="h-2 bg-gradient-to-r from-brand-accent via-brand-pinkDark to-brand-sageDark"></div>
+        <div class="p-6 sm:p-8 space-y-6">
+          <div class="text-center space-y-2.5">
+            <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-brand-pinkSoft to-brand-cream border border-brand-pink flex items-center justify-center text-brand-accent shadow-sm">
+              <i data-lucide="shield-check" class="w-8 h-8"></i>
             </div>
+            <h2 class="font-display font-extrabold text-2xl text-brand-brownDark">Đăng Nhập Lớp Học</h2>
+            <p class="text-xs text-brand-brownLight">Dành cho Giáo viên & Học sinh đã được cấp tài khoản</p>
           </div>
 
-          <div id="loginError" class="hidden text-xs text-red-600 bg-red-50 p-3 rounded-xl border border-red-200"></div>
+          <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-4">
+            <div>
+              <label class="block text-xs font-bold text-brand-brownDark mb-1.5" for="username">Tên đăng nhập / Tài khoản</label>
+              <input type="text" id="username" required placeholder="Nhập tên tài khoản..." class="w-full px-4 py-3 rounded-xl bg-brand-cream/80 border border-brand-pink/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-accent text-sm text-brand-brownDark transition-all">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-brand-brownDark mb-1.5" for="password">Mật khẩu</label>
+              <div class="relative">
+                <input type="password" id="password" required placeholder="Nhập mật khẩu..." class="w-full px-4 py-3 pr-11 rounded-xl bg-brand-cream/80 border border-brand-pink/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-accent text-sm text-brand-brownDark transition-all">
+                <button type="button" onclick="togglePasswordVisibility()" class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-gray-400 hover:text-brand-brownDark focus:outline-none">
+                  <i data-lucide="eye" id="togglePasswordIcon" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
 
-          <button type="submit" id="loginBtn" class="w-full py-3.5 rounded-xl bg-brand-accent text-white font-bold text-sm shadow hover:bg-brand-pinkDark transition-all flex items-center justify-center gap-2">
-            <i data-lucide="log-in" class="w-4 h-4"></i>
-            <span>Đăng Nhập Vào Hệ Thống</span>
-          </button>
-        </form>
+            <div id="loginError" class="hidden text-xs text-red-600 bg-red-50 p-3 rounded-xl border border-red-200"></div>
 
-        <!-- Help note for students/parents -->
-        <div class="pt-3 border-t border-brand-pink/30 text-center">
-          <p class="text-xs text-brand-brownLight">
-            Chưa có tài khoản hoặc quên mật khẩu? Vui lòng liên hệ cô Trinh qua Zalo: 
-            <a href="https://zalo.me/0702498036" target="_blank" class="font-bold text-brand-accent underline">0702.498.036</a>
-          </p>
+            <button type="submit" id="loginBtn" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-brand-accent to-brand-pinkDark text-white font-bold text-sm shadow-md shadow-brand-accent/25 hover:opacity-95 active:scale-[0.99] transition-all flex items-center justify-center gap-2">
+              <i data-lucide="log-in" class="w-4 h-4"></i>
+              <span>Đăng Nhập Vào Hệ Thống</span>
+            </button>
+          </form>
+
+          <!-- Help note for students/parents -->
+          <div class="pt-3 border-t border-brand-pink/30 text-center">
+            <p class="text-xs text-brand-brownLight">
+              Chưa có tài khoản hoặc quên mật khẩu? Liên hệ cô Trinh qua Zalo:
+              <a href="https://zalo.me/0702498036" target="_blank" class="font-bold text-brand-accent underline">0702.498.036</a>
+            </p>
+          </div>
         </div>
-
       </div>
     </section>
 
@@ -153,60 +226,88 @@
     <section id="teacherPortal" class="hidden space-y-6">
       
       <!-- Teacher Stats Overview Cards -->
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-4" id="teacherStatsCards">
-        <div class="bg-white p-4 rounded-2xl border border-brand-pink/40 shadow-sm space-y-1">
-          <span class="text-xs text-brand-brownLight font-medium">Lớp giảng dạy</span>
-          <p class="font-display font-extrabold text-2xl text-brand-brownDark" id="statClasses">0</p>
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4" id="teacherStatsCards">
+        <div class="bg-white/95 p-4 sm:p-5 rounded-2xl border border-brand-pink/40 card-elevated flex items-center justify-between gap-3 hover:-translate-y-0.5 transition-transform">
+          <div class="space-y-1">
+            <span class="text-xs text-brand-brownLight font-semibold">Lớp giảng dạy</span>
+            <p class="font-display font-extrabold text-2xl sm:text-3xl text-brand-brownDark tabular-nums" id="statClasses">0</p>
+          </div>
+          <div class="w-11 h-11 rounded-2xl bg-brand-cream border border-brand-pink/40 text-brand-brownDark flex items-center justify-center shrink-0">
+            <i data-lucide="book-open" class="w-5 h-5"></i>
+          </div>
         </div>
-        <div class="bg-white p-4 rounded-2xl border border-brand-sage shadow-sm space-y-1">
-          <span class="text-xs text-brand-brownLight font-medium">Tổng số học sinh</span>
-          <p class="font-display font-extrabold text-2xl text-brand-sageDark" id="statStudents">0</p>
+        <div class="bg-white/95 p-4 sm:p-5 rounded-2xl border border-brand-sage card-elevated flex items-center justify-between gap-3 hover:-translate-y-0.5 transition-transform">
+          <div class="space-y-1">
+            <span class="text-xs text-brand-brownLight font-semibold">Tổng số học sinh</span>
+            <p class="font-display font-extrabold text-2xl sm:text-3xl text-brand-sageDark tabular-nums" id="statStudents">0</p>
+          </div>
+          <div class="w-11 h-11 rounded-2xl bg-brand-sageSoft border border-brand-sage text-brand-sageDark flex items-center justify-center shrink-0">
+            <i data-lucide="users" class="w-5 h-5"></i>
+          </div>
         </div>
-        <div class="bg-white p-4 rounded-2xl border border-brand-pink/40 shadow-sm space-y-1">
-          <span class="text-xs text-brand-brownLight font-medium">Bài tập đang giao</span>
-          <p class="font-display font-extrabold text-2xl text-brand-accent" id="statAssignments">0</p>
+        <div class="bg-white/95 p-4 sm:p-5 rounded-2xl border border-brand-pink/50 card-elevated flex items-center justify-between gap-3 hover:-translate-y-0.5 transition-transform">
+          <div class="space-y-1">
+            <span class="text-xs text-brand-brownLight font-semibold">Bài tập đang giao</span>
+            <p class="font-display font-extrabold text-2xl sm:text-3xl text-brand-accent tabular-nums" id="statAssignments">0</p>
+          </div>
+          <div class="w-11 h-11 rounded-2xl bg-brand-pinkSoft border border-brand-pink text-brand-accent flex items-center justify-center shrink-0">
+            <i data-lucide="clipboard-list" class="w-5 h-5"></i>
+          </div>
         </div>
-        <div class="bg-white p-4 rounded-2xl border border-amber-200 shadow-sm space-y-1">
-          <span class="text-xs text-brand-brownLight font-medium">Đăng ký mới từ web</span>
-          <p class="font-display font-extrabold text-2xl text-amber-600" id="statLeads">0</p>
+        <div class="bg-white/95 p-4 sm:p-5 rounded-2xl border border-amber-200 card-elevated flex items-center justify-between gap-3 hover:-translate-y-0.5 transition-transform">
+          <div class="space-y-1">
+            <span class="text-xs text-brand-brownLight font-semibold">Đăng ký mới từ web</span>
+            <p class="font-display font-extrabold text-2xl sm:text-3xl text-amber-600 tabular-nums" id="statLeads">0</p>
+          </div>
+          <div class="w-11 h-11 rounded-2xl bg-amber-50 border border-amber-200 text-amber-600 flex items-center justify-center shrink-0">
+            <i data-lucide="sparkles" class="w-5 h-5"></i>
+          </div>
         </div>
       </div>
 
       <!-- Navigation Bar Tabs -->
-      <div class="bg-white rounded-2xl p-3 border border-brand-pink/40 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-3">
+      <div class="bg-white/95 backdrop-blur rounded-2xl p-2.5 sm:p-3 border border-brand-pink/40 card-elevated flex flex-col xl:flex-row xl:items-center justify-between gap-3">
         
         <!-- Tabs -->
-        <div class="flex flex-wrap gap-2">
-          <button onclick="switchTeacherTab('classes')" id="tabBtn-classes" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-brand-accent text-white flex items-center gap-2 transition-all">
+        <div class="flex flex-wrap gap-1.5 sm:gap-2">
+          <button onclick="switchTeacherTab('classes')" id="tabBtn-classes" class="px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-brand-accent text-white shadow-md shadow-brand-accent/25 flex items-center gap-2 transition-all">
             <i data-lucide="book-open" class="w-4 h-4"></i>
             <span>Lớp Học</span>
           </button>
-          <button onclick="switchTeacherTab('assignments')" id="tabBtn-assignments" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-brand-cream text-brand-brown hover:bg-brand-pinkSoft flex items-center gap-2 transition-all">
+          <button onclick="switchTeacherTab('assignments')" id="tabBtn-assignments" class="px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-brand-cream/80 text-brand-brown hover:bg-brand-pinkSoft flex items-center gap-2 transition-all">
             <i data-lucide="file-text" class="w-4 h-4"></i>
             <span>Bài Tập & Chấm Điểm</span>
           </button>
-          <button onclick="switchTeacherTab('schedules')" id="tabBtn-schedules" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-brand-cream text-brand-brown hover:bg-brand-pinkSoft flex items-center gap-2 transition-all">
+          <button onclick="switchTeacherTab('schedules')" id="tabBtn-schedules" class="px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-brand-cream/80 text-brand-brown hover:bg-brand-pinkSoft flex items-center gap-2 transition-all">
             <i data-lucide="calendar" class="w-4 h-4"></i>
             <span>Lịch Dạy Tuần</span>
           </button>
-          <button onclick="switchTeacherTab('leads')" id="tabBtn-leads" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-brand-cream text-brand-brown hover:bg-brand-pinkSoft flex items-center gap-2 transition-all">
+          <button onclick="switchTeacherTab('leads')" id="tabBtn-leads" class="px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-brand-cream/80 text-brand-brown hover:bg-brand-pinkSoft flex items-center gap-2 transition-all">
             <i data-lucide="user-check" class="w-4 h-4"></i>
             <span>Phụ Huynh Đăng Ký</span>
-            <span id="leadBadgeCount" class="hidden px-1.5 py-0.2 rounded-full bg-amber-500 text-white text-[10px] font-extrabold">0</span>
+            <span id="leadBadgeCount" class="hidden px-1.5 py-0.5 rounded-full bg-amber-500 text-white text-[10px] font-extrabold leading-none">0</span>
           </button>
-          <button onclick="switchTeacherTab('reminders')" id="tabBtn-reminders" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-brand-cream text-brand-brown hover:bg-brand-pinkSoft flex items-center gap-2 transition-all">
+          <button onclick="switchTeacherTab('reminders')" id="tabBtn-reminders" class="px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-brand-cream/80 text-brand-brown hover:bg-brand-pinkSoft flex items-center gap-2 transition-all">
             <i data-lucide="mail" class="w-4 h-4"></i>
             <span>Nhắc Lịch & Email</span>
+          </button>
+          <button onclick="switchTeacherTab('tuition')" id="tabBtn-tuition" class="px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-brand-cream/80 text-brand-brown hover:bg-brand-pinkSoft flex items-center gap-2 transition-all">
+            <i data-lucide="calendar-check" class="w-4 h-4"></i>
+            <span>Điểm Danh & Học Phí</span>
+          </button>
+          <button onclick="switchTeacherTab('salary')" id="tabBtn-salary" class="px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-brand-cream/80 text-brand-brown hover:bg-brand-pinkSoft flex items-center gap-2 transition-all">
+            <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+            <span>Thống Kê Lương</span>
           </button>
         </div>
 
         <!-- Quick Action on Top Bar -->
-        <div class="flex items-center gap-2">
-          <button onclick="openModal('createClassModal')" class="px-3.5 py-2 rounded-xl bg-brand-sageSoft text-brand-sageDark border border-brand-sage hover:bg-brand-sage font-bold text-xs flex items-center gap-1.5 transition-all">
+        <div class="flex items-center gap-2 shrink-0">
+          <button onclick="openModal('createClassModal')" class="px-3.5 py-2.5 rounded-xl bg-brand-sageSoft text-brand-sageDark border border-brand-sage hover:bg-brand-sage font-bold text-xs flex items-center gap-1.5 transition-all">
             <i data-lucide="plus-circle" class="w-4 h-4"></i>
             <span>Tạo Lớp</span>
           </button>
-          <button onclick="openModal('createAssignmentModal')" class="px-3.5 py-2 rounded-xl bg-brand-accent text-white font-bold text-xs flex items-center gap-1.5 hover:bg-brand-pinkDark transition-all">
+          <button onclick="openModal('createAssignmentModal')" class="px-3.5 py-2.5 rounded-xl bg-gradient-to-r from-brand-accent to-brand-pinkDark text-white font-bold text-xs flex items-center gap-1.5 shadow-sm shadow-brand-accent/25 hover:opacity-95 transition-all">
             <i data-lucide="plus" class="w-4 h-4"></i>
             <span>Giao Bài Tập</span>
           </button>
@@ -338,7 +439,7 @@
                 <input type="text" id="reminderMessage" placeholder="Ví dụ: Các em nhớ mang đủ compa và thước đo góc nhé!" class="w-full px-3 py-2.5 rounded-xl bg-white border border-brand-pink/50 text-xs">
               </div>
             </div>
-            <button onclick="sendManualReminder()" class="px-5 py-2.5 rounded-xl bg-brand-accent text-white font-bold text-xs hover:bg-brand-pinkDark transition-all flex items-center gap-2">
+            <button onclick="sendManualReminder()" id="btnSendManualReminder" class="px-5 py-2.5 rounded-xl bg-brand-accent text-white font-bold text-xs hover:bg-brand-pinkDark transition-all flex items-center gap-2">
               <i data-lucide="send" class="w-4 h-4"></i>
               <span>Gửi Mail Nhắc Nhở Cho Học Sinh Trong Lớp Này</span>
             </button>
@@ -346,26 +447,56 @@
 
           <!-- SMTP Settings Section -->
           <div class="p-5 rounded-2xl bg-brand-sageSoft/70 border border-brand-sage space-y-3">
-            <h3 class="font-bold text-sm text-brand-brownDark flex items-center gap-2">
-              <i data-lucide="settings" class="w-4 h-4 text-brand-sageDark"></i>
-              Cấu hình tài khoản Gmail gửi mail thật
-            </h3>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="font-bold text-sm text-brand-brownDark flex items-center gap-2">
+                <i data-lucide="settings" class="w-4 h-4 text-brand-sageDark"></i>
+                Cấu hình tài khoản Gmail / Webhook gửi mail thật
+              </h3>
+              <span id="smtpStatusBadge" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-gray-100 text-gray-700">Đang kiểm tra...</span>
+            </div>
             <p class="text-xs text-brand-brownLight">
-              Mặc định hệ thống lưu log mô phỏng. Khi bạn muốn gửi mail thật vào hòm thư Gmail của học sinh/phụ huynh, chỉ cần nhập Gmail và Mật khẩu ứng dụng 16 ký tự của Google:
+              Nhập Gmail + Mật khẩu ứng dụng 16 ký tự để gửi mail trực tiếp. Nếu web deploy trên <strong>Render miễn phí</strong> (bị chặn cổng SMTP gây lỗi <em>Connection timeout</em>), cô dán thêm link <strong>Google Apps Script Webhook (HTTPS)</strong> để gửi mail ổn định 100%.
             </p>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label class="block text-xs font-semibold text-brand-brownDark mb-1">Địa chỉ Gmail của cô</label>
-                <input type="email" id="smtpEmail" placeholder="Ví dụ: cotrinh.dayhoc@gmail.com" class="w-full px-3 py-2 rounded-xl bg-white border border-brand-sage text-xs">
+                <input type="email" id="smtpEmail" placeholder="Ví dụ: thungo3011@gmail.com" class="w-full px-3 py-2 rounded-xl bg-white border border-brand-sage text-xs">
               </div>
               <div>
                 <label class="block text-xs font-semibold text-brand-brownDark mb-1">Mật khẩu ứng dụng Gmail (16 ký tự)</label>
-                <input type="password" id="smtpPass" placeholder="xxxx xxxx xxxx xxxx" class="w-full px-3 py-2 rounded-xl bg-white border border-brand-sage text-xs">
+                <input type="password" id="smtpPass" placeholder="Để trống nếu giữ mật khẩu đã lưu" class="w-full px-3 py-2 rounded-xl bg-white border border-brand-sage text-xs">
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-semibold text-brand-brownDark mb-1">Google Apps Script Webhook URL (Khuyên dùng khi host trên Render Free)</label>
+                <input type="url" id="smtpWebhookUrl" placeholder="https://script.google.com/macros/s/.../exec (tùy chọn)" class="w-full px-3 py-2 rounded-xl bg-white border border-brand-sage text-xs font-mono">
               </div>
             </div>
-            <button onclick="saveSmtpConfig()" class="px-4 py-2 rounded-xl bg-brand-sage text-brand-brownDark font-bold text-xs hover:bg-brand-sageSoft transition-all">
-              Lưu Cấu Hình Gmail
-            </button>
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="saveSmtpConfig()" class="px-4 py-2 rounded-xl bg-brand-sage text-brand-brownDark font-bold text-xs hover:bg-brand-sageSoft transition-all">
+                Lưu Cấu Hình Email
+              </button>
+              <button onclick="testSmtpConnection()" id="btnTestSmtp" class="px-4 py-2 rounded-xl bg-white border border-brand-sageDark/40 text-brand-sageDark font-bold text-xs hover:bg-brand-cream transition-all flex items-center gap-1.5">
+                <i data-lucide="mail-check" class="w-3.5 h-3.5"></i>
+                <span>Kiểm Tra & Gửi Mail Thử</span>
+              </button>
+            </div>
+            <div id="smtpTestResult" class="hidden text-xs p-3 rounded-xl border"></div>
+            <details class="text-[11px] text-brand-brownLight bg-white/80 rounded-xl p-3 border border-brand-sage/40">
+              <summary class="cursor-pointer font-bold text-brand-brownDark">📖 Hướng dẫn tạo Google Apps Script Webhook (2 phút, miễn phí 100%, không bao giờ timeout trên Render)</summary>
+              <ol class="list-decimal ml-4 mt-2 space-y-1">
+                <li>Mở <a href="https://script.google.com" target="_blank" class="underline text-brand-accent font-semibold">script.google.com</a> bằng Gmail của cô → bấm <strong>Dự án mới (New project)</strong>.</li>
+                <li>Dán đoạn mã ngắn bên dưới, sau đó bấm <strong>Triển khai (Deploy) → Tùy chọn triển khai mới (New deployment) → Ứng dụng web (Web app)</strong>.</li>
+                <li>Chọn <em>Thực thi dưới danh nghĩa: Tôi (Me)</em> và <em>Ai có quyền truy cập: Bất kỳ ai (Anyone)</em> → sao chép link <code>/exec</code> dán vào ô Webhook phía trên.</li>
+              </ol>
+              <div class="mt-2 flex items-center justify-between gap-2">
+                <pre id="gasCodeSnippet" class="text-[10px] bg-gray-900 text-emerald-300 p-2.5 rounded-lg overflow-x-auto flex-grow">function doPost(e) {
+  var d = JSON.parse(e.postData.contents);
+  MailApp.sendEmail({ to: d.to, subject: d.subject, htmlBody: d.html, name: d.fromName || 'Lớp Học Cô Trinh' });
+  return ContentService.createTextOutput(JSON.stringify({ ok: true })).setMimeType(ContentService.MimeType.JSON);
+}</pre>
+                <button type="button" onclick="copyGasScript()" class="px-2.5 py-1.5 rounded-lg bg-brand-sage text-brand-brownDark font-bold text-[10px] shrink-0">Copy mã</button>
+              </div>
+            </details>
           </div>
 
           <!-- Email Logs Table -->
@@ -391,37 +522,411 @@
         </div>
       </div>
 
+      <!-- Tab Content: Attendance, Tuition, SePay & Excel Export -->
+      <div id="teacherTab-tuition" class="hidden space-y-5">
+        <div class="bg-white/95 rounded-3xl p-5 sm:p-7 border border-brand-pink/40 card-elevated space-y-5">
+          <!-- Section Header & Action Toolbar -->
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-brand-pink/25">
+            <div>
+              <h2 class="font-display font-extrabold text-xl text-brand-brownDark flex items-center gap-2.5">
+                <span class="w-9 h-9 rounded-xl bg-yellow-100 border border-yellow-300 text-amber-800 flex items-center justify-center shadow-xs">
+                  <i data-lucide="calendar-check" class="w-5 h-5"></i>
+                </span>
+                <span>Điểm Danh & Quản Lý Học Phí</span>
+              </h2>
+              <p class="text-xs text-brand-brownLight mt-1">Chạm vào lịch từng học sinh để điểm danh tức thì, tạo QR SePay tự động và xuất Excel theo mẫu</p>
+            </div>
+
+            <div class="flex flex-wrap gap-2">
+              <button onclick="notifyClassTuition()" id="btnNotifyClassTuition" class="px-3.5 py-2.5 rounded-xl bg-gradient-to-r from-indigo-500 to-violet-600 text-white font-bold text-xs flex items-center gap-1.5 shadow-sm hover:opacity-95 transition-all" title="Gửi thông báo học phí trong Classroom & Email cho học sinh chưa đóng">
+                <i data-lucide="bell-ring" class="w-3.5 h-3.5"></i>
+                <span>Báo Học Phí Cả Lớp</span>
+              </button>
+              <button onclick="openBulkAttendanceModal()" class="px-3.5 py-2.5 rounded-xl bg-gradient-to-r from-brand-accent to-brand-pinkDark text-white font-bold text-xs flex items-center gap-1.5 shadow-sm shadow-brand-accent/25 hover:opacity-95 transition-all">
+                <i data-lucide="check-square" class="w-3.5 h-3.5"></i>
+                <span>Điểm Danh Theo Ngày</span>
+              </button>
+              <button onclick="autoFillMonthSchedule()" class="px-3.5 py-2.5 rounded-xl bg-brand-pinkSoft text-brand-brownDark border border-brand-pink font-bold text-xs flex items-center gap-1.5 hover:bg-brand-pink/60 transition-all">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5 text-brand-accent"></i>
+                <span>Điền Lịch Tuần</span>
+              </button>
+              <button onclick="exportClassExcel()" class="px-3.5 py-2.5 rounded-xl bg-emerald-600 text-white font-bold text-xs flex items-center gap-1.5 shadow-sm hover:bg-emerald-700 transition-all">
+                <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i>
+                <span>Xuất Excel Lớp</span>
+              </button>
+              <button onclick="toggleSepayConfigCard()" class="px-3.5 py-2.5 rounded-xl bg-brand-cream text-brand-brownDark border border-brand-pink/50 font-bold text-xs flex items-center gap-1.5 hover:bg-brand-pinkSoft transition-all">
+                <span id="sepayStatusDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+                <i data-lucide="qr-code" class="w-3.5 h-3.5 text-brand-sageDark"></i>
+                <span>Cài Đặt SePay</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Soft Filter Bar -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-brand-cream/70 p-3.5 sm:p-4 rounded-2xl border border-brand-pink/30">
+            <div class="col-span-2 sm:col-span-1">
+              <label class="block text-[11px] font-bold text-brand-brownDark mb-1">Chọn lớp học</label>
+              <select id="tuitionClassSelect" onchange="loadTeacherTuition()" class="w-full px-3 py-2.5 rounded-xl bg-white border border-brand-pink/50 text-xs font-bold text-brand-brownDark focus:outline-none focus:ring-2 focus:ring-brand-accent"></select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-brand-brownDark mb-1">Tháng</label>
+              <select id="tuitionMonthSelect" onchange="loadTeacherTuition()" class="w-full px-3 py-2.5 rounded-xl bg-white border border-brand-pink/50 text-xs font-bold text-brand-brownDark focus:outline-none focus:ring-2 focus:ring-brand-accent"></select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-brand-brownDark mb-1">Năm</label>
+              <select id="tuitionYearSelect" onchange="loadTeacherTuition()" class="w-full px-3 py-2.5 rounded-xl bg-white border border-brand-pink/50 text-xs font-bold text-brand-brownDark focus:outline-none focus:ring-2 focus:ring-brand-accent"></select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-brand-brownDark mb-1">Đơn giá lớp (đ/buổi)</label>
+              <div class="flex gap-1.5">
+                <input type="number" id="classTuitionRateInput" min="0" step="1000" value="60000" class="w-full px-3 py-2 rounded-xl bg-white border border-brand-pink/50 text-xs font-extrabold text-brand-brownDark tabular-nums focus:outline-none focus:ring-2 focus:ring-brand-accent">
+                <button onclick="saveClassTuitionRate()" class="px-3 py-2 rounded-xl bg-brand-sage text-brand-brownDark font-bold text-[11px] hover:bg-brand-sageDark hover:text-white transition-colors shrink-0">Lưu</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- KPI Cards -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+            <div class="p-4 rounded-2xl bg-gradient-to-br from-brand-cream/90 to-white border border-brand-pink/40 flex items-center justify-between gap-3">
+              <div>
+                <p class="text-[11px] text-brand-brownLight font-semibold">Tổng lượt đi học</p>
+                <p class="font-display font-extrabold text-xl sm:text-2xl text-brand-brownDark tabular-nums mt-0.5" id="tuitionStatSessions">0 buổi</p>
+              </div>
+              <div class="w-10 h-10 rounded-xl bg-yellow-100 border border-yellow-300 text-amber-800 flex items-center justify-center shrink-0">
+                <i data-lucide="calendar-check" class="w-5 h-5"></i>
+              </div>
+            </div>
+            <div class="p-4 rounded-2xl bg-gradient-to-br from-brand-pinkSoft/75 to-white border border-brand-pink/50 flex items-center justify-between gap-3">
+              <div>
+                <p class="text-[11px] text-brand-brownLight font-semibold">Tổng dự thu tháng</p>
+                <p class="font-display font-extrabold text-xl sm:text-2xl text-brand-accent tabular-nums mt-0.5" id="tuitionStatTotal">0đ</p>
+              </div>
+              <div class="w-10 h-10 rounded-xl bg-brand-pinkSoft border border-brand-pink text-brand-accent flex items-center justify-center shrink-0">
+                <i data-lucide="wallet" class="w-5 h-5"></i>
+              </div>
+            </div>
+            <div class="p-4 rounded-2xl bg-gradient-to-br from-emerald-50/90 to-white border border-emerald-200 flex items-center justify-between gap-3">
+              <div>
+                <p class="text-[11px] text-emerald-700 font-semibold">Đã thu (SePay / TM)</p>
+                <p class="font-display font-extrabold text-xl sm:text-2xl text-emerald-700 tabular-nums mt-0.5" id="tuitionStatPaid">0đ</p>
+              </div>
+              <div class="w-10 h-10 rounded-xl bg-emerald-100 border border-emerald-200 text-emerald-700 flex items-center justify-center shrink-0">
+                <i data-lucide="badge-check" class="w-5 h-5"></i>
+              </div>
+            </div>
+            <div class="p-4 rounded-2xl bg-gradient-to-br from-amber-50/90 to-white border border-amber-200 flex items-center justify-between gap-3">
+              <div>
+                <p class="text-[11px] text-amber-800 font-semibold">Còn chưa đóng</p>
+                <p class="font-display font-extrabold text-xl sm:text-2xl text-amber-700 tabular-nums mt-0.5" id="tuitionStatUnpaid">0đ</p>
+              </div>
+              <div class="w-10 h-10 rounded-xl bg-amber-100 border border-amber-200 text-amber-700 flex items-center justify-center shrink-0">
+                <i data-lucide="clock-4" class="w-5 h-5"></i>
+              </div>
+            </div>
+          </div>
+
+          <!-- Compact Tuition Collection Progress Bar -->
+          <div class="bg-brand-cream/55 px-4 py-2.5 rounded-2xl border border-brand-pink/30 flex items-center gap-3">
+            <span class="text-[11px] font-bold text-brand-brownDark whitespace-nowrap">Tiến độ thu học phí:</span>
+            <div class="flex-grow h-2.5 rounded-full bg-white border border-brand-pink/40 overflow-hidden">
+              <div id="tuitionProgressBar" class="h-full rounded-full bg-gradient-to-r from-emerald-400 to-emerald-600 transition-all duration-300" style="width: 0%"></div>
+            </div>
+            <span id="tuitionProgressText" class="text-[11px] font-extrabold text-emerald-700 tabular-nums whitespace-nowrap">0% (0/0)</span>
+          </div>
+
+          <!-- SePay Config Card (Collapsible) -->
+          <div id="sepayConfigCard" class="hidden p-5 rounded-2xl bg-brand-sageSoft/60 border border-brand-sage space-y-3.5 modal-card">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="font-bold text-sm text-brand-brownDark flex items-center gap-2">
+                <span class="w-7 h-7 rounded-lg bg-white border border-brand-sage text-brand-sageDark flex items-center justify-center">
+                  <i data-lucide="qr-code" class="w-4 h-4"></i>
+                </span>
+                <span>Cấu Hình Thanh Toán Tự Động SePay (VietQR)</span>
+              </h3>
+              <span class="text-[11px] text-brand-brownLight">Webhook endpoint: <code class="bg-white px-2.5 py-1 rounded-lg border border-brand-sage font-mono text-[10px]">/api/sepay/webhook</code></span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+              <div>
+                <label class="block text-[11px] font-semibold text-brand-brownDark mb-1">Mã Ngân hàng (MBBank, VCB, ACB...)</label>
+                <input type="text" id="sepayBankCode" placeholder="VD: MBBank" class="w-full px-3 py-2 rounded-xl bg-white border border-brand-sage text-xs font-semibold">
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-brand-brownDark mb-1">Số tài khoản nhận tiền</label>
+                <input type="text" id="sepayAccNumber" placeholder="VD: 0905123456" class="w-full px-3 py-2 rounded-xl bg-white border border-brand-sage text-xs font-semibold">
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-brand-brownDark mb-1">Tên chủ tài khoản</label>
+                <input type="text" id="sepayAccName" placeholder="VD: NGUYEN THI TRINH" class="w-full px-3 py-2 rounded-xl bg-white border border-brand-sage text-xs uppercase font-semibold">
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-brand-brownDark mb-1">Tiền tố nội dung CK</label>
+                <input type="text" id="sepayPrefix" value="HP" maxlength="6" class="w-full px-3 py-2 rounded-xl bg-white border border-brand-sage text-xs uppercase font-bold">
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-brand-brownDark mb-1">SePay Webhook Key <span id="sepayKeyPreview" class="text-emerald-700 font-bold"></span></label>
+                <input type="password" id="sepayWebhookKey" placeholder="Để trống nếu giữ nguyên" class="w-full px-3 py-2 rounded-xl bg-white border border-brand-sage text-xs">
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+              <label class="flex items-center gap-2 text-xs text-brand-brownDark cursor-pointer font-medium">
+                <input type="checkbox" id="sepayAutoEmail" checked class="rounded text-brand-accent">
+                <span>Tự động gửi email xác nhận khi SePay báo đã nhận tiền</span>
+              </label>
+              <button onclick="saveSepayConfig()" class="px-4 py-2 rounded-xl bg-brand-sageDark text-white font-bold text-xs hover:opacity-90 shadow-sm transition-all">
+                Lưu Cấu Hình SePay
+              </button>
+            </div>
+          </div>
+
+          <!-- Student Tuition & Attendance Table -->
+          <div class="overflow-x-auto rounded-2xl border border-brand-pink/35 bg-white shadow-xs">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-brand-cream/90 font-bold text-brand-brownDark border-b border-brand-pink/35 text-[11px] uppercase tracking-wider">
+                <tr>
+                  <th class="p-3.5">Học sinh</th>
+                  <th class="p-3.5">Số buổi & Ngày đi học</th>
+                  <th class="p-3.5">Đơn giá / Điều chỉnh</th>
+                  <th class="p-3.5 text-right">Tổng học phí</th>
+                  <th class="p-3.5 text-center">Trạng thái</th>
+                  <th class="p-3.5 text-right">Thao tác</th>
+                </tr>
+              </thead>
+              <tbody id="tuitionStudentsBody" class="divide-y divide-brand-pink/20">
+                <!-- Rendered by JS -->
+              </tbody>
+            </table>
+          </div>
+
+          <!-- SePay Transaction Log -->
+          <div class="space-y-2.5 pt-2">
+            <div class="flex items-center justify-between">
+              <h3 class="font-bold text-sm text-brand-brownDark flex items-center gap-2">
+                <i data-lucide="receipt" class="w-4 h-4 text-brand-sageDark"></i>
+                <span>Lịch Sử Giao Dịch SePay Gần Đây</span>
+              </h3>
+              <button onclick="loadSepayTransactions()" class="px-3 py-1 rounded-lg bg-brand-cream hover:bg-brand-pinkSoft text-xs font-bold text-brand-accent transition-colors">Làm mới</button>
+            </div>
+            <div class="overflow-x-auto rounded-2xl border border-brand-pink/30 bg-white">
+              <table class="w-full text-left text-xs">
+                <thead class="bg-brand-cream/80 font-bold text-brand-brownDark border-b border-brand-pink/30 text-[11px]">
+                  <tr>
+                    <th class="p-3">Thời gian</th>
+                    <th class="p-3">Mã GD / Ngân hàng</th>
+                    <th class="p-3">Nội dung CK</th>
+                    <th class="p-3 text-right">Số tiền</th>
+                    <th class="p-3">Học sinh / Hóa đơn</th>
+                    <th class="p-3 text-center">Khớp</th>
+                  </tr>
+                </thead>
+                <tbody id="sepayTxBody" class="divide-y divide-brand-pink/20"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab Content: Monthly Teacher Salary Statistics & Payment Ledger -->
+      <div id="teacherTab-salary" class="hidden space-y-5">
+        <div class="bg-white/95 rounded-3xl p-5 sm:p-7 border border-brand-pink/40 card-elevated space-y-6">
+          <!-- Header & Controls -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-brand-pink/25">
+            <div>
+              <h2 class="font-display font-extrabold text-xl text-brand-brownDark flex items-center gap-2.5">
+                <span class="w-9 h-9 rounded-xl bg-emerald-100 border border-emerald-300 text-emerald-700 flex items-center justify-center shadow-xs">
+                  <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
+                </span>
+                <span>Thống Kê Tiền Lương Hàng Tháng</span>
+              </h2>
+              <p class="text-xs text-brand-brownLight mt-1">Tổng hợp thu nhập thực nhận (SePay & Tiền mặt), số buổi dạy và sổ lịch sử nộp học phí 12 tháng</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="salaryYearSelect" onchange="loadTeacherSalaryStats()" class="px-3.5 py-2 rounded-xl bg-brand-cream border border-brand-pink/50 text-xs font-extrabold text-brand-brownDark"></select>
+              <button onclick="loadTeacherSalaryStats()" class="px-3.5 py-2 rounded-xl bg-brand-cream hover:bg-brand-pinkSoft border border-brand-pink/50 text-xs font-bold text-brand-brownDark flex items-center gap-1.5 transition-colors">
+                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                <span>Làm mới</span>
+              </button>
+              <button onclick="exportYearlySalaryExcel()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition-all">
+                <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i>
+                <span>Xuất Excel Lương Năm</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 4 Yearly & Selected Month KPI Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+            <div class="p-4 rounded-2xl bg-gradient-to-br from-emerald-50 to-white border border-emerald-200 space-y-1">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-bold text-emerald-800">Thực nhận cả năm</span>
+                <span class="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center"><i data-lucide="wallet" class="w-4 h-4"></i></span>
+              </div>
+              <p class="font-display font-extrabold text-2xl text-emerald-700 tabular-nums" id="salYearPaid">0đ</p>
+              <p class="text-[11px] text-emerald-800/80 font-medium tabular-nums" id="salYearMethodSplit">SePay: 0đ • Tiền mặt: 0đ</p>
+            </div>
+            <div class="p-4 rounded-2xl bg-gradient-to-br from-brand-cream to-white border border-brand-pink/40 space-y-1">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-bold text-brand-brownLight">Tổng dự thu cả năm</span>
+                <span class="w-7 h-7 rounded-lg bg-yellow-100 text-amber-800 flex items-center justify-center"><i data-lucide="calendar-check" class="w-4 h-4"></i></span>
+              </div>
+              <p class="font-display font-extrabold text-2xl text-brand-brownDark tabular-nums" id="salYearExpected">0đ</p>
+              <p class="text-[11px] text-brand-brownLight font-medium tabular-nums" id="salYearSessions">0 buổi học</p>
+            </div>
+            <div class="p-4 rounded-2xl bg-gradient-to-br from-amber-50 to-white border border-amber-200 space-y-1">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-bold text-amber-800">Còn chưa thu</span>
+                <span class="w-7 h-7 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center"><i data-lucide="clock-4" class="w-4 h-4"></i></span>
+              </div>
+              <p class="font-display font-extrabold text-2xl text-amber-700 tabular-nums" id="salYearUnpaid">0đ</p>
+              <p class="text-[11px] text-amber-800/80 font-medium tabular-nums" id="salYearRate">Tỷ lệ thu: 0%</p>
+            </div>
+            <div class="p-4 rounded-2xl bg-gradient-to-br from-brand-pinkSoft to-white border-2 border-brand-accent/45 space-y-1">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-bold text-brand-accent" id="salSelectedMonthTitle">Lương Tháng</span>
+                <span class="w-7 h-7 rounded-lg bg-brand-accent text-white flex items-center justify-center"><i data-lucide="trending-up" class="w-4 h-4"></i></span>
+              </div>
+              <p class="font-display font-extrabold text-2xl text-brand-accent tabular-nums" id="salSelectedMonthPaid">0đ</p>
+              <p class="text-[11px] text-brand-brownLight font-medium tabular-nums" id="salSelectedMonthSub">Dự thu: 0đ • 0 buổi</p>
+            </div>
+          </div>
+
+          <!-- 12-Month Bar Chart -->
+          <div class="p-4 sm:p-5 rounded-2xl bg-brand-cream/55 border border-brand-pink/35 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="font-bold text-sm text-brand-brownDark">Biểu Đồ Tiền Lương 12 Tháng (bấm cột tháng để xem chi tiết)</h3>
+              <div class="flex items-center gap-3 text-[11px] font-semibold text-brand-brownLight">
+                <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-emerald-500 inline-block"></span>Thực nhận</span>
+                <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-brand-pink inline-block border border-brand-pinkDark/40"></span>Dự thu</span>
+              </div>
+            </div>
+            <div id="salaryBarChart" class="grid grid-cols-6 sm:grid-cols-12 gap-2 items-end pt-3"></div>
+          </div>
+
+          <!-- Monthly Breakdown + Class Breakdown -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <!-- Left: 12-Month Table -->
+            <div class="lg:col-span-7 space-y-2.5">
+              <h3 class="font-bold text-sm text-brand-brownDark">Bảng Lương Chi Tiết Từng Tháng</h3>
+              <div class="overflow-x-auto rounded-2xl border border-brand-pink/35 bg-white">
+                <table class="w-full text-left text-xs">
+                  <thead class="bg-brand-cream/90 font-bold text-brand-brownDark border-b border-brand-pink/30 text-[11px]">
+                    <tr>
+                      <th class="p-2.5">Tháng</th>
+                      <th class="p-2.5 text-center">Số buổi</th>
+                      <th class="p-2.5 text-right">Dự thu</th>
+                      <th class="p-2.5 text-right">SePay</th>
+                      <th class="p-2.5 text-right">Tiền mặt</th>
+                      <th class="p-2.5 text-right">Thực nhận</th>
+                      <th class="p-2.5 text-right">Còn nợ</th>
+                    </tr>
+                  </thead>
+                  <tbody id="salaryMonthsTableBody" class="divide-y divide-brand-pink/20"></tbody>
+                  <tfoot id="salaryMonthsTableFoot" class="bg-brand-cream/70 font-extrabold text-brand-brownDark border-t-2 border-brand-pink/40"></tfoot>
+                </table>
+              </div>
+            </div>
+
+            <!-- Right: Income by Class -->
+            <div class="lg:col-span-5 space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h3 class="font-bold text-sm text-brand-brownDark">Lương Theo Từng Lớp</h3>
+                <div class="inline-flex p-0.5 rounded-full bg-brand-cream border border-brand-pink/40 text-[11px] font-bold">
+                  <button type="button" id="salClassScopeMonthBtn" onclick="setSalaryClassScope('month')" class="px-3 py-1 rounded-full bg-brand-accent text-white transition-all">Tháng đang chọn</button>
+                  <button type="button" id="salClassScopeYearBtn" onclick="setSalaryClassScope('year')" class="px-3 py-1 rounded-full text-brand-brown transition-all">Cả năm</button>
+                </div>
+              </div>
+              <div id="salaryByClassList" class="space-y-2.5"></div>
+            </div>
+          </div>
+
+          <!-- Persistent Payment Ledger -->
+          <div class="space-y-2.5 pt-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="font-bold text-sm text-brand-brownDark flex items-center gap-2">
+                <i data-lucide="receipt" class="w-4 h-4 text-emerald-600"></i>
+                <span>Sổ Lịch Sử Nộp Học Phí Thành Công</span>
+              </h3>
+              <div class="inline-flex p-0.5 rounded-full bg-brand-cream border border-brand-pink/40 text-[11px] font-bold">
+                <button type="button" id="salPayScopeAllBtn" onclick="setSalaryPaymentScope('all')" class="px-3 py-1 rounded-full bg-brand-accent text-white transition-all">Tất cả năm</button>
+                <button type="button" id="salPayScopeMonthBtn" onclick="setSalaryPaymentScope('month')" class="px-3 py-1 rounded-full text-brand-brown transition-all">Chỉ tháng đang chọn</button>
+              </div>
+            </div>
+            <div class="overflow-x-auto rounded-2xl border border-brand-pink/35 bg-white">
+              <table class="w-full text-left text-xs">
+                <thead class="bg-brand-cream/90 font-bold text-brand-brownDark border-b border-brand-pink/30 text-[11px]">
+                  <tr>
+                    <th class="p-3">Thời gian nộp</th>
+                    <th class="p-3">Học sinh & Lớp</th>
+                    <th class="p-3">Kỳ học phí</th>
+                    <th class="p-3">Hình thức</th>
+                    <th class="p-3 text-right">Số tiền</th>
+                    <th class="p-3">Mã / Ghi chú</th>
+                    <th class="p-3 text-center">Trạng thái</th>
+                  </tr>
+                </thead>
+                <tbody id="salaryPaymentsBody" class="divide-y divide-brand-pink/20"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
     </section>
 
     <!-- ==================== 3. STUDENT PORTAL ==================== -->
     <section id="studentPortal" class="hidden space-y-6">
       
       <!-- Student Welcome Card -->
-      <div class="bg-gradient-to-r from-brand-pinkSoft via-brand-sageSoft to-brand-cream rounded-3xl p-6 sm:p-8 border border-brand-pink/40 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div class="bg-gradient-to-r from-brand-pinkSoft via-white to-brand-sageSoft rounded-3xl p-6 sm:p-7 border border-brand-pink/45 card-elevated flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div class="space-y-1">
-          <span class="text-xs font-bold text-brand-accent uppercase tracking-wider">Cổng Học Sinh</span>
-          <h2 class="font-display font-bold text-2xl text-brand-brownDark">
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-brand-pinkSoft border border-brand-pink/50 text-[11px] font-bold text-brand-accent uppercase tracking-wider">Cổng Học Sinh</span>
+          <h2 class="font-display font-extrabold text-2xl text-brand-brownDark">
             Chào mừng em, <span id="studentWelcomeName" class="text-brand-accent">Học sinh</span>! 👋
           </h2>
           <p class="text-xs sm:text-sm text-brand-brownLight">
-            Hãy kiểm tra các bài tập về nhà và thời khóa biểu buổi học tiếp theo cùng cô Trinh nhé.
+            Kiểm tra bài tập về nhà, thời khóa biểu và phiếu học phí cùng cô Trinh nhé.
           </p>
         </div>
       </div>
 
+      <!-- Student Tuition Notification Alert Banner (Auto-shown when unpaid/notified) -->
+      <div id="studentTuitionAlertBanner" class="hidden rounded-3xl p-4 sm:p-5 bg-gradient-to-r from-amber-50 via-brand-pinkSoft to-white border-2 border-brand-accent/45 card-elevated flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-start sm:items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-brand-accent to-brand-pinkDark text-white flex items-center justify-center shrink-0 shadow-sm">
+            <i data-lucide="bell-ring" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <p class="font-display font-extrabold text-sm sm:text-base text-brand-brownDark" id="stTuitionAlertTitle">Thông báo học phí cần thanh toán</p>
+            <p class="text-xs text-brand-brownLight mt-0.5" id="stTuitionAlertSub"></p>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <button type="button" onclick="openPrimaryUnpaidModal()" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-brand-accent to-brand-pinkDark text-white font-bold text-xs sm:text-sm shadow-md shadow-brand-accent/25 hover:opacity-95 transition-all flex items-center gap-1.5">
+            <i data-lucide="credit-card" class="w-4 h-4"></i>
+            <span>Bấm Thanh Toán Ngay</span>
+          </button>
+          <button type="button" onclick="switchStudentTab('tuition')" class="px-3.5 py-2.5 rounded-xl bg-white border border-brand-pink/50 text-brand-brownDark font-bold text-xs hover:bg-brand-pinkSoft transition-all">
+            Xem chi tiết
+          </button>
+        </div>
+      </div>
+
       <!-- Student Navigation Tabs -->
-      <div class="flex gap-2 border-b border-brand-pink/30 pb-2">
-        <button onclick="switchStudentTab('assignments')" id="stTabBtn-assignments" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-brand-accent text-white flex items-center gap-2">
+      <div class="bg-white/95 rounded-2xl p-2 border border-brand-pink/40 card-elevated flex flex-wrap gap-2">
+        <button onclick="switchStudentTab('assignments')" id="stTabBtn-assignments" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-brand-accent text-white flex items-center gap-2 transition-all">
           <i data-lucide="edit-3" class="w-4 h-4"></i>
           <span>Bài Tập Về Nhà</span>
         </button>
-        <button onclick="switchStudentTab('schedules')" id="stTabBtn-schedules" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-brand-brown hover:bg-brand-pinkSoft flex items-center gap-2">
+        <button onclick="switchStudentTab('schedules')" id="stTabBtn-schedules" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-white text-brand-brown hover:bg-brand-pinkSoft flex items-center gap-2 transition-all">
           <i data-lucide="clock" class="w-4 h-4"></i>
           <span>Thời Khóa Biểu Của Em</span>
         </button>
-        <button onclick="switchStudentTab('classes')" id="stTabBtn-classes" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-brand-brown hover:bg-brand-pinkSoft flex items-center gap-2">
+        <button onclick="switchStudentTab('classes')" id="stTabBtn-classes" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-white text-brand-brown hover:bg-brand-pinkSoft flex items-center gap-2 transition-all">
           <i data-lucide="book" class="w-4 h-4"></i>
           <span>Lớp Học Đang Tham Gia</span>
+        </button>
+        <button onclick="switchStudentTab('tuition')" id="stTabBtn-tuition" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-white text-brand-brown hover:bg-brand-pinkSoft flex items-center gap-2 transition-all">
+          <i data-lucide="wallet" class="w-4 h-4"></i>
+          <span>Học Phí & Điểm Danh</span>
+          <span id="stTuitionBadgeCount" class="hidden px-1.5 py-0.5 rounded-full bg-red-500 text-white text-[10px] font-extrabold leading-none">0</span>
         </button>
       </div>
 
@@ -434,7 +939,7 @@
 
       <!-- Student Tab: Schedules -->
       <div id="stTab-schedules" class="hidden space-y-4">
-        <div id="studentScheduleList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div id="studentScheduleList" class="space-y-4">
           <!-- Rendered by JS -->
         </div>
       </div>
@@ -442,6 +947,13 @@
       <!-- Student Tab: Classes -->
       <div id="stTab-classes" class="hidden space-y-4">
         <div id="studentClassesList" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+
+      <!-- Student Tab: Tuition & Attendance -->
+      <div id="stTab-tuition" class="hidden space-y-4">
+        <div id="studentTuitionList" class="space-y-4">
           <!-- Rendered by JS -->
         </div>
       </div>
@@ -494,6 +1006,10 @@
             <label class="flex items-center gap-1.5 text-xs"><input type="radio" name="classColor" value="#5E9385"> <span class="w-4 h-4 rounded-full bg-[#5E9385] inline-block"></span> Xanh sage</label>
             <label class="flex items-center gap-1.5 text-xs"><input type="radio" name="classColor" value="#3B82F6"> <span class="w-4 h-4 rounded-full bg-[#3B82F6] inline-block"></span> Xanh dương</label>
           </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-brand-brownDark mb-1">Học phí mặc định (đ/buổi)</label>
+          <input type="number" id="newClassTuitionRate" value="60000" min="0" step="1000" class="w-full px-3.5 py-2.5 rounded-xl bg-brand-cream border border-brand-pink/50 text-xs font-bold">
         </div>
         <div>
           <label class="block text-xs font-bold text-brand-brownDark mb-1">Mô tả hoặc mục tiêu lớp</label>
@@ -723,6 +1239,238 @@
   </div>
 
 
+  <!-- Modal: Interactive Monthly Attendance Calendar & Tuition Receipt -->
+  <div id="studentCalendarModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-3xl max-w-2xl w-full p-5 sm:p-7 space-y-4 shadow-2xl relative max-h-[92vh] overflow-y-auto modal-card border border-brand-pink/40">
+      <button onclick="closeModal('studentCalendarModal')" class="absolute top-4 right-4 p-2 text-gray-400 hover:text-brand-brownDark hover:bg-brand-cream rounded-full transition-colors">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+
+      <!-- Modal Header + Student Quick Switcher -->
+      <div class="flex flex-col items-center text-center space-y-1 pr-6">
+        <div class="flex items-center justify-center gap-2">
+          <button type="button" onclick="switchCalStudent(-1)" class="w-8 h-8 rounded-full bg-brand-cream hover:bg-brand-pinkSoft border border-brand-pink/50 text-brand-brownDark flex items-center justify-center transition-colors" title="Học sinh trước">
+            <i data-lucide="chevron-left" class="w-4 h-4"></i>
+          </button>
+          <span id="calStudentCounter" class="px-2.5 py-0.5 rounded-full bg-brand-pinkSoft text-brand-accent text-[11px] font-extrabold tabular-nums">1 / 1</span>
+          <button type="button" onclick="switchCalStudent(1)" class="w-8 h-8 rounded-full bg-brand-cream hover:bg-brand-pinkSoft border border-brand-pink/50 text-brand-brownDark flex items-center justify-center transition-colors" title="Học sinh tiếp theo">
+            <i data-lucide="chevron-right" class="w-4 h-4"></i>
+          </button>
+        </div>
+        <h3 class="font-display font-extrabold text-lg sm:text-xl text-brand-brownDark pt-0.5" id="calModalTitle">HỌC PHÍ THÁNG</h3>
+        <p class="text-xs font-bold text-brand-accent" id="calModalSub"></p>
+      </div>
+
+      <!-- Segmented Mode Pill + Color Legend -->
+      <div class="flex flex-col items-center gap-2">
+        <div class="inline-flex flex-wrap items-center justify-center gap-1 p-1 rounded-full bg-brand-cream border border-brand-pink/40">
+          <button type="button" id="calModeQuickBtn" onclick="setCalClickMode('quick')" class="px-3.5 py-1.5 rounded-full text-[11px] font-bold bg-yellow-300 text-amber-950 shadow-xs transition-all">
+            ⚡ Chạm nhanh (Vàng / Trống)
+          </button>
+          <button type="button" id="calModeCycleBtn" onclick="setCalClickMode('cycle')" class="px-3.5 py-1.5 rounded-full text-[11px] font-bold text-brand-brown hover:bg-white/70 transition-all">
+            🔄 Đủ trạng thái
+          </button>
+        </div>
+        <div class="flex flex-wrap items-center justify-center gap-3 text-[10px] font-semibold text-brand-brownLight">
+          <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-yellow-300 border border-yellow-500"></span>Có mặt</span>
+          <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-200 border border-amber-500"></span>Học bù</span>
+          <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-sky-200 border border-sky-400"></span>Có phép</span>
+          <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-red-200 border border-red-400"></span>Nghỉ KP</span>
+        </div>
+      </div>
+
+      <!-- Modern Rounded Calendar Grid -->
+      <div class="rounded-2xl border border-brand-pink/40 overflow-hidden shadow-xs bg-white">
+        <div class="grid grid-cols-7 bg-brand-cream/90 border-b border-brand-pink/35 text-center text-[10px] sm:text-[11px] font-extrabold tracking-wider text-brand-brownDark py-2">
+          <div>THỨ 2</div>
+          <div>THỨ 3</div>
+          <div>THỨ 4</div>
+          <div>THỨ 5</div>
+          <div>THỨ 6</div>
+          <div class="text-brand-accent">THỨ 7</div>
+          <div class="text-brand-accent">CHỦ NHẬT</div>
+        </div>
+        <div id="calModalGridBody" class="grid grid-cols-7 gap-1.5 sm:gap-2 p-2.5 sm:p-3 bg-brand-cream/40"></div>
+        <div class="bg-brand-cream/80 border-t border-brand-pink/35 px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span class="font-extrabold text-brand-brownDark" id="calModalTotalSessions">Tổng: 0 buổi</span>
+          <span class="text-[11px] font-semibold text-brand-brownLight tabular-nums" id="calModalFormulaLine"></span>
+        </div>
+      </div>
+
+      <!-- Fee Adjustments -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 bg-brand-cream/60 p-3.5 rounded-2xl border border-brand-pink/30 text-xs">
+        <div>
+          <label class="block text-[11px] font-semibold text-brand-brownDark mb-1">Đơn giá (đ/buổi)</label>
+          <input type="number" id="calUnitPrice" min="0" step="1000" class="w-full px-2.5 py-1.5 rounded-xl bg-white border border-brand-pink/50 text-xs font-bold tabular-nums">
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold text-brand-brownDark mb-1">Phụ phí / Tài liệu</label>
+          <input type="number" id="calExtraFee" min="0" step="1000" class="w-full px-2.5 py-1.5 rounded-xl bg-white border border-brand-pink/50 text-xs tabular-nums">
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold text-brand-brownDark mb-1">Giảm trừ (đ)</label>
+          <input type="number" id="calDiscount" min="0" step="1000" class="w-full px-2.5 py-1.5 rounded-xl bg-white border border-brand-pink/50 text-xs tabular-nums">
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold text-brand-brownDark mb-1">Ghi chú</label>
+          <input type="text" id="calNote" placeholder="VD: Đã trừ 1 buổi nghỉ" class="w-full px-2.5 py-1.5 rounded-xl bg-white border border-brand-pink/50 text-xs">
+        </div>
+      </div>
+
+      <!-- Footer Summary & Buttons -->
+      <div class="flex flex-wrap items-center justify-between gap-2.5 pt-1">
+        <div class="flex items-center gap-2.5">
+          <span class="text-sm sm:text-base font-extrabold text-brand-accent tabular-nums" id="calModalAmountPreview">Tổng học phí: 0đ</span>
+          <span id="calSyncStatus" class="text-[11px] font-semibold text-emerald-700"></span>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="exportSingleStudentExcelFromModal()" class="px-3.5 py-2 rounded-xl bg-emerald-600 text-white font-bold text-xs flex items-center gap-1.5 hover:bg-emerald-700 shadow-xs transition-all">
+            <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i>
+            <span>Xuất Excel Phiếu Này</span>
+          </button>
+          <button onclick="saveStudentInvoiceOverrides()" class="px-4 py-2 rounded-xl bg-gradient-to-r from-brand-accent to-brand-pinkDark text-white font-bold text-xs hover:opacity-95 shadow-xs transition-all">
+            Lưu Điều Chỉnh
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Bulk Attendance by Date -->
+  <div id="bulkAttendanceModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 space-y-4 shadow-2xl relative max-h-[88vh] flex flex-col modal-card border border-brand-pink/40">
+      <button onclick="closeModal('bulkAttendanceModal')" class="absolute top-4 right-4 p-2 text-gray-400 hover:text-gray-600 hover:bg-brand-cream rounded-full transition-colors">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+      <div>
+        <h3 class="font-display font-bold text-lg text-brand-brownDark">Điểm Danh Lớp Theo Ngày</h3>
+        <p class="text-xs text-brand-brownLight" id="bulkClassTitle"></p>
+      </div>
+      <div class="flex flex-wrap items-end gap-2">
+        <div class="flex-grow">
+          <label class="block text-xs font-bold text-brand-brownDark mb-1">Chọn ngày học</label>
+          <input type="date" id="bulkAttendDate" onchange="syncBulkModalForDate()" class="w-full px-3 py-2 rounded-xl bg-brand-cream border border-brand-pink/50 text-xs font-semibold">
+        </div>
+        <button type="button" onclick="markAllBulkPresent()" class="px-3 py-2 rounded-xl bg-yellow-100 hover:bg-yellow-200 border border-yellow-300 text-amber-950 font-bold text-xs shrink-0 transition-colors">
+          ✓ Tất cả Có mặt
+        </button>
+      </div>
+      <div id="bulkStudentsList" class="flex-grow overflow-y-auto space-y-2 pr-1"></div>
+      <button onclick="saveBulkAttendance()" class="w-full py-3 rounded-xl bg-gradient-to-r from-brand-accent to-brand-pinkDark text-white font-bold text-sm hover:opacity-95 shadow-sm transition-all">
+        Lưu Điểm Danh Ngày Này
+      </button>
+    </div>
+  </div>
+
+  <!-- Modal: QR & Zalo Share Link -->
+  <div id="qrShareModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl relative text-center modal-card border border-brand-sage">
+      <button onclick="closeModal('qrShareModal')" class="absolute top-4 right-4 p-2 text-gray-400 hover:text-gray-600 hover:bg-brand-cream rounded-full transition-colors">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+      <div class="space-y-1">
+        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-brand-sageSoft text-brand-sageDark text-[10px] font-extrabold uppercase tracking-wider">SePay VietQR</span>
+        <h3 class="font-display font-bold text-lg text-brand-brownDark">Mã QR & Link Gửi Phụ Huynh</h3>
+        <p class="text-xs font-semibold text-brand-brownLight" id="qrShareStudentInfo"></p>
+      </div>
+      <div id="qrShareImgWrap" class="bg-gradient-to-b from-brand-sageSoft/70 to-brand-cream p-4 rounded-2xl border border-brand-sage">
+        <img id="qrShareImg" src="" alt="VietQR" class="mx-auto max-w-[220px] w-full rounded-2xl bg-white p-2.5 shadow-md hidden" />
+        <p id="qrShareNoBank" class="hidden text-xs text-amber-800">Chưa cấu hình Ngân hàng SePay. Bấm "Cài Đặt SePay" để điền STK nhận tiền.</p>
+      </div>
+      <div class="space-y-2 text-left text-xs bg-brand-cream/60 p-3.5 rounded-2xl border border-brand-pink/30">
+        <p class="font-bold text-brand-brownDark">Link phiếu & thanh toán online:</p>
+        <div class="flex gap-1.5">
+          <input type="text" id="qrSharePayLink" readonly class="w-full px-2.5 py-1.5 rounded-lg bg-white border text-[11px] font-mono">
+          <button onclick="copyInputValue('qrSharePayLink')" class="px-3 py-1.5 rounded-lg bg-brand-accent text-white font-bold text-[11px] shrink-0 hover:bg-brand-pinkDark">Copy</button>
+        </div>
+      </div>
+      <button onclick="copyZaloTemplate()" class="w-full py-3 rounded-xl bg-blue-600 text-white font-bold text-xs hover:bg-blue-700 shadow-sm flex items-center justify-center gap-1.5 transition-all">
+        <i data-lucide="message-circle" class="w-4 h-4"></i>
+        <span>Copy Tin Nhắn Zalo Gửi Phụ Huynh</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Modal: Student Quick Payment Modal (SePay VietQR + Auto Verify) -->
+  <div id="studentPayModal" class="hidden fixed inset-0 z-50 bg-black/55 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl relative text-center modal-card border border-brand-sage max-h-[92vh] overflow-y-auto">
+      <button onclick="closeStudentPayModal()" class="absolute top-4 right-4 p-2 text-gray-400 hover:text-brand-brownDark hover:bg-brand-cream rounded-full transition-colors">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+
+      <div class="space-y-1 pr-6">
+        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-brand-pinkSoft text-brand-accent text-[10px] font-extrabold uppercase tracking-wider">Thanh Toán Học Phí Online</span>
+        <h3 class="font-display font-extrabold text-lg text-brand-brownDark" id="stPayModalTitle">Học phí tháng</h3>
+        <p class="text-xs font-semibold text-brand-brownLight" id="stPayModalSub"></p>
+      </div>
+
+      <!-- Paid State -->
+      <div id="stPayPaidBox" class="hidden p-5 rounded-2xl bg-emerald-50 border border-emerald-300 space-y-2">
+        <div class="w-12 h-12 mx-auto rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-2xl">✅</div>
+        <p class="font-bold text-base text-emerald-900">Đã thanh toán thành công!</p>
+        <p class="text-xs text-emerald-700" id="stPayPaidDetail"></p>
+        <button onclick="closeStudentPayModal()" class="mt-2 px-5 py-2 rounded-xl bg-emerald-600 text-white font-bold text-xs hover:bg-emerald-700">Đóng</button>
+      </div>
+
+      <!-- Unpaid VietQR State -->
+      <div id="stPayQrBox" class="space-y-3.5">
+        <div class="bg-gradient-to-b from-brand-sageSoft/75 to-brand-cream p-4 rounded-2xl border border-brand-sage space-y-2">
+          <img id="stPayQrImg" src="" alt="Mã VietQR thanh toán" class="mx-auto max-w-[220px] w-full rounded-2xl bg-white p-2.5 shadow-md hidden" />
+          <p id="stPayNoBank" class="hidden text-xs text-amber-800 bg-amber-50 p-3 rounded-xl border border-amber-200">
+            Cô Trinh chưa cấu hình tài khoản ngân hàng SePay. Em/phụ huynh vui lòng liên hệ Zalo Cô Trinh <strong>0702.498.036</strong> nhé!
+          </p>
+          <a id="stPayQrDownload" href="#" download="MaQR_HocPhi.png" target="_blank" class="hidden inline-flex items-center gap-1 text-[11px] font-bold text-brand-sageDark hover:underline">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i>
+            <span>Tải ảnh mã QR về máy</span>
+          </a>
+        </div>
+
+        <div class="space-y-2 text-xs bg-brand-cream/65 p-3.5 rounded-2xl border border-brand-pink/35 text-left">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-brand-brownLight">Ngân hàng:</span>
+            <strong id="stPayBank" class="text-brand-brownDark">-</strong>
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-brand-brownLight">Số tài khoản:</span>
+            <span class="flex items-center gap-1.5">
+              <strong id="stPayAcc" class="text-brand-brownDark font-mono">-</strong>
+              <button type="button" onclick="copyTextEl('stPayAcc')" class="px-2 py-0.5 rounded bg-white border border-brand-pink/50 text-[10px] font-bold hover:bg-brand-pinkSoft">Copy</button>
+            </span>
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-brand-brownLight">Chủ tài khoản:</span>
+            <strong id="stPayOwner" class="text-brand-brownDark">-</strong>
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-brand-brownLight">Số tiền cần đóng:</span>
+            <span class="flex items-center gap-1.5">
+              <strong id="stPayAmount" class="text-brand-accent text-sm font-extrabold tabular-nums">0đ</strong>
+              <button type="button" onclick="copyRawPayAmount()" class="px-2 py-0.5 rounded bg-white border border-brand-pink/50 text-[10px] font-bold hover:bg-brand-pinkSoft">Copy</button>
+            </span>
+          </div>
+          <div class="flex items-center justify-between gap-2 pt-1.5 border-t border-brand-pink/25">
+            <span class="text-brand-brownLight">Nội dung CK:</span>
+            <span class="flex items-center gap-1.5">
+              <strong id="stPayCode" class="text-emerald-700 font-extrabold font-mono">-</strong>
+              <button type="button" onclick="copyTextEl('stPayCode')" class="px-2 py-0.5 rounded bg-white border border-brand-pink/50 text-[10px] font-bold hover:bg-brand-pinkSoft">Copy</button>
+            </span>
+          </div>
+        </div>
+
+        <p class="text-[11px] text-brand-brownLight flex items-center justify-center gap-2 bg-brand-sageSoft/55 py-2 px-3 rounded-xl border border-brand-sage/60">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0"></span>
+          <span>Mở app ngân hàng quét QR — hệ thống <strong>tự xác nhận</strong> trong 3–10 giây!</span>
+        </p>
+
+        <a id="stPayFullLink" href="#" target="_blank" class="inline-flex items-center justify-center gap-1.5 text-xs font-bold text-brand-accent hover:underline">
+          <span>Mở trang phiếu chi tiết & in biên lai</span>
+          <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+        </a>
+      </div>
+    </div>
+  </div>
+
+
   <!-- ==================== JAVASCRIPT LOGIC ==================== -->
   <script>
     // State management
@@ -892,19 +1640,19 @@
 
     // ==================== TEACHER FUNCTIONS ====================
     function switchTeacherTab(tab) {
-      ['classes', 'assignments', 'schedules', 'leads', 'reminders'].forEach(t => {
+      ['classes', 'assignments', 'schedules', 'leads', 'reminders', 'tuition', 'salary'].forEach(t => {
         document.getElementById(`teacherTab-${t}`).classList.add('hidden');
         const btn = document.getElementById(`tabBtn-${t}`);
         if (btn) {
-          btn.classList.remove('bg-brand-accent', 'text-white');
-          btn.classList.add('bg-brand-cream', 'text-brand-brown');
+          btn.classList.remove('bg-brand-accent', 'text-white', 'shadow-md', 'shadow-brand-accent/25');
+          btn.classList.add('bg-brand-cream/80', 'text-brand-brown');
         }
       });
       document.getElementById(`teacherTab-${tab}`).classList.remove('hidden');
       const activeBtn = document.getElementById(`tabBtn-${tab}`);
       if (activeBtn) {
-        activeBtn.classList.remove('bg-brand-cream', 'text-brand-brown');
-        activeBtn.classList.add('bg-brand-accent', 'text-white');
+        activeBtn.classList.remove('bg-brand-cream/80', 'text-brand-brown');
+        activeBtn.classList.add('bg-brand-accent', 'text-white', 'shadow-md', 'shadow-brand-accent/25');
       }
 
       if (tab === 'schedules') loadTeacherSchedules();
@@ -913,6 +1661,16 @@
         loadTodayClassesReminder();
         loadEmailLogs();
         loadSmtpConfig();
+      }
+      if (tab === 'tuition') {
+        initTuitionFilters();
+        loadTeacherTuition();
+        loadSepayConfig();
+        loadSepayTransactions();
+      }
+      if (tab === 'salary') {
+        initSalaryFilters();
+        loadTeacherSalaryStats();
       }
       lucide.createIcons();
     }
@@ -953,11 +1711,13 @@
         const data = await res.json();
         classesCache = data.classes || [];
 
-        const selects = ['assignClassSelect', 'reminderClassSelect', 'schClassSelect'];
+        const selects = ['assignClassSelect', 'reminderClassSelect', 'schClassSelect', 'tuitionClassSelect'];
         selects.forEach(id => {
           const el = document.getElementById(id);
           if (el) {
+            const prev = el.value;
             el.innerHTML = classesCache.map(c => `<option value="${c.id}">${c.name} (${c.grade})</option>`).join('');
+            if (prev && classesCache.some(c => String(c.id) === String(prev))) el.value = prev;
           }
         });
 
@@ -991,10 +1751,16 @@
             </div>
 
             <div class="pt-4 border-t border-brand-pink/20 space-y-2.5">
-              <button onclick="filterTeacherAssignmentsByClass(${c.id})" class="w-full py-2 px-3 rounded-xl bg-brand-pinkSoft hover:bg-brand-pink text-brand-brownDark font-bold text-xs flex items-center justify-center gap-1.5 transition-colors">
-                <i data-lucide="file-text" class="w-3.5 h-3.5 text-brand-accent"></i>
-                <span>Xem ${c.assignment_count || 0} bài tập của lớp này</span>
-              </button>
+              <div class="grid grid-cols-2 gap-2">
+                <button onclick="filterTeacherAssignmentsByClass(${c.id})" class="w-full py-2 px-2.5 rounded-xl bg-brand-pinkSoft hover:bg-brand-pink text-brand-brownDark font-bold text-xs flex items-center justify-center gap-1.5 transition-colors">
+                  <i data-lucide="file-text" class="w-3.5 h-3.5 text-brand-accent"></i>
+                  <span>Bài tập (${c.assignment_count || 0})</span>
+                </button>
+                <button onclick="openClassTuition(${c.id})" class="w-full py-2 px-2.5 rounded-xl bg-brand-sageSoft hover:bg-brand-sage text-brand-sageDark font-bold text-xs flex items-center justify-center gap-1.5 transition-colors">
+                  <i data-lucide="calendar-check" class="w-3.5 h-3.5"></i>
+                  <span>Điểm danh & HP</span>
+                </button>
+              </div>
               <div class="flex items-center justify-between pt-1">
                 <button onclick="openAddStudentModal(${c.id})" class="text-xs font-bold text-brand-accent hover:underline flex items-center gap-1">
                   <i data-lucide="user-plus" class="w-3.5 h-3.5"></i> Thêm học sinh
@@ -1043,6 +1809,7 @@
       const grade = document.getElementById('newClassGrade').value;
       const color = document.querySelector('input[name="classColor"]:checked').value;
       const description = document.getElementById('newClassDesc').value.trim();
+      const tuition_per_session = document.getElementById('newClassTuitionRate') ? document.getElementById('newClassTuitionRate').value : 60000;
 
       const enableSchedule = document.getElementById('enableScheduleCheckbox') ? document.getElementById('enableScheduleCheckbox').checked : false;
       const day_of_week = enableSchedule ? document.getElementById('newClassDay').value : null;
@@ -1054,7 +1821,7 @@
         method: 'POST',
         headers: getAuthHeaders(),
         body: JSON.stringify({
-          name, subject, grade, color, description,
+          name, subject, grade, color, description, tuition_per_session,
           day_of_week, start_time, end_time, room_location
         })
       });
@@ -1641,6 +2408,14 @@
       }
     }
 
+    function escapeHtml(str) {
+      return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
     async function sendTodayClassReminders() {
       const btn = document.getElementById('btnSendTodayReminders');
       if (btn) {
@@ -1654,15 +2429,18 @@
           headers: getAuthHeaders(),
           body: JSON.stringify({})
         });
-        const data = await res.json();
+        const data = await res.json().catch(() => ({}));
+        await loadEmailLogs();
         if (res.ok) {
-          showToast(data.message || 'Đã gửi mail nhắc học sinh hôm nay thành công!');
-          await loadEmailLogs();
+          showToast(data.message || 'Đã gửi mail nhắc học sinh hôm nay thành công!', data.partial ? 'error' : 'success');
         } else {
-          alert(data.error || 'Lỗi khi gửi email');
+          const msg = data.error || 'Lỗi khi gửi email';
+          showToast(msg, 'error');
+          alert(msg);
         }
       } catch (err) {
-        alert('Không thể kết nối máy chủ');
+        showToast('Không thể kết nối máy chủ khi gửi email', 'error');
+        alert('Không thể kết nối máy chủ: ' + err.message);
       } finally {
         if (btn) {
           btn.disabled = false;
@@ -1685,14 +2463,15 @@
         }
 
         tbody.innerHTML = logs.map(l => `
-          <tr class="hover:bg-brand-pinkSoft/20">
-            <td class="p-3 text-[11px] text-brand-brownLight">${new Date(l.sent_at).toLocaleString('vi-VN')}</td>
-            <td class="p-3 font-semibold text-brand-brownDark">${l.recipient_email}</td>
-            <td class="p-3">${l.subject}</td>
+          <tr class="hover:bg-brand-pinkSoft/20 align-top">
+            <td class="p-3 text-[11px] text-brand-brownLight whitespace-nowrap">${new Date(l.sent_at).toLocaleString('vi-VN')}</td>
+            <td class="p-3 font-semibold text-brand-brownDark">${escapeHtml(l.recipient_email)}</td>
+            <td class="p-3">${escapeHtml(l.subject)}</td>
             <td class="p-3">
               <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${l.status === 'sent' ? 'bg-emerald-100 text-emerald-800' : (l.status === 'simulated' ? 'bg-blue-100 text-blue-800' : 'bg-red-100 text-red-800')}">
                 ${l.status === 'sent' ? 'Đã gửi' : (l.status === 'simulated' ? 'Mô phỏng (Lưu log)' : 'Lỗi')}
               </span>
+              ${l.status === 'failed' && l.body ? `<p class="text-[10px] text-red-600 mt-1 max-w-xs leading-snug">${escapeHtml(l.body)}</p>` : ''}
             </td>
           </tr>
         `).join('');
@@ -1710,36 +2489,125 @@
         return;
       }
 
-      const res = await fetch(API_BASE + '/api/teacher/send-reminder', {
-        method: 'POST',
-        headers: getAuthHeaders(),
-        body: JSON.stringify({ class_id, custom_message })
-      });
-      const data = await res.json();
-      if (res.ok) {
-        showToast(data.message || 'Đã gửi email nhắc nhở!');
+      const btn = document.getElementById('btnSendManualReminder');
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = `<i data-lucide="loader" class="w-4 h-4 animate-spin"></i><span>Đang gửi email nhắc nhở...</span>`;
+        lucide.createIcons();
+      }
+
+      try {
+        const res = await fetch(API_BASE + '/api/teacher/send-reminder', {
+          method: 'POST',
+          headers: getAuthHeaders(),
+          body: JSON.stringify({ class_id, custom_message })
+        });
+        const data = await res.json().catch(() => ({}));
         await loadEmailLogs();
-      } else {
-        alert(data.error || 'Lỗi khi gửi email');
+        if (res.ok) {
+          showToast(data.message || 'Đã gửi email nhắc nhở!', data.partial ? 'error' : 'success');
+        } else {
+          const msg = data.error || 'Lỗi khi gửi email nhắc nhở';
+          showToast(msg, 'error');
+          alert(msg);
+        }
+      } catch (err) {
+        showToast('Không thể kết nối máy chủ khi gửi email', 'error');
+        alert('Không thể kết nối máy chủ: ' + err.message);
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = `<i data-lucide="send" class="w-4 h-4"></i><span>Gửi Mail Nhắc Nhở Cho Học Sinh Trong Lớp Này</span>`;
+          lucide.createIcons();
+        }
       }
     }
 
     async function saveSmtpConfig() {
       const email = document.getElementById('smtpEmail').value.trim();
       const app_password = document.getElementById('smtpPass').value.trim();
+      const webhookInput = document.getElementById('smtpWebhookUrl');
+      const webhook_url = webhookInput ? webhookInput.value.trim() : '';
 
-      const res = await fetch(API_BASE + '/api/teacher/smtp-config', {
-        method: 'POST',
-        headers: getAuthHeaders(),
-        body: JSON.stringify({ email, app_password })
-      });
-      const data = await res.json();
-      if (res.ok) {
-        showToast('Đã lưu cấu hình Gmail vào cơ sở dữ liệu thành công!');
-        await loadSmtpConfig();
-      } else {
-        alert(data.error || 'Lỗi lưu cấu hình');
+      try {
+        const res = await fetch(API_BASE + '/api/teacher/smtp-config', {
+          method: 'POST',
+          headers: getAuthHeaders(),
+          body: JSON.stringify({ email, app_password, webhook_url })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok) {
+          document.getElementById('smtpPass').value = '';
+          showToast(data.message || 'Đã lưu cấu hình Email thành công!');
+          await loadSmtpConfig();
+        } else {
+          const msg = data.error || 'Lỗi lưu cấu hình Email';
+          showToast(msg, 'error');
+          alert(msg);
+        }
+      } catch (err) {
+        alert('Không thể kết nối máy chủ: ' + err.message);
       }
+    }
+
+    async function testSmtpConnection() {
+      const btn = document.getElementById('btnTestSmtp');
+      const box = document.getElementById('smtpTestResult');
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = `<i data-lucide="loader" class="w-3.5 h-3.5 animate-spin"></i><span>Đang gửi mail thử...</span>`;
+        lucide.createIcons();
+      }
+      if (box) {
+        box.className = 'text-xs p-3 rounded-xl border bg-amber-50 border-amber-200 text-amber-800';
+        box.innerText = 'Đang kiểm tra kết nối và gửi email thử...';
+        box.classList.remove('hidden');
+      }
+      try {
+        const test_email = document.getElementById('smtpEmail').value.trim();
+        const res = await fetch(API_BASE + '/api/teacher/smtp-test', {
+          method: 'POST',
+          headers: getAuthHeaders(),
+          body: JSON.stringify({ test_email })
+        });
+        const data = await res.json().catch(() => ({}));
+        await loadEmailLogs();
+        if (res.ok && data.success) {
+          showToast(data.message || 'Gửi mail thử thành công!');
+          if (box) {
+            box.className = 'text-xs p-3 rounded-xl border bg-emerald-50 border-emerald-200 text-emerald-900 font-semibold';
+            box.innerText = '✓ ' + (data.message || 'Thành công!');
+          }
+        } else {
+          const msg = data.error || 'Kiểm tra kết nối Email thất bại';
+          showToast(msg, 'error');
+          if (box) {
+            box.className = 'text-xs p-3 rounded-xl border bg-red-50 border-red-200 text-red-800 font-semibold';
+            box.innerText = '⚠ ' + msg;
+          }
+        }
+      } catch (err) {
+        if (box) {
+          box.className = 'text-xs p-3 rounded-xl border bg-red-50 border-red-200 text-red-800 font-semibold';
+          box.innerText = '⚠ Lỗi kết nối máy chủ: ' + err.message;
+        }
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = `<i data-lucide="mail-check" class="w-3.5 h-3.5"></i><span>Kiểm Tra & Gửi Mail Thử</span>`;
+          lucide.createIcons();
+        }
+      }
+    }
+
+    function copyGasScript() {
+      const code = document.getElementById('gasCodeSnippet')?.innerText || '';
+      if (!code) return;
+      navigator.clipboard?.writeText(code).then(() => {
+        showToast('Đã copy mã Google Apps Script!');
+      }).catch(() => {
+        alert(code);
+      });
     }
 
     async function loadSmtpConfig() {
@@ -1747,13 +2615,27 @@
         const res = await fetch(API_BASE + '/api/teacher/smtp-config', { headers: getAuthHeaders() });
         if (!res.ok) return;
         const data = await res.json();
-        if (data.email) {
-          const emailInput = document.getElementById('smtpEmail');
-          if (emailInput) emailInput.value = data.email;
+        const emailInput = document.getElementById('smtpEmail');
+        if (emailInput && data.email) emailInput.value = data.email;
+        const passInput = document.getElementById('smtpPass');
+        if (passInput && data.smtpConfigured) {
+          passInput.placeholder = '•••••••••••••••• (Đã lưu mật khẩu)';
         }
-        if (data.configured) {
-          const passInput = document.getElementById('smtpPass');
-          if (passInput) passInput.placeholder = '•••••••••••••••• (Đã lưu mật khẩu)';
+        const webhookInput = document.getElementById('smtpWebhookUrl');
+        if (webhookInput) webhookInput.value = data.webhook_url || '';
+
+        const badge = document.getElementById('smtpStatusBadge');
+        if (badge) {
+          if (data.mode === 'webhook') {
+            badge.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800';
+            badge.innerText = '✓ Đang dùng HTTPS Webhook';
+          } else if (data.mode === 'smtp') {
+            badge.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-blue-100 text-blue-800';
+            badge.innerText = 'Gmail SMTP (465/587)';
+          } else {
+            badge.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800';
+            badge.innerText = 'Chế độ mô phỏng';
+          }
         }
       } catch (e) {
         console.error('Error loading smtp config:', e);
@@ -1762,7 +2644,7 @@
 
     // ==================== STUDENT FUNCTIONS ====================
     function switchStudentTab(tab) {
-      ['assignments', 'schedules', 'classes'].forEach(t => {
+      ['assignments', 'schedules', 'classes', 'tuition'].forEach(t => {
         document.getElementById(`stTab-${t}`).classList.add('hidden');
         const btn = document.getElementById(`stTabBtn-${t}`);
         btn.classList.remove('bg-brand-accent', 'text-white');
@@ -1772,6 +2654,7 @@
       const activeBtn = document.getElementById(`stTabBtn-${tab}`);
       activeBtn.classList.remove('bg-white', 'text-brand-brown');
       activeBtn.classList.add('bg-brand-accent', 'text-white');
+      if (tab === 'tuition') loadStudentTuition();
       lucide.createIcons();
     }
 
@@ -1779,6 +2662,7 @@
       await loadStudentAssignments();
       await loadStudentSchedules();
       await loadStudentClasses();
+      await loadStudentTuition();
     }
 
     async function loadStudentAssignments() {
@@ -1918,22 +2802,101 @@
       const schedules = data.schedules || [];
 
       const listEl = document.getElementById('studentScheduleList');
-      if (schedules.length === 0) {
-        listEl.innerHTML = `<div class="col-span-full p-8 text-center bg-white rounded-2xl border text-sm text-gray-500">Chưa có lịch học nào.</div>`;
-        return;
-      }
+      if (!listEl) return;
 
-      listEl.innerHTML = schedules.map(s => `
-        <div class="bg-white rounded-2xl p-5 border-2 border-brand-sage shadow-sm space-y-3">
-          <div class="flex items-center justify-between">
-            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-brand-sageSoft text-brand-sageDark">${s.day_of_week}</span>
-            <span class="text-xs font-bold text-brand-brownDark">⏰ ${s.start_time.substring(0, 5)} - ${s.end_time.substring(0, 5)}</span>
+      const weekDays = ['Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7', 'Chủ Nhật'];
+      const jsDayNames = ['Chủ Nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'];
+      const todayName = jsDayNames[new Date().getDay()];
+
+      const grouped = {};
+      weekDays.forEach(d => { grouped[d] = []; });
+      schedules.forEach(s => {
+        const key = grouped[s.day_of_week] ? s.day_of_week : 'Thứ 2';
+        grouped[key].push(s);
+      });
+      weekDays.forEach(d => {
+        grouped[d].sort((a, b) => String(a.start_time || '').localeCompare(String(b.start_time || '')));
+      });
+
+      const colsHtml = weekDays.map(day => {
+        const isToday = day === todayName;
+        const isWeekend = day === 'Thứ 7' || day === 'Chủ Nhật';
+        const items = grouped[day] || [];
+
+        const cardsHtml = items.length > 0
+          ? items.map(s => {
+              const color = s.color || '#E7786B';
+              const startStr = String(s.start_time || '').substring(0, 5);
+              const endStr = String(s.end_time || '').substring(0, 5);
+              const roomText = escapeHtml(s.room_location || 'Tại nhà cô Trinh (Hòa Tiến)');
+              const teacherText = escapeHtml(s.teacher_name || 'Cô Trinh');
+              return `
+                <div class="p-3 rounded-xl bg-white border border-brand-pink/40 shadow-xs space-y-2 hover:shadow-sm transition-all" style="border-left: 4px solid ${color};">
+                  <div class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-brand-cream text-[11px] font-extrabold text-brand-brownDark tabular-nums">
+                    <i data-lucide="clock" class="w-3 h-3 text-brand-accent"></i>
+                    <span>${startStr} - ${endStr}</span>
+                  </div>
+                  <h5 class="font-bold text-xs sm:text-[13px] text-brand-brownDark leading-snug">${escapeHtml(s.class_name)}</h5>
+                  <div class="space-y-1 text-[11px] text-brand-brownLight pt-1 border-t border-brand-pink/20">
+                    <p class="leading-tight">
+                      📍 <a href="https://www.google.com/maps/place/15%C2%B057'04.6%22N+108%C2%B008'03.7%22E/@15.9512692,108.1317826,17z" target="_blank" class="font-semibold underline text-brand-accent hover:text-brand-brownDark" title="Xem trên Google Maps">${roomText}</a>
+                    </p>
+                    <p class="leading-tight">👩‍🏫 <strong class="text-brand-brownDark">${teacherText}</strong></p>
+                  </div>
+                </div>
+              `;
+            }).join('')
+          : `
+            <div class="flex-grow min-h-[108px] flex flex-col items-center justify-center text-center px-2 py-4 rounded-xl border border-dashed border-brand-pink/35 bg-white/55 text-[11px] text-brand-brownLight/75">
+              <span>Trống lịch</span>
+            </div>
+          `;
+
+        return `
+          <div class="rounded-2xl p-2.5 flex flex-col gap-2.5 border ${
+            isToday
+              ? 'bg-gradient-to-b from-brand-pinkSoft/70 to-white border-2 border-brand-accent shadow-sm'
+              : 'bg-brand-cream/55 border-brand-pink/35'
+          }">
+            <div class="flex items-center justify-between gap-1 px-1 pb-2 border-b ${isToday ? 'border-brand-accent/30' : 'border-brand-pink/25'}">
+              <span class="font-display font-extrabold text-xs sm:text-sm ${
+                isToday ? 'text-brand-accent' : (isWeekend ? 'text-rose-700' : 'text-brand-brownDark')
+              }">${day}</span>
+              ${isToday
+                ? `<span class="px-2 py-0.5 rounded-full bg-brand-accent text-white text-[10px] font-extrabold">Hôm nay</span>`
+                : (items.length > 0
+                    ? `<span class="px-2 py-0.5 rounded-full bg-brand-sageSoft text-brand-sageDark text-[10px] font-bold">${items.length} buổi</span>`
+                    : `<span class="text-[10px] font-semibold text-brand-brownLight/70">Nghỉ</span>`)
+              }
+            </div>
+            <div class="flex flex-col gap-2 flex-grow">${cardsHtml}</div>
           </div>
-          <h4 class="font-bold text-base text-brand-brownDark">${s.class_name}</h4>
-          <p class="text-xs text-brand-brownLight">📍 Địa điểm: <a href="https://www.google.com/maps/place/15%C2%B057'04.6%22N+108%C2%B008'03.7%22E/@15.9512692,108.1317826,17z" target="_blank" class="font-bold underline text-brand-accent hover:text-brand-brownDark" title="Xem trên Google Maps">${s.room_location || 'Tại nhà cô Trinh (Hòa Tiến)'}</a></p>
-          <p class="text-[11px] text-brand-brownLight">👩‍🏫 Giáo viên: <strong>${s.teacher_name || 'Cô Trinh'}</strong></p>
+        `;
+      }).join('');
+
+      listEl.innerHTML = `
+        <div class="bg-white/95 rounded-3xl p-4 sm:p-6 border border-brand-pink/40 card-elevated space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-brand-pink/25">
+            <div>
+              <h3 class="font-display font-extrabold text-base sm:text-lg text-brand-brownDark flex items-center gap-2">
+                <span class="w-8 h-8 rounded-xl bg-brand-sageSoft border border-brand-sage text-brand-sageDark flex items-center justify-center">
+                  <i data-lucide="calendar-days" class="w-4 h-4"></i>
+                </span>
+                <span>Thời Khóa Biểu 7 Ngày Trong Tuần</span>
+              </h3>
+              <p class="text-xs text-brand-brownLight mt-0.5">Xem nhanh toàn bộ lịch học từ Thứ 2 đến Chủ Nhật • Hôm nay: <strong class="text-brand-accent">${todayName}</strong></p>
+            </div>
+            <span class="px-3 py-1 rounded-full bg-brand-sageSoft border border-brand-sage text-brand-sageDark text-xs font-extrabold">
+              ${schedules.length} buổi / tuần
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-2.5">
+            ${colsHtml}
+          </div>
         </div>
-      `).join('');
+      `;
+      lucide.createIcons();
     }
 
     async function loadStudentClasses() {
@@ -1953,6 +2916,1429 @@
           <p class="text-[11px] text-brand-brownLight pt-2 border-t">Giáo viên: <strong>${c.teacher_name}</strong> - Hotline: <strong>${c.teacher_phone || '0702.498.036'}</strong></p>
         </div>
       `).join('');
+    }
+
+    // ==================== ATTENDANCE, TUITION, SEPAY & EXCEL ====================
+    let tuitionCache = null;
+    let activeCalStudentId = null;
+    let activeShareInvoice = null;
+    let studentTuitionPollTimer = null;
+    let calClickMode = 'quick'; // 'quick' (none <-> present) | 'cycle' (present -> absent_excused -> makeup -> none)
+    const calPendingDesired = {}; // cellKey -> { classId, studentId, dateStr, day, status }
+    const calInFlightCells = new Set(); // active POST /api/attendance/toggle cellKeys
+
+    const fmtVnd = (n) => Math.round(Number(n) || 0).toLocaleString('vi-VN');
+
+    function initTuitionFilters() {
+      const mSel = document.getElementById('tuitionMonthSelect');
+      const ySel = document.getElementById('tuitionYearSelect');
+      if (mSel && mSel.options.length === 0) {
+        const curM = new Date().getMonth() + 1;
+        for (let m = 1; m <= 12; m++) {
+          const opt = document.createElement('option');
+          opt.value = m;
+          opt.text = `Tháng ${m}`;
+          if (m === curM) opt.selected = true;
+          mSel.appendChild(opt);
+        }
+      }
+      if (ySel && ySel.options.length === 0) {
+        const curY = new Date().getFullYear();
+        for (let y = curY - 1; y <= curY + 2; y++) {
+          const opt = document.createElement('option');
+          opt.value = y;
+          opt.text = `Năm ${y}`;
+          if (y === curY) opt.selected = true;
+          ySel.appendChild(opt);
+        }
+      }
+    }
+
+    function openClassTuition(classId) {
+      initTuitionFilters();
+      const sel = document.getElementById('tuitionClassSelect');
+      if (sel) sel.value = classId;
+      switchTeacherTab('tuition');
+    }
+
+    function toggleSepayConfigCard() {
+      const card = document.getElementById('sepayConfigCard');
+      if (card) card.classList.toggle('hidden');
+    }
+
+    async function loadSepayConfig() {
+      try {
+        const res = await fetch(API_BASE + '/api/teacher/sepay-config', { headers: getAuthHeaders() });
+        if (!res.ok) return;
+        const cfg = await res.json();
+        document.getElementById('sepayBankCode').value = cfg.bank_code || '';
+        document.getElementById('sepayAccNumber').value = cfg.account_number || '';
+        document.getElementById('sepayAccName').value = cfg.account_name || '';
+        document.getElementById('sepayPrefix').value = cfg.prefix || 'HP';
+        document.getElementById('sepayAutoEmail').checked = cfg.auto_email !== false;
+        document.getElementById('sepayKeyPreview').innerText = cfg.has_webhook_key ? `(Đã lưu: ${cfg.webhook_key_preview})` : '';
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    async function saveSepayConfig() {
+      const payload = {
+        bank_code: document.getElementById('sepayBankCode').value.trim(),
+        account_number: document.getElementById('sepayAccNumber').value.trim(),
+        account_name: document.getElementById('sepayAccName').value.trim(),
+        prefix: document.getElementById('sepayPrefix').value.trim() || 'HP',
+        webhook_key: document.getElementById('sepayWebhookKey').value.trim(),
+        auto_email: document.getElementById('sepayAutoEmail').checked
+      };
+      const res = await fetch(API_BASE + '/api/teacher/sepay-config', {
+        method: 'POST',
+        headers: getAuthHeaders(),
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (res.ok) {
+        document.getElementById('sepayWebhookKey').value = '';
+        showToast(data.message || 'Đã lưu cấu hình SePay!');
+        await loadSepayConfig();
+        await loadTeacherTuition();
+      } else {
+        alert(data.error || 'Lỗi lưu cấu hình SePay');
+      }
+    }
+
+    async function saveClassTuitionRate() {
+      const classId = document.getElementById('tuitionClassSelect').value;
+      const rate = parseInt(document.getElementById('classTuitionRateInput').value, 10) || 0;
+      if (!classId) return;
+      const res = await fetch(`${API_BASE}/api/classes/${classId}/tuition-rate`, {
+        method: 'PUT',
+        headers: getAuthHeaders(),
+        body: JSON.stringify({ tuition_per_session: rate })
+      });
+      if (res.ok) {
+        showToast(`Đã lưu đơn giá mặc định lớp: ${fmtVnd(rate)}đ/buổi`);
+        await loadTeacherClasses();
+      }
+    }
+
+    function getInitials(name) {
+      const parts = String(name || 'HS').trim().split(/\s+/).filter(Boolean);
+      if (parts.length === 0) return 'HS';
+      if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+      return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+    }
+
+    function getAvatarClasses(id) {
+      const palette = [
+        'bg-rose-100 text-rose-800 border-rose-200',
+        'bg-amber-100 text-amber-800 border-amber-200',
+        'bg-emerald-100 text-emerald-800 border-emerald-200',
+        'bg-sky-100 text-sky-800 border-sky-200',
+        'bg-violet-100 text-violet-800 border-violet-200'
+      ];
+      return palette[Math.abs(Number(id) || 0) % palette.length];
+    }
+
+    function renderTuitionFromCache() {
+      const data = tuitionCache;
+      if (!data) return;
+      const tbody = document.getElementById('tuitionStudentsBody');
+      if (!tbody) return;
+
+      document.getElementById('classTuitionRateInput').value = data.classInfo.tuition_per_session || 60000;
+
+      const sepayDot = document.getElementById('sepayStatusDot');
+      if (sepayDot) {
+        sepayDot.className = data.sepayConfigured
+          ? 'w-2 h-2 rounded-full bg-emerald-500'
+          : 'w-2 h-2 rounded-full bg-amber-400';
+      }
+
+      let sumSessions = 0;
+      let sumTotal = 0;
+      let sumPaid = 0;
+      let paidStudents = 0;
+      const studentList = data.students || [];
+      studentList.forEach(item => {
+        sumSessions += Number(item.invoice.session_count || 0);
+        sumTotal += Number(item.invoice.total_amount || 0);
+        sumPaid += Number(item.invoice.paid_amount || 0);
+        if (item.invoice.status === 'paid') paidStudents += 1;
+      });
+      document.getElementById('tuitionStatSessions').innerText = `${sumSessions} buổi`;
+      document.getElementById('tuitionStatTotal').innerText = `${fmtVnd(sumTotal)}đ`;
+      document.getElementById('tuitionStatPaid').innerText = `${fmtVnd(sumPaid)}đ`;
+      document.getElementById('tuitionStatUnpaid').innerText = `${fmtVnd(Math.max(0, sumTotal - sumPaid))}đ`;
+
+      const pct = sumTotal > 0 ? Math.min(100, Math.round((sumPaid / sumTotal) * 100)) : (studentList.length > 0 && paidStudents === studentList.length ? 100 : 0);
+      const progBar = document.getElementById('tuitionProgressBar');
+      const progText = document.getElementById('tuitionProgressText');
+      if (progBar) progBar.style.width = `${pct}%`;
+      if (progText) progText.innerText = `${pct}% (${paidStudents}/${studentList.length} HS)`;
+
+      if (studentList.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="p-8 text-center text-brand-brownLight">Lớp này chưa có học sinh. Hãy bấm "+ Thêm học sinh" ở tab Lớp Học.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = studentList.map(item => {
+        const st = item.student;
+        const inv = item.invoice;
+        const days = item.attendedDays || [];
+        const dayChips = days.length > 0
+          ? days.slice(0, 7).map(d => `<span class="inline-flex items-center justify-center min-w-[22px] h-5 px-1 rounded-md bg-yellow-200 border border-yellow-400 text-[10px] font-extrabold text-amber-950">${d}</span>`).join('') +
+            (days.length > 7 ? `<span class="inline-flex items-center px-1.5 h-5 rounded-md bg-brand-cream border border-brand-pink/50 text-[10px] font-bold text-brand-brownLight">+${days.length - 7}</span>` : '')
+          : `<span class="text-[11px] text-brand-brownLight italic">Chưa điểm danh</span>`;
+
+        let badge = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 border border-amber-200">Chưa đóng</span>`;
+        if (inv.status === 'paid') {
+          const via = inv.payment_method === 'sepay' ? 'SePay' : (inv.payment_method === 'cash' ? 'Tiền mặt' : 'CK tay');
+          badge = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">✓ Đã đóng (${via})</span>`;
+        } else if (inv.status === 'partial') {
+          badge = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-blue-100 text-blue-800 border border-blue-200">Đóng ${fmtVnd(inv.paid_amount)}đ</span>`;
+        }
+        const notifyMeta = inv.notified_at
+          ? `<p class="text-[10px] font-bold text-indigo-700 mt-1" title="Thông báo gần nhất: ${new Date(inv.notified_at).toLocaleString('vi-VN')}">🔔 Đã báo (${inv.notify_count || 1} lần)</p>`
+          : '';
+
+        return `
+          <tr class="hover:bg-brand-cream/45 transition-colors">
+            <td class="p-3.5">
+              <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl border ${getAvatarClasses(st.id)} flex items-center justify-center font-display font-extrabold text-xs shrink-0">
+                  ${getInitials(st.full_name)}
+                </div>
+                <div>
+                  <p class="font-bold text-brand-brownDark text-xs sm:text-sm leading-tight">${escapeHtml(st.full_name)}</p>
+                  <p class="text-[11px] text-brand-brownLight">@${escapeHtml(st.username)} • <span class="font-mono text-[10px]">${escapeHtml(inv.invoice_code)}</span></p>
+                </div>
+              </div>
+            </td>
+            <td class="p-3.5">
+              <div class="space-y-1">
+                <p class="font-extrabold text-brand-brownDark tabular-nums">${inv.session_count} buổi</p>
+                <div class="flex flex-wrap gap-1 max-w-[230px]" title="Các ngày đi học: ${days.join(', ')}">${dayChips}</div>
+              </div>
+            </td>
+            <td class="p-3.5 text-[11px] text-brand-brownLight tabular-nums">
+              <p><strong class="text-brand-brownDark">${fmtVnd(inv.unit_price)}đ</strong>/buổi</p>
+              ${inv.extra_fee > 0 ? `<p class="text-amber-700 font-semibold">+ Phụ phí: ${fmtVnd(inv.extra_fee)}đ</p>` : ''}
+              ${inv.discount > 0 ? `<p class="text-emerald-700 font-semibold">- Giảm: ${fmtVnd(inv.discount)}đ</p>` : ''}
+              ${inv.note ? `<p class="text-[10px] italic text-brand-brownLight max-w-[140px] truncate" title="${escapeHtml(inv.note)}">${escapeHtml(inv.note)}</p>` : ''}
+            </td>
+            <td class="p-3.5 text-right tabular-nums">
+              <p class="font-extrabold text-sm text-brand-accent">${fmtVnd(inv.total_amount)}đ</p>
+              ${inv.paid_amount > 0 && inv.status !== 'paid' ? `<p class="text-[10px] text-emerald-700 font-semibold">Đã đóng: ${fmtVnd(inv.paid_amount)}đ</p>` : ''}
+            </td>
+            <td class="p-3.5 text-center">${badge}${notifyMeta}</td>
+            <td class="p-3.5 text-right">
+              <div class="flex flex-wrap justify-end gap-1.5">
+                <button onclick="openStudentCalendarModal(${st.id})" class="px-2.5 py-1.5 rounded-xl bg-gradient-to-b from-yellow-200 to-yellow-300 hover:from-yellow-300 hover:to-yellow-400 border border-yellow-400 text-amber-950 font-bold text-[11px] shadow-xs transition-all" title="Mở lịch điểm danh từng ngày">
+                  📅 Điểm danh (${inv.session_count})
+                </button>
+                ${inv.status !== 'paid' && Number(inv.total_amount) > 0
+                  ? `<button onclick="notifySingleStudentTuition(${inv.id})" class="px-2.5 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-700 font-bold text-[11px] transition-colors" title="Gửi thông báo học phí tới tài khoản & email học sinh">📢 Báo học phí</button>`
+                  : ''}
+                <button onclick="openQrShareModal(${st.id})" class="px-2.5 py-1.5 rounded-xl bg-brand-sageSoft hover:bg-brand-sage border border-brand-sage text-brand-sageDark font-bold text-[11px] transition-colors" title="Lấy mã QR SePay & Link Zalo">
+                  QR / Zalo
+                </button>
+                <button onclick="exportSingleStudentExcel(${st.id})" class="px-2.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold text-[11px] transition-colors" title="Xuất phiếu Excel cho học sinh này">
+                  Excel
+                </button>
+                ${inv.status !== 'paid'
+                  ? `<button onclick="markInvoicePaid(${inv.id}, 'paid')" class="px-2.5 py-1.5 rounded-xl bg-brand-pinkSoft hover:bg-brand-pink border border-brand-pink/60 text-brand-brownDark font-bold text-[11px] transition-colors">Thu tiền mặt</button>
+                     <button onclick="simulateSepayPayment(${inv.id})" class="px-2.5 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-700 font-bold text-[11px] transition-colors" title="Giả lập SePay Webhook báo đã nhận tiền">Test SePay</button>`
+                  : `<button onclick="markInvoicePaid(${inv.id}, 'unpaid')" class="px-2.5 py-1.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold text-[11px] transition-colors">Hoàn tác</button>`
+                }
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    async function loadTeacherTuition() {
+      const classId = document.getElementById('tuitionClassSelect').value;
+      const month = document.getElementById('tuitionMonthSelect').value;
+      const year = document.getElementById('tuitionYearSelect').value;
+      const tbody = document.getElementById('tuitionStudentsBody');
+      if (!classId) {
+        tbody.innerHTML = `<tr><td colspan="6" class="p-6 text-center text-brand-brownLight">Chưa có lớp học nào. Hãy tạo lớp trước.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = `<tr><td colspan="6" class="p-6 text-center text-brand-brownLight">Đang tải dữ liệu điểm danh & học phí...</td></tr>`;
+      try {
+        const res = await fetch(`${API_BASE}/api/attendance?class_id=${classId}&month=${month}&year=${year}`, {
+          headers: getAuthHeaders()
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          tbody.innerHTML = `<tr><td colspan="6" class="p-6 text-center text-red-600">${data.error || 'Lỗi tải dữ liệu'}</td></tr>`;
+          return;
+        }
+        tuitionCache = data;
+        renderTuitionFromCache();
+        lucide.createIcons();
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    function setCalClickMode(mode) {
+      calClickMode = mode === 'cycle' ? 'cycle' : 'quick';
+      const quickBtn = document.getElementById('calModeQuickBtn');
+      const cycleBtn = document.getElementById('calModeCycleBtn');
+      if (quickBtn && cycleBtn) {
+        if (calClickMode === 'quick') {
+          quickBtn.className = 'px-3.5 py-1.5 rounded-full text-[11px] font-bold bg-yellow-300 text-amber-950 shadow-xs transition-all';
+          cycleBtn.className = 'px-3.5 py-1.5 rounded-full text-[11px] font-bold text-brand-brown hover:bg-white/70 transition-all';
+        } else {
+          quickBtn.className = 'px-3.5 py-1.5 rounded-full text-[11px] font-bold text-brand-brown hover:bg-white/70 transition-all';
+          cycleBtn.className = 'px-3.5 py-1.5 rounded-full text-[11px] font-bold bg-brand-accent text-white shadow-xs transition-all';
+        }
+      }
+    }
+
+    function getCalCellVisual(st) {
+      if (st === 'present') {
+        return {
+          cls: 'cal-tile cal-tile-present',
+          inner: `<span class="text-[9px] font-bold text-emerald-900 leading-none mt-1">Có mặt</span>`
+        };
+      }
+      if (st === 'makeup') {
+        return {
+          cls: 'cal-tile cal-tile-makeup',
+          inner: `<span class="text-[9px] font-bold text-amber-900 leading-none mt-1">Học bù</span>`
+        };
+      }
+      if (st === 'absent_excused') {
+        return {
+          cls: 'cal-tile cal-tile-excused',
+          inner: `<span class="text-[9px] font-bold text-sky-800 leading-none mt-1">Có phép</span>`
+        };
+      }
+      if (st === 'absent_unexcused') {
+        return {
+          cls: 'cal-tile cal-tile-unexcused',
+          inner: `<span class="text-[9px] font-bold text-red-700 leading-none mt-1">Nghỉ KP</span>`
+        };
+      }
+      return {
+        cls: 'cal-tile',
+        inner: ''
+      };
+    }
+
+    function isCalendarToday(year, month, day) {
+      const now = new Date();
+      return now.getFullYear() === Number(year) && (now.getMonth() + 1) === Number(month) && now.getDate() === Number(day);
+    }
+
+    function renderCalTileInner(day, st, isToday) {
+      const vis = getCalCellVisual(st);
+      const todayDot = isToday ? `<span class="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-brand-accent" title="Hôm nay"></span>` : '';
+      return {
+        cls: vis.cls,
+        html: `${todayDot}<span class="font-display font-extrabold text-sm text-brand-brownDark leading-none">${day}</span>${vis.inner}`
+      };
+    }
+
+    function updateCalSummaryFooter(inv) {
+      const totalEl = document.getElementById('calModalTotalSessions');
+      const amtEl = document.getElementById('calModalAmountPreview');
+      const formulaEl = document.getElementById('calModalFormulaLine');
+      if (totalEl) totalEl.innerText = `Tổng: ${inv.session_count} buổi`;
+      if (amtEl) amtEl.innerText = `Tổng học phí: ${fmtVnd(inv.total_amount)}đ`;
+      if (formulaEl) {
+        const base = Number(inv.session_count || 0) * Number(inv.unit_price || 0);
+        let txt = `${inv.session_count} × ${fmtVnd(inv.unit_price)}đ = ${fmtVnd(base)}đ`;
+        if (Number(inv.extra_fee) > 0) txt += ` + ${fmtVnd(inv.extra_fee)}đ`;
+        if (Number(inv.discount) > 0) txt += ` - ${fmtVnd(inv.discount)}đ`;
+        formulaEl.innerText = txt;
+      }
+    }
+
+    function updateCalSyncBadge(state, text) {
+      const el = document.getElementById('calSyncStatus');
+      if (!el) return;
+      if (state === 'saving') {
+        el.className = 'text-[11px] font-semibold text-amber-700';
+        el.innerText = text || '⏳ Đang lưu...';
+      } else if (state === 'error') {
+        el.className = 'text-[11px] font-semibold text-red-600';
+        el.innerText = text || '⚠ Lỗi lưu';
+      } else {
+        el.className = 'text-[11px] font-semibold text-emerald-700';
+        el.innerText = text || '✓ Đã đồng bộ';
+      }
+    }
+
+    function populateCalModalForItem(item) {
+      const { month, year, classInfo, students } = tuitionCache;
+      const inv = item.invoice;
+      activeCalStudentId = item.student.id;
+
+      const idx = (students || []).findIndex(s => s.student.id === item.student.id);
+      const counterEl = document.getElementById('calStudentCounter');
+      if (counterEl && idx >= 0) counterEl.innerText = `${idx + 1} / ${students.length}`;
+
+      document.getElementById('calModalTitle').innerText = `HỌC PHÍ THÁNG ${month}/${year} — ${item.student.full_name.toUpperCase()}`;
+      document.getElementById('calModalSub').innerText = `Lớp: ${classInfo.name} (${classInfo.subject}) • Mã HĐ: ${inv.invoice_code}`;
+      document.getElementById('calUnitPrice').value = inv.unit_price || 60000;
+      document.getElementById('calExtraFee').value = inv.extra_fee || 0;
+      document.getElementById('calDiscount').value = inv.discount || 0;
+      document.getElementById('calNote').value = inv.note || '';
+
+      setCalClickMode(calClickMode);
+      updateCalSyncBadge('synced', calInFlightCells.size > 0 ? '⏳ Đang lưu...' : '');
+      renderCalModalGrid(item);
+    }
+
+    function openStudentCalendarModal(studentId) {
+      if (!tuitionCache) return;
+      const item = tuitionCache.students.find(s => s.student.id === studentId);
+      if (!item) return;
+      populateCalModalForItem(item);
+      openModal('studentCalendarModal');
+      lucide.createIcons();
+    }
+
+    function switchCalStudent(delta) {
+      if (!tuitionCache || !tuitionCache.students || tuitionCache.students.length === 0) return;
+      const idx = tuitionCache.students.findIndex(s => s.student.id === activeCalStudentId);
+      if (idx < 0) return;
+      const len = tuitionCache.students.length;
+      const nextIdx = (idx + delta + len) % len;
+      populateCalModalForItem(tuitionCache.students[nextIdx]);
+    }
+
+    function renderCalModalGrid(item) {
+      const { month, year } = tuitionCache;
+      const recMap = {};
+      (item.records || []).forEach(r => { recMap[Number(r.day_num)] = r.status; });
+
+      const totalDays = new Date(year, month, 0).getDate();
+      const firstJsDay = new Date(year, month - 1, 1).getDay();
+      const offset = (firstJsDay + 6) % 7;
+      const cells = [];
+      for (let i = 0; i < offset; i++) cells.push(null);
+      for (let d = 1; d <= totalDays; d++) cells.push(d);
+      while (cells.length % 7 !== 0) cells.push(null);
+
+      let html = '';
+      for (let i = 0; i < cells.length; i++) {
+        const day = cells[i];
+        if (!day) {
+          html += `<div class="min-h-[52px] rounded-xl bg-brand-cream/55 border border-dashed border-brand-pink/25"></div>`;
+          continue;
+        }
+        const st = recMap[day] || 'none';
+        const tile = renderCalTileInner(day, st, isCalendarToday(year, month, day));
+        html += `<button type="button" id="calCell-${day}" onclick="toggleCalDay(${day})" class="${tile.cls}">${tile.html}</button>`;
+      }
+      document.getElementById('calModalGridBody').innerHTML = html;
+      updateCalSummaryFooter(item.invoice);
+    }
+
+    function applyLocalAttendanceChange(item, day, dateStr, nextStatus) {
+      item.records = (item.records || []).filter(r => Number(r.day_num) !== day);
+      if (nextStatus && nextStatus !== 'none') {
+        item.records.push({
+          student_id: item.student.id,
+          day_num: day,
+          date_str: dateStr,
+          status: nextStatus,
+          note: ''
+        });
+      }
+      const billableDays = item.records
+        .filter(r => r.status === 'present' || r.status === 'makeup')
+        .map(r => Number(r.day_num))
+        .sort((a, b) => a - b);
+      item.attendedDays = billableDays;
+
+      const inv = item.invoice;
+      inv.session_count = billableDays.length;
+      if (inv.status !== 'paid') {
+        const total = Math.max(
+          0,
+          inv.session_count * Number(inv.unit_price || 0) + Number(inv.extra_fee || 0) - Number(inv.discount || 0)
+        );
+        inv.total_amount = total;
+        const paid = Number(inv.paid_amount || 0);
+        inv.status = total > 0 && paid >= total ? 'paid' : (paid > 0 && paid < total ? 'partial' : 'unpaid');
+      }
+    }
+
+    function hasPendingForStudent(studentId, excludeCellKey = null) {
+      const prefix = `:${studentId}:`;
+      for (const k of calInFlightCells) {
+        if (k !== excludeCellKey && k.includes(prefix)) return true;
+      }
+      for (const k of Object.keys(calPendingDesired)) {
+        if (k.includes(prefix)) return true;
+      }
+      return false;
+    }
+
+    function toggleCalDay(day) {
+      if (!tuitionCache || !activeCalStudentId) return;
+      const item = tuitionCache.students.find(s => s.student.id === activeCalStudentId);
+      if (!item) return;
+
+      const curRec = (item.records || []).find(r => Number(r.day_num) === day);
+      const curStatus = curRec ? curRec.status : 'none';
+      let nextStatus;
+      if (calClickMode === 'quick') {
+        nextStatus = (curStatus === 'present' || curStatus === 'makeup') ? 'none' : 'present';
+      } else {
+        const nextMap = {
+          none: 'present',
+          present: 'absent_excused',
+          absent_excused: 'makeup',
+          makeup: 'none',
+          absent_unexcused: 'none'
+        };
+        nextStatus = nextMap[curStatus] || 'present';
+      }
+
+      const { month, year, classInfo } = tuitionCache;
+      const dateStr = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+
+      // 1) Optimistic 0ms state & DOM update
+      applyLocalAttendanceChange(item, day, dateStr, nextStatus);
+      const cellEl = document.getElementById(`calCell-${day}`);
+      if (cellEl) {
+        const tile = renderCalTileInner(day, nextStatus, isCalendarToday(year, month, day));
+        cellEl.className = tile.cls;
+        cellEl.innerHTML = tile.html;
+      }
+      updateCalSummaryFooter(item.invoice);
+      renderTuitionFromCache();
+
+      // 2) Enqueue coalesced background persistence per cell
+      const cellKey = `${classInfo.id}:${item.student.id}:${dateStr}`;
+      calPendingDesired[cellKey] = {
+        classId: classInfo.id,
+        studentId: item.student.id,
+        dateStr,
+        day,
+        status: nextStatus
+      };
+      updateCalSyncBadge('saving', '⏳ Đang lưu...');
+      if (!calInFlightCells.has(cellKey)) {
+        flushCalCellSave(cellKey);
+      }
+    }
+
+    async function flushCalCellSave(cellKey) {
+      const task = calPendingDesired[cellKey];
+      if (!task) return;
+      delete calPendingDesired[cellKey];
+      calInFlightCells.add(cellKey);
+      updateCalSyncBadge('saving', '⏳ Đang lưu...');
+
+      try {
+        const res = await fetch(API_BASE + '/api/attendance/toggle', {
+          method: 'POST',
+          headers: getAuthHeaders(),
+          body: JSON.stringify({
+            class_id: task.classId,
+            student_id: task.studentId,
+            attend_date: task.dateStr,
+            status: task.status
+          })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          throw new Error(data.error || 'Lỗi lưu điểm danh');
+        }
+
+        // Only merge server invoice if no newer click for the same student is queued or still in flight
+        if (!hasPendingForStudent(task.studentId, cellKey) && tuitionCache && tuitionCache.classInfo.id === task.classId) {
+          const stItem = tuitionCache.students.find(s => s.student.id === task.studentId);
+          if (stItem) {
+            if (data.invoice) stItem.invoice = data.invoice;
+            if (data.attendedDays) stItem.attendedDays = data.attendedDays;
+            if (data.records) stItem.records = data.records;
+            renderTuitionFromCache();
+            if (activeCalStudentId === task.studentId) {
+              updateCalSummaryFooter(stItem.invoice);
+            }
+          }
+        }
+      } catch (err) {
+        delete calPendingDesired[cellKey];
+        updateCalSyncBadge('error', '⚠ Lỗi lưu');
+        showToast(err.message || 'Không lưu được điểm danh', 'error');
+        await loadTeacherTuition();
+        if (tuitionCache && activeCalStudentId === task.studentId) {
+          const freshItem = tuitionCache.students.find(s => s.student.id === activeCalStudentId);
+          if (freshItem) renderCalModalGrid(freshItem);
+        }
+      } finally {
+        calInFlightCells.delete(cellKey);
+        if (calPendingDesired[cellKey]) {
+          await flushCalCellSave(cellKey);
+        } else if (calInFlightCells.size === 0 && Object.keys(calPendingDesired).length === 0) {
+          const el = document.getElementById('calSyncStatus');
+          if (el && !el.innerText.startsWith('⚠')) {
+            updateCalSyncBadge('synced', '✓ Đã đồng bộ');
+          }
+        }
+      }
+    }
+
+    function markAllBulkPresent() {
+      document.querySelectorAll('[data-bulk-student]').forEach(sel => {
+        sel.value = 'present';
+      });
+      showToast('Đã chọn Có mặt cho tất cả học sinh — bấm Lưu để xác nhận!');
+    }
+
+    async function saveStudentInvoiceOverrides() {
+      if (!tuitionCache || !activeCalStudentId) return;
+      updateCalSyncBadge('saving', '⏳ Đang lưu...');
+      try {
+        const res = await fetch(API_BASE + '/api/tuition/generate', {
+          method: 'POST',
+          headers: getAuthHeaders(),
+          body: JSON.stringify({
+            class_id: tuitionCache.classInfo.id,
+            student_id: activeCalStudentId,
+            month: tuitionCache.month,
+            year: tuitionCache.year,
+            unit_price: parseInt(document.getElementById('calUnitPrice').value, 10) || 0,
+            extra_fee: parseInt(document.getElementById('calExtraFee').value, 10) || 0,
+            discount: parseInt(document.getElementById('calDiscount').value, 10) || 0,
+            note: document.getElementById('calNote').value.trim()
+          })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok) {
+          const updatedItem = tuitionCache.students.find(s => s.student.id === activeCalStudentId);
+          if (updatedItem) {
+            if (data.invoice) updatedItem.invoice = data.invoice;
+            if (data.attendedDays) updatedItem.attendedDays = data.attendedDays;
+            renderTuitionFromCache();
+            renderCalModalGrid(updatedItem);
+          }
+          updateCalSyncBadge('synced', '✓ Đã lưu');
+          showToast('Đã lưu điều chỉnh học phí!');
+        } else {
+          updateCalSyncBadge('error', '⚠ Lỗi lưu');
+          showToast(data.error || 'Lỗi lưu điều chỉnh', 'error');
+        }
+      } catch (err) {
+        updateCalSyncBadge('error', '⚠ Lỗi lưu');
+        showToast('Không thể kết nối máy chủ', 'error');
+      }
+    }
+
+    function openBulkAttendanceModal() {
+      if (!tuitionCache || !tuitionCache.students || tuitionCache.students.length === 0) {
+        alert('Lớp này chưa có học sinh để điểm danh.');
+        return;
+      }
+      const { month, year, classInfo } = tuitionCache;
+      document.getElementById('bulkClassTitle').innerText = `${classInfo.name} — Tháng ${month}/${year}`;
+      const now = new Date();
+      const defaultDay = (now.getMonth() + 1 === month && now.getFullYear() === year) ? now.getDate() : 1;
+      document.getElementById('bulkAttendDate').value = `${year}-${String(month).padStart(2, '0')}-${String(defaultDay).padStart(2, '0')}`;
+      syncBulkModalForDate();
+      openModal('bulkAttendanceModal');
+    }
+
+    function syncBulkModalForDate() {
+      const dateStr = document.getElementById('bulkAttendDate').value;
+      const listEl = document.getElementById('bulkStudentsList');
+      listEl.innerHTML = tuitionCache.students.map(item => {
+        const rec = (item.records || []).find(r => r.date_str === dateStr);
+        const stVal = rec ? rec.status : 'present';
+        return `
+          <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-brand-cream/70 border border-brand-pink/30 text-xs">
+            <span class="font-bold text-brand-brownDark">${item.student.full_name}</span>
+            <select data-bulk-student="${item.student.id}" class="px-2.5 py-1.5 rounded-lg bg-white border border-brand-pink/50 text-xs font-semibold">
+              <option value="present" ${stVal === 'present' ? 'selected' : ''}>✓ Có mặt (tính phí)</option>
+              <option value="makeup" ${stVal === 'makeup' ? 'selected' : ''}>↻ Học bù (tính phí)</option>
+              <option value="absent_excused" ${stVal === 'absent_excused' ? 'selected' : ''}>Nghỉ có phép (0đ)</option>
+              <option value="absent_unexcused" ${stVal === 'absent_unexcused' ? 'selected' : ''}>Nghỉ không phép (0đ)</option>
+              <option value="none" ${stVal === 'none' ? 'selected' : ''}>Bỏ trống (xóa)</option>
+            </select>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function saveBulkAttendance() {
+      const dateStr = document.getElementById('bulkAttendDate').value;
+      const entries = Array.from(document.querySelectorAll('[data-bulk-student]')).map(sel => ({
+        student_id: parseInt(sel.getAttribute('data-bulk-student'), 10),
+        status: sel.value
+      }));
+      const res = await fetch(API_BASE + '/api/attendance/bulk-day', {
+        method: 'POST',
+        headers: getAuthHeaders(),
+        body: JSON.stringify({
+          class_id: tuitionCache.classInfo.id,
+          attend_date: dateStr,
+          entries
+        })
+      });
+      const data = await res.json();
+      if (res.ok) {
+        closeModal('bulkAttendanceModal');
+        showToast(data.message || 'Đã lưu điểm danh!');
+        await loadTeacherTuition();
+      } else {
+        alert(data.error || 'Lỗi lưu điểm danh');
+      }
+    }
+
+    async function autoFillMonthSchedule() {
+      const classId = document.getElementById('tuitionClassSelect').value;
+      const month = document.getElementById('tuitionMonthSelect').value;
+      const year = document.getElementById('tuitionYearSelect').value;
+      if (!confirm(`Tự động đánh dấu "Có mặt" cho tất cả các ngày theo lịch tuần của lớp trong Tháng ${month}/${year}?`)) return;
+      const res = await fetch(API_BASE + '/api/attendance/auto-fill-schedule', {
+        method: 'POST',
+        headers: getAuthHeaders(),
+        body: JSON.stringify({ class_id: classId, month, year })
+      });
+      const data = await res.json();
+      if (res.ok) {
+        showToast(data.message);
+        await loadTeacherTuition();
+      } else {
+        alert(data.error || 'Không thể tự điền lịch');
+      }
+    }
+
+    async function markInvoicePaid(invoiceId, status) {
+      const res = await fetch(`${API_BASE}/api/tuition/invoices/${invoiceId}/mark-paid`, {
+        method: 'POST',
+        headers: getAuthHeaders(),
+        body: JSON.stringify({ status, payment_method: 'cash' })
+      });
+      const data = await res.json();
+      if (res.ok) {
+        showToast(data.message);
+        await loadTeacherTuition();
+      }
+    }
+
+    async function simulateSepayPayment(invoiceId) {
+      if (!confirm('Chạy giả lập SePay Webhook báo phụ huynh vừa chuyển khoản thành công cho hóa đơn này?')) return;
+      const res = await fetch(`${API_BASE}/api/tuition/invoices/${invoiceId}/simulate-sepay`, {
+        method: 'POST',
+        headers: getAuthHeaders()
+      });
+      const data = await res.json();
+      if (res.ok) {
+        showToast(`SePay Test thành công! Hóa đơn ${data.invoice_code} đã chuyển sang ĐÃ THANH TOÁN.`);
+        await loadTeacherTuition();
+        await loadSepayTransactions();
+      } else {
+        alert(data.error || 'Lỗi test SePay');
+      }
+    }
+
+    async function loadSepayTransactions() {
+      try {
+        const res = await fetch(API_BASE + '/api/sepay/transactions', { headers: getAuthHeaders() });
+        if (!res.ok) return;
+        const data = await res.json();
+        const tbody = document.getElementById('sepayTxBody');
+        const txs = data.transactions || [];
+        if (txs.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="6" class="p-4 text-center text-brand-brownLight">Chưa có giao dịch SePay nào được ghi nhận.</td></tr>`;
+          return;
+        }
+        tbody.innerHTML = txs.map(t => `
+          <tr>
+            <td class="p-2.5 text-[11px] text-brand-brownLight">${new Date(t.created_at).toLocaleString('vi-VN')}</td>
+            <td class="p-2.5 font-semibold">${t.sepay_id} <span class="text-[10px] text-brand-brownLight">(${t.gateway || '-'})</span></td>
+            <td class="p-2.5 text-[11px]">${t.content || '-'}</td>
+            <td class="p-2.5 text-right font-bold text-emerald-700">${fmtVnd(t.transfer_amount)}đ</td>
+            <td class="p-2.5 text-[11px]">${t.student_name ? `<strong>${t.student_name}</strong> (${t.invoice_code})` : '-'}</td>
+            <td class="p-2.5 text-center">
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${t.status === 'matched' ? 'bg-emerald-100 text-emerald-800' : 'bg-gray-100 text-gray-600'}">${t.status === 'matched' ? 'Đã khớp' : t.status}</span>
+            </td>
+          </tr>
+        `).join('');
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    function openQrShareModal(studentId) {
+      if (!tuitionCache) return;
+      const item = tuitionCache.students.find(s => s.student.id === studentId);
+      if (!item) return;
+      activeShareInvoice = { ...item.invoice, student_name: item.student.full_name, class_name: tuitionCache.classInfo.name };
+      const baseOrigin = API_BASE || window.location.origin;
+      const payLink = `${baseOrigin}/pay.html?code=${encodeURIComponent(item.invoice.invoice_code)}`;
+
+      document.getElementById('qrShareStudentInfo').innerText = `${item.student.full_name} — ${item.invoice.session_count} buổi — ${fmtVnd(item.invoice.total_amount)}đ (${item.invoice.invoice_code})`;
+      document.getElementById('qrSharePayLink').value = payLink;
+
+      const img = document.getElementById('qrShareImg');
+      const noBank = document.getElementById('qrShareNoBank');
+      if (item.invoice.qr_url) {
+        img.src = item.invoice.qr_url;
+        img.classList.remove('hidden');
+        noBank.classList.add('hidden');
+      } else {
+        img.classList.add('hidden');
+        noBank.classList.remove('hidden');
+      }
+      openModal('qrShareModal');
+      lucide.createIcons();
+    }
+
+    function copyInputValue(id) {
+      const val = document.getElementById(id).value;
+      navigator.clipboard.writeText(val).then(() => showToast('Đã sao chép đường link!'));
+    }
+
+    function copyZaloTemplate() {
+      if (!activeShareInvoice) return;
+      const payLink = document.getElementById('qrSharePayLink').value;
+      const msg = `Chào ba mẹ và em ${activeShareInvoice.student_name},\nCô Trinh gửi phiếu điểm danh & học phí tháng ${activeShareInvoice.month}/${activeShareInvoice.year} (Lớp ${activeShareInvoice.class_name}):\n- Số buổi đi học: ${activeShareInvoice.session_count} buổi\n- Tổng học phí: ${fmtVnd(activeShareInvoice.total_amount)}đ\nBa mẹ xem chi tiết lịch học và quét mã QR thanh toán tại đây ạ:\n${payLink}`;
+      navigator.clipboard.writeText(msg).then(() => showToast('Đã sao chép tin nhắn Zalo gửi phụ huynh!'));
+    }
+
+    async function downloadExcelBlob(url, fallbackName) {
+      const res = await fetch(url, { headers: { 'Authorization': `Bearer ${token}` } });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        alert(err.error || 'Lỗi xuất file Excel');
+        return;
+      }
+      const blob = await res.blob();
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = fallbackName;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(link.href);
+      showToast('Đã tải xuống file Excel!');
+    }
+
+    function exportClassExcel() {
+      const classId = document.getElementById('tuitionClassSelect').value;
+      const month = document.getElementById('tuitionMonthSelect').value;
+      const year = document.getElementById('tuitionYearSelect').value;
+      if (!classId) return;
+      const mm = String(month).padStart(2, '0');
+      downloadExcelBlob(
+        `${API_BASE}/api/tuition/export-excel?class_id=${classId}&month=${month}&year=${year}`,
+        `ThongKe_HocPhi_Lop${classId}_T${mm}_${year}.xlsx`
+      );
+    }
+
+    function exportSingleStudentExcel(studentId) {
+      const classId = document.getElementById('tuitionClassSelect').value;
+      const month = document.getElementById('tuitionMonthSelect').value;
+      const year = document.getElementById('tuitionYearSelect').value;
+      const mm = String(month).padStart(2, '0');
+      downloadExcelBlob(
+        `${API_BASE}/api/tuition/export-excel?class_id=${classId}&student_id=${studentId}&month=${month}&year=${year}`,
+        `Phieu_HocPhi_HS${studentId}_T${mm}_${year}.xlsx`
+      );
+    }
+
+    function exportSingleStudentExcelFromModal() {
+      if (activeCalStudentId) exportSingleStudentExcel(activeCalStudentId);
+    }
+
+    function renderMiniCalendarHtml(month, year, attendedDays) {
+      const set = new Set((attendedDays || []).map(Number));
+      const totalDays = new Date(year, month, 0).getDate();
+      const offset = (new Date(year, month - 1, 1).getDay() + 6) % 7;
+      const cells = [];
+      for (let i = 0; i < offset; i++) cells.push(null);
+      for (let d = 1; d <= totalDays; d++) cells.push(d);
+      while (cells.length % 7 !== 0) cells.push(null);
+
+      const gridCells = cells.map(day => {
+        if (!day) {
+          return `<div class="h-8 rounded-lg bg-brand-cream/55 border border-dashed border-brand-pink/25"></div>`;
+        }
+        const isAtt = set.has(day);
+        return `
+          <div class="h-8 rounded-lg flex items-center justify-center text-[11px] font-bold border ${
+            isAtt
+              ? 'bg-gradient-to-br from-yellow-200 to-yellow-300 border-yellow-400 text-amber-950 shadow-xs'
+              : 'bg-white border-brand-pink/25 text-brand-brownLight'
+          }">${day}</div>
+        `;
+      }).join('');
+
+      return `
+        <div class="rounded-2xl border border-brand-pink/40 overflow-hidden bg-white shadow-xs">
+          <div class="grid grid-cols-7 bg-brand-cream/90 border-b border-brand-pink/30 text-center text-[10px] font-extrabold text-brand-brownDark py-1.5">
+            <div>T2</div><div>T3</div><div>T4</div><div>T5</div><div>T6</div>
+            <div class="text-brand-accent">T7</div><div class="text-brand-accent">CN</div>
+          </div>
+          <div class="grid grid-cols-7 gap-1 p-2 bg-brand-cream/35">${gridCells}</div>
+        </div>
+      `;
+    }
+
+    let studentInvoicesCache = [];
+    let studentPayModalCode = null;
+    let studentPayModalPollTimer = null;
+    let activePayRawAmount = 0;
+
+    async function notifySingleStudentTuition(invoiceId) {
+      if (!tuitionCache) return;
+      const item = tuitionCache.students.find(s => s.invoice.id === invoiceId);
+      const stName = item ? item.student.full_name : 'học sinh';
+      const customMsg = prompt(`Gửi thông báo học phí tới ${stName}?\n(Có thể nhập lời nhắn ngắn hoặc bỏ trống rồi bấm OK)`, '');
+      if (customMsg === null) return;
+
+      try {
+        const res = await fetch(API_BASE + '/api/tuition/notify', {
+          method: 'POST',
+          headers: getAuthHeaders(),
+          body: JSON.stringify({
+            invoice_id: invoiceId,
+            custom_message: customMsg,
+            origin: API_BASE || window.location.origin
+          })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data.success) {
+          if (item) {
+            item.invoice.notified_at = data.notified_at || new Date().toISOString();
+            item.invoice.notify_count = (Number(item.invoice.notify_count) || 0) + 1;
+            renderTuitionFromCache();
+          }
+          showToast(data.message || `Đã gửi thông báo học phí tới ${stName}!`);
+        } else {
+          const msg = data.error || 'Lỗi gửi thông báo học phí';
+          showToast(msg, 'error');
+          alert(msg);
+        }
+      } catch (err) {
+        showToast('Lỗi kết nối máy chủ', 'error');
+      }
+    }
+
+    async function notifyClassTuition() {
+      const classId = document.getElementById('tuitionClassSelect').value;
+      const month = document.getElementById('tuitionMonthSelect').value;
+      const year = document.getElementById('tuitionYearSelect').value;
+      if (!classId) return;
+      const unpaidCount = (tuitionCache?.students || []).filter(s => s.invoice.status !== 'paid' && Number(s.invoice.total_amount) > Number(s.invoice.paid_amount)).length;
+      if (unpaidCount === 0) {
+        alert('Không có học sinh nào đang nợ học phí trong tháng này (hoặc chưa điểm danh).');
+        return;
+      }
+      const customMsg = prompt(`Gửi thông báo học phí Tháng ${month}/${year} tới ${unpaidCount} học sinh chưa đóng?\n(Nhập lời nhắn kèm theo nếu có rồi bấm OK)`, '');
+      if (customMsg === null) return;
+
+      const btn = document.getElementById('btnNotifyClassTuition');
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = `<i data-lucide="loader" class="w-3.5 h-3.5 animate-spin"></i><span>Đang gửi thông báo...</span>`;
+        lucide.createIcons();
+      }
+      try {
+        const res = await fetch(API_BASE + '/api/tuition/notify', {
+          method: 'POST',
+          headers: getAuthHeaders(),
+          body: JSON.stringify({
+            class_id: classId,
+            month,
+            year,
+            custom_message: customMsg,
+            origin: API_BASE || window.location.origin
+          })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data.success) {
+          showToast(data.message || 'Đã gửi thông báo học phí cho cả lớp!');
+          await loadTeacherTuition();
+        } else {
+          const msg = data.error || 'Lỗi gửi thông báo học phí';
+          showToast(msg, 'error');
+          alert(msg);
+        }
+      } catch (err) {
+        showToast('Không thể kết nối máy chủ', 'error');
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = `<i data-lucide="bell-ring" class="w-3.5 h-3.5"></i><span>Báo Học Phí Cả Lớp</span>`;
+          lucide.createIcons();
+        }
+      }
+    }
+
+    function copyTextEl(elId) {
+      const txt = document.getElementById(elId)?.innerText.trim() || '';
+      if (!txt) return;
+      navigator.clipboard?.writeText(txt).then(() => showToast('Đã sao chép: ' + txt));
+    }
+
+    function copyRawPayAmount() {
+      if (!activePayRawAmount) return;
+      navigator.clipboard?.writeText(String(activePayRawAmount)).then(() => showToast('Đã sao chép số tiền: ' + fmtVnd(activePayRawAmount) + 'đ'));
+    }
+
+    function openPrimaryUnpaidModal() {
+      const unpaid = studentInvoicesCache.filter(i => i.status !== 'paid' && Number(i.total_amount) > Number(i.paid_amount));
+      if (unpaid.length === 0) {
+        switchStudentTab('tuition');
+        return;
+      }
+      const prioritized = unpaid.find(i => i.notified_at) || unpaid[0];
+      openStudentPayModal(prioritized.invoice_code);
+    }
+
+    function renderStudentPayModalData(inv) {
+      const remain = inv.remain_amount !== undefined
+        ? Number(inv.remain_amount)
+        : Math.max(0, Number(inv.total_amount) - Number(inv.paid_amount));
+      activePayRawAmount = remain;
+
+      document.getElementById('stPayModalTitle').innerText = `Học phí Tháng ${inv.month}/${inv.year}`;
+      document.getElementById('stPayModalSub').innerText = `${inv.class_name} (${inv.session_count} buổi × ${fmtVnd(inv.unit_price)}đ) • Mã: ${inv.invoice_code}`;
+
+      const baseOrigin = API_BASE || window.location.origin;
+      const fullLink = document.getElementById('stPayFullLink');
+      if (fullLink) fullLink.href = `${baseOrigin}/pay.html?code=${encodeURIComponent(inv.invoice_code)}`;
+
+      const paidBox = document.getElementById('stPayPaidBox');
+      const qrBox = document.getElementById('stPayQrBox');
+      if (inv.status === 'paid') {
+        paidBox.classList.remove('hidden');
+        qrBox.classList.add('hidden');
+        const via = inv.payment_method === 'sepay' ? 'SePay tự động' : (inv.payment_method === 'cash' ? 'Tiền mặt' : 'Chuyển khoản');
+        document.getElementById('stPayPaidDetail').innerText = `Đã nhận ${fmtVnd(inv.paid_amount)}đ • Hình thức: ${via}`;
+        if (studentPayModalPollTimer) {
+          clearInterval(studentPayModalPollTimer);
+          studentPayModalPollTimer = null;
+        }
+      } else {
+        paidBox.classList.add('hidden');
+        qrBox.classList.remove('hidden');
+        const bank = inv.bank_info || {};
+        document.getElementById('stPayBank').innerText = bank.bank_code || 'Chưa cấu hình';
+        document.getElementById('stPayAcc').innerText = bank.account_number || '-';
+        document.getElementById('stPayOwner').innerText = bank.account_name || '-';
+        document.getElementById('stPayAmount').innerText = `${fmtVnd(remain)}đ`;
+        document.getElementById('stPayCode').innerText = inv.invoice_code;
+
+        const qrImg = document.getElementById('stPayQrImg');
+        const noBank = document.getElementById('stPayNoBank');
+        const dl = document.getElementById('stPayQrDownload');
+        if (inv.qr_url) {
+          qrImg.src = inv.qr_url;
+          qrImg.classList.remove('hidden');
+          noBank.classList.add('hidden');
+          if (dl) {
+            dl.href = inv.qr_url;
+            dl.classList.remove('hidden');
+          }
+        } else {
+          qrImg.classList.add('hidden');
+          noBank.classList.remove('hidden');
+          if (dl) dl.classList.add('hidden');
+        }
+      }
+      lucide.createIcons();
+    }
+
+    function openStudentPayModal(invoiceCode) {
+      const inv = studentInvoicesCache.find(i => i.invoice_code === invoiceCode);
+      if (!inv) return;
+      studentPayModalCode = invoiceCode;
+      renderStudentPayModalData(inv);
+      openModal('studentPayModal');
+
+      if (studentPayModalPollTimer) {
+        clearInterval(studentPayModalPollTimer);
+        studentPayModalPollTimer = null;
+      }
+      if (inv.status !== 'paid') {
+        studentPayModalPollTimer = setInterval(pollStudentPayModal, 4000);
+      }
+    }
+
+    async function pollStudentPayModal() {
+      if (!studentPayModalCode) return;
+      try {
+        const res = await fetch(`${API_BASE}/api/public/invoice/${encodeURIComponent(studentPayModalCode)}`);
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!data.invoice) return;
+        const idx = studentInvoicesCache.findIndex(i => i.invoice_code === studentPayModalCode);
+        const wasPaid = idx >= 0 ? studentInvoicesCache[idx].status === 'paid' : false;
+        if (idx >= 0) {
+          studentInvoicesCache[idx] = { ...studentInvoicesCache[idx], ...data.invoice };
+        }
+        renderStudentPayModalData(data.invoice);
+        if (!wasPaid && data.invoice.status === 'paid') {
+          showToast('🎉 Thanh toán thành công! Đã cập nhật biên lai.');
+          await loadStudentTuition();
+        }
+      } catch (_) {}
+    }
+
+    function closeStudentPayModal() {
+      studentPayModalCode = null;
+      if (studentPayModalPollTimer) {
+        clearInterval(studentPayModalPollTimer);
+        studentPayModalPollTimer = null;
+      }
+      closeModal('studentPayModal');
+    }
+
+    async function loadStudentTuition() {
+      const listEl = document.getElementById('studentTuitionList');
+      const alertBanner = document.getElementById('studentTuitionAlertBanner');
+      const tabBadge = document.getElementById('stTuitionBadgeCount');
+      try {
+        const res = await fetch(API_BASE + '/api/tuition/my-invoices', { headers: getAuthHeaders() });
+        const data = await res.json();
+        const invoices = data.invoices || [];
+        studentInvoicesCache = invoices;
+
+        const unpaidList = invoices.filter(i => i.status !== 'paid' && Number(i.total_amount) > Number(i.paid_amount));
+        const totalRemain = unpaidList.reduce((acc, i) => acc + Math.max(0, Number(i.total_amount) - Number(i.paid_amount)), 0);
+        const hasNotified = unpaidList.some(i => !!i.notified_at);
+
+        if (tabBadge) {
+          if (unpaidList.length > 0) {
+            tabBadge.innerText = unpaidList.length;
+            tabBadge.classList.remove('hidden');
+          } else {
+            tabBadge.classList.add('hidden');
+          }
+        }
+
+        if (alertBanner) {
+          if (unpaidList.length > 0) {
+            const firstInv = unpaidList.find(i => i.notified_at) || unpaidList[0];
+            document.getElementById('stTuitionAlertTitle').innerText = hasNotified
+              ? `🔔 Cô Trinh vừa gửi thông báo học phí Tháng ${firstInv.month}/${firstInv.year}!`
+              : `Em có ${unpaidList.length} phiếu học phí chưa thanh toán`;
+            document.getElementById('stTuitionAlertSub').innerText =
+              `${firstInv.class_name} (${firstInv.session_count} buổi) • Tổng cần đóng: ${fmtVnd(totalRemain)}đ`;
+            alertBanner.classList.remove('hidden');
+            lucide.createIcons();
+          } else {
+            alertBanner.classList.add('hidden');
+          }
+        }
+
+        if (!listEl) return;
+        if (invoices.length === 0) {
+          listEl.innerHTML = `<div class="p-8 text-center bg-white rounded-3xl border border-brand-pink/40 text-xs text-brand-brownLight">Chưa có phiếu điểm danh / học phí nào trong tháng này.</div>`;
+          return;
+        }
+
+        const hasUnpaid = unpaidList.length > 0;
+        if (hasUnpaid && !studentTuitionPollTimer) {
+          studentTuitionPollTimer = setInterval(() => {
+            const tab = document.getElementById('stTab-tuition');
+            if (tab && !tab.classList.contains('hidden')) loadStudentTuition();
+          }, 8000);
+        } else if (!hasUnpaid && studentTuitionPollTimer) {
+          clearInterval(studentTuitionPollTimer);
+          studentTuitionPollTimer = null;
+        }
+
+        listEl.innerHTML = invoices.map(inv => {
+          const remain = Math.max(0, Number(inv.total_amount) - Number(inv.paid_amount));
+          const isPaid = inv.status === 'paid';
+          return `
+            <div class="bg-white/95 rounded-3xl p-5 sm:p-6 border-2 ${isPaid ? 'border-emerald-300' : (inv.notified_at ? 'border-brand-accent/70' : 'border-brand-pink/50')} card-elevated grid grid-cols-1 lg:grid-cols-12 gap-5">
+              <div class="lg:col-span-7 space-y-3.5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span class="text-[11px] font-bold text-brand-accent uppercase tracking-wide">${escapeHtml(inv.class_name)} (${escapeHtml(inv.subject)})</span>
+                      ${!isPaid && inv.notified_at ? `<span class="px-2 py-0.5 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-700 text-[10px] font-extrabold">🔔 Cô vừa nhắc đóng học phí</span>` : ''}
+                    </div>
+                    <h4 class="font-display font-extrabold text-lg text-brand-brownDark">Học phí tháng ${inv.month}/${inv.year}</h4>
+                  </div>
+                  <span class="px-3 py-1 rounded-full text-xs font-extrabold ${isPaid ? 'bg-emerald-100 text-emerald-800 border border-emerald-200' : 'bg-amber-100 text-amber-800 border border-amber-200'}">
+                    ${isPaid ? '✓ Đã thanh toán' : 'Chưa thanh toán'}
+                  </span>
+                </div>
+                ${renderMiniCalendarHtml(inv.month, inv.year, inv.attendedDays)}
+                <div class="bg-brand-cream/75 p-3.5 rounded-2xl border border-brand-pink/30 text-xs flex flex-wrap items-center justify-between gap-2">
+                  <span>Số buổi: <strong>${inv.session_count} buổi</strong> × ${fmtVnd(inv.unit_price)}đ</span>
+                  <strong class="text-brand-accent text-sm tabular-nums">Tổng: ${fmtVnd(inv.total_amount)}đ</strong>
+                </div>
+              </div>
+              <div class="lg:col-span-5 flex flex-col justify-center items-center bg-gradient-to-b from-brand-sageSoft/70 to-brand-cream/60 rounded-2xl p-5 border border-brand-sage space-y-2.5 text-center">
+                ${isPaid
+                  ? `<div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-2xl shadow-xs">✅</div>
+                     <p class="font-bold text-sm text-emerald-900">Đã thanh toán đủ ${fmtVnd(inv.paid_amount)}đ</p>
+                     <p class="text-[11px] text-emerald-700 font-mono">Mã HĐ: ${escapeHtml(inv.invoice_code)}</p>
+                     <a href="${API_BASE}/pay.html?code=${encodeURIComponent(inv.invoice_code)}" target="_blank" class="text-xs font-bold text-emerald-800 underline">Xem & in biên lai</a>`
+                  : `${inv.qr_url
+                      ? `<div class="bg-white p-2.5 rounded-2xl shadow-sm border border-brand-sage/60"><img src="${inv.qr_url}" alt="VietQR" class="max-w-[165px] w-full rounded-xl" /></div>`
+                      : `<p class="text-xs text-amber-800 bg-amber-50 px-3 py-2 rounded-xl border border-amber-200">Chưa cấu hình QR ngân hàng</p>`}
+                     <p class="text-xs">Số tiền cần đóng: <strong class="text-brand-accent text-base tabular-nums">${fmtVnd(remain)}đ</strong></p>
+                     <div class="inline-flex items-center gap-1.5 bg-white px-2.5 py-1 rounded-lg border border-brand-sage text-xs">
+                       <span>CK:</span>
+                       <strong class="text-emerald-700 font-mono">${escapeHtml(inv.invoice_code)}</strong>
+                       <button type="button" onclick="navigator.clipboard?.writeText('${escapeHtml(inv.invoice_code)}').then(() => showToast('Đã copy mã ${escapeHtml(inv.invoice_code)}'))" class="px-1.5 py-0.5 rounded bg-brand-cream text-[10px] font-bold hover:bg-brand-pinkSoft">Copy</button>
+                     </div>
+                     <button type="button" onclick="openStudentPayModal('${escapeHtml(inv.invoice_code)}')" class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-brand-accent to-brand-pinkDark text-white text-xs sm:text-sm font-extrabold shadow-md shadow-brand-accent/25 hover:opacity-95 transition-all">
+                       💳 Bấm Thanh Toán Ngay
+                     </button>
+                     <a href="${API_BASE}/pay.html?code=${encodeURIComponent(inv.invoice_code)}" target="_blank" class="text-[11px] font-bold text-brand-brownLight hover:text-brand-accent underline">Mở trang thanh toán & in phiếu</a>`
+                }
+              </div>
+            </div>
+          `;
+        }).join('');
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    // ==================== TEACHER SALARY STATS & PAYMENT LEDGER ====================
+    let salaryStatsCache = null;
+    let selectedSalaryMonth = new Date().getMonth() + 1;
+    let salaryClassScope = 'month'; // 'month' | 'year'
+    let salaryPaymentScope = 'all'; // 'all' | 'month'
+
+    function initSalaryFilters() {
+      const ySel = document.getElementById('salaryYearSelect');
+      if (ySel && ySel.options.length === 0) {
+        const curY = new Date().getFullYear();
+        for (let y = curY - 1; y <= curY + 2; y++) {
+          const opt = document.createElement('option');
+          opt.value = y;
+          opt.text = `Năm ${y}`;
+          if (y === curY) opt.selected = true;
+          ySel.appendChild(opt);
+        }
+      }
+    }
+
+    function selectSalaryMonth(m) {
+      selectedSalaryMonth = Number(m) || (new Date().getMonth() + 1);
+      renderSalaryDashboard();
+    }
+
+    function setSalaryClassScope(scope) {
+      salaryClassScope = scope === 'year' ? 'year' : 'month';
+      const mBtn = document.getElementById('salClassScopeMonthBtn');
+      const yBtn = document.getElementById('salClassScopeYearBtn');
+      if (mBtn && yBtn) {
+        if (salaryClassScope === 'month') {
+          mBtn.className = 'px-3 py-1 rounded-full bg-brand-accent text-white transition-all';
+          yBtn.className = 'px-3 py-1 rounded-full text-brand-brown transition-all';
+        } else {
+          mBtn.className = 'px-3 py-1 rounded-full text-brand-brown transition-all';
+          yBtn.className = 'px-3 py-1 rounded-full bg-brand-accent text-white transition-all';
+        }
+      }
+      renderSalaryDashboard();
+    }
+
+    function setSalaryPaymentScope(scope) {
+      salaryPaymentScope = scope === 'month' ? 'month' : 'all';
+      const aBtn = document.getElementById('salPayScopeAllBtn');
+      const mBtn = document.getElementById('salPayScopeMonthBtn');
+      if (aBtn && mBtn) {
+        if (salaryPaymentScope === 'all') {
+          aBtn.className = 'px-3 py-1 rounded-full bg-brand-accent text-white transition-all';
+          mBtn.className = 'px-3 py-1 rounded-full text-brand-brown transition-all';
+        } else {
+          aBtn.className = 'px-3 py-1 rounded-full text-brand-brown transition-all';
+          mBtn.className = 'px-3 py-1 rounded-full bg-brand-accent text-white transition-all';
+        }
+      }
+      renderSalaryDashboard();
+    }
+
+    async function loadTeacherSalaryStats() {
+      initSalaryFilters();
+      const year = document.getElementById('salaryYearSelect')?.value || new Date().getFullYear();
+      try {
+        const res = await fetch(`${API_BASE}/api/teacher/salary-stats?year=${year}`, { headers: getAuthHeaders() });
+        const data = await res.json();
+        if (!res.ok) {
+          showToast(data.error || 'Lỗi tải thống kê lương', 'error');
+          return;
+        }
+        salaryStatsCache = data;
+        renderSalaryDashboard();
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    function renderSalaryDashboard() {
+      const data = salaryStatsCache;
+      if (!data) return;
+
+      const yt = data.yearlyTotals || {};
+      const months = data.months || [];
+      const curMonthObj = months.find(m => Number(m.month) === Number(selectedSalaryMonth)) || months[0] || {};
+
+      document.getElementById('salYearPaid').innerText = `${fmtVnd(yt.paid)}đ`;
+      document.getElementById('salYearMethodSplit').innerText = `SePay: ${fmtVnd(yt.sepayPaid)}đ • Tiền mặt: ${fmtVnd(yt.cashPaid)}đ`;
+      document.getElementById('salYearExpected').innerText = `${fmtVnd(yt.expected)}đ`;
+      document.getElementById('salYearSessions').innerText = `${yt.sessions || 0} buổi học trong năm ${data.year}`;
+      document.getElementById('salYearUnpaid').innerText = `${fmtVnd(yt.unpaid)}đ`;
+      document.getElementById('salYearRate').innerText = `Tỷ lệ thu: ${yt.collectionRate || 0}%`;
+
+      document.getElementById('salSelectedMonthTitle').innerText = `Lương Tháng ${selectedSalaryMonth}/${data.year}`;
+      document.getElementById('salSelectedMonthPaid').innerText = `${fmtVnd(curMonthObj.paid || 0)}đ`;
+      document.getElementById('salSelectedMonthSub').innerText = `Dự thu: ${fmtVnd(curMonthObj.expected || 0)}đ • ${curMonthObj.sessions || 0} buổi`;
+
+      // 1) Bar chart (12 months)
+      const maxVal = Math.max(100000, ...months.map(m => Math.max(Number(m.expected || 0), Number(m.paid || 0))));
+      const chartEl = document.getElementById('salaryBarChart');
+      if (chartEl) {
+        chartEl.innerHTML = months.map(m => {
+          const isSel = Number(m.month) === Number(selectedSalaryMonth);
+          const expPct = Math.round((Number(m.expected || 0) / maxVal) * 100);
+          const paidPct = Math.round((Number(m.paid || 0) / maxVal) * 100);
+          const shortPaid = m.paid >= 1000000 ? `${(m.paid / 1000000).toFixed(1)}tr` : (m.paid > 0 ? `${Math.round(m.paid / 1000)}k` : '');
+          return `
+            <button type="button" onclick="selectSalaryMonth(${m.month})" class="group flex flex-col items-center gap-1.5 p-1.5 rounded-xl transition-all ${isSel ? 'bg-white ring-2 ring-brand-accent shadow-xs' : 'hover:bg-white/70'}" title="Tháng ${m.month}: Thực nhận ${fmtVnd(m.paid)}đ / Dự thu ${fmtVnd(m.expected)}đ">
+              <span class="text-[10px] font-extrabold text-emerald-700 h-4 leading-4 tabular-nums">${shortPaid}</span>
+              <div class="w-full h-24 flex items-end justify-center gap-1 px-1">
+                <div class="w-2.5 sm:w-3 rounded-t-md bg-brand-pink/75 border border-brand-pinkDark/30 transition-all" style="height: ${m.expected > 0 ? Math.max(6, expPct) : 3}%"></div>
+                <div class="w-2.5 sm:w-3 rounded-t-md bg-gradient-to-t from-emerald-500 to-emerald-400 transition-all" style="height: ${m.paid > 0 ? Math.max(6, paidPct) : 3}%"></div>
+              </div>
+              <span class="text-[11px] font-extrabold ${isSel ? 'text-brand-accent' : 'text-brand-brownDark'}">T${m.month}</span>
+            </button>
+          `;
+        }).join('');
+      }
+
+      // 2) 12-month table
+      const tbody = document.getElementById('salaryMonthsTableBody');
+      if (tbody) {
+        tbody.innerHTML = months.map(m => {
+          const isSel = Number(m.month) === Number(selectedSalaryMonth);
+          return `
+            <tr onclick="selectSalaryMonth(${m.month})" class="cursor-pointer transition-colors ${isSel ? 'bg-brand-pinkSoft/65 font-semibold' : 'hover:bg-brand-cream/55'}">
+              <td class="p-2.5 font-bold text-brand-brownDark">Tháng ${m.month}</td>
+              <td class="p-2.5 text-center tabular-nums">${m.sessions}</td>
+              <td class="p-2.5 text-right tabular-nums">${fmtVnd(m.expected)}đ</td>
+              <td class="p-2.5 text-right tabular-nums text-blue-700">${fmtVnd(m.sepayPaid)}đ</td>
+              <td class="p-2.5 text-right tabular-nums text-brand-brownDark">${fmtVnd(m.cashPaid)}đ</td>
+              <td class="p-2.5 text-right tabular-nums font-extrabold text-emerald-700">${fmtVnd(m.paid)}đ</td>
+              <td class="p-2.5 text-right tabular-nums ${m.unpaid > 0 ? 'text-amber-700 font-bold' : 'text-gray-400'}">${fmtVnd(m.unpaid)}đ</td>
+            </tr>
+          `;
+        }).join('');
+      }
+      const tfoot = document.getElementById('salaryMonthsTableFoot');
+      if (tfoot) {
+        tfoot.innerHTML = `
+          <tr>
+            <td class="p-2.5">CẢ NĂM</td>
+            <td class="p-2.5 text-center tabular-nums">${yt.sessions || 0}</td>
+            <td class="p-2.5 text-right tabular-nums">${fmtVnd(yt.expected)}đ</td>
+            <td class="p-2.5 text-right tabular-nums text-blue-700">${fmtVnd(yt.sepayPaid)}đ</td>
+            <td class="p-2.5 text-right tabular-nums">${fmtVnd(yt.cashPaid)}đ</td>
+            <td class="p-2.5 text-right tabular-nums text-emerald-700">${fmtVnd(yt.paid)}đ</td>
+            <td class="p-2.5 text-right tabular-nums text-amber-700">${fmtVnd(yt.unpaid)}đ</td>
+          </tr>
+        `;
+      }
+
+      // 3) Breakdown by Class
+      const clsWrap = document.getElementById('salaryByClassList');
+      if (clsWrap) {
+        const key = salaryClassScope === 'year' ? '0' : String(selectedSalaryMonth);
+        const clsRows = (data.byClassByMonth && data.byClassByMonth[key]) || [];
+        if (clsRows.length === 0) {
+          clsWrap.innerHTML = `<div class="p-6 rounded-2xl bg-brand-cream/40 border border-dashed border-brand-pink/40 text-center text-xs text-brand-brownLight">Chưa có dữ liệu thu học phí ${salaryClassScope === 'year' ? `năm ${data.year}` : `tháng ${selectedSalaryMonth}/${data.year}`}.</div>`;
+        } else {
+          clsWrap.innerHTML = clsRows.map(c => {
+            const pct = c.expected > 0 ? Math.min(100, Math.round((c.paid / c.expected) * 100)) : 0;
+            return `
+              <div class="p-3.5 rounded-2xl bg-brand-cream/55 border border-brand-pink/35 space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${c.color || '#E7786B'}"></span>
+                    <span class="font-bold text-xs text-brand-brownDark truncate">${escapeHtml(c.class_name)}</span>
+                  </div>
+                  <span class="text-xs font-extrabold text-emerald-700 tabular-nums shrink-0">${fmtVnd(c.paid)}đ</span>
+                </div>
+                <div class="h-2 rounded-full bg-white border border-brand-pink/30 overflow-hidden">
+                  <div class="h-full rounded-full bg-emerald-500" style="width:${pct}%"></div>
+                </div>
+                <div class="flex items-center justify-between text-[11px] text-brand-brownLight tabular-nums">
+                  <span>${c.sessions} buổi • Dự thu: ${fmtVnd(c.expected)}đ</span>
+                  <span>Đã thu ${pct}%</span>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+      }
+
+      // 4) Payment History Ledger
+      const pBody = document.getElementById('salaryPaymentsBody');
+      if (pBody) {
+        let list = data.payments || [];
+        if (salaryPaymentScope === 'month') {
+          list = list.filter(p => Number(p.month) === Number(selectedSalaryMonth));
+        }
+        if (list.length === 0) {
+          pBody.innerHTML = `<tr><td colspan="7" class="p-6 text-center text-xs text-brand-brownLight">Chưa có giao dịch nộp học phí nào được ghi nhận.</td></tr>`;
+        } else {
+          pBody.innerHTML = list.map(p => {
+            const isComp = p.status === 'completed';
+            const viaBadge = p.payment_method === 'sepay'
+              ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 text-blue-800">SePay tự động</span>`
+              : (p.payment_method === 'cash'
+                  ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">Tiền mặt</span>`
+                  : `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">CK tay</span>`);
+            return `
+              <tr class="hover:bg-brand-cream/40 ${!isComp ? 'opacity-60' : ''}">
+                <td class="p-3 text-[11px] text-brand-brownLight whitespace-nowrap">${p.paid_at ? new Date(p.paid_at).toLocaleString('vi-VN') : '-'}</td>
+                <td class="p-3">
+                  <p class="font-bold text-brand-brownDark">${escapeHtml(p.student_name || '')}</p>
+                  <p class="text-[10px] text-brand-brownLight">${escapeHtml(p.class_name || '')}</p>
+                </td>
+                <td class="p-3 font-semibold text-brand-brownDark whitespace-nowrap">T${String(p.month).padStart(2, '0')}/${p.year}</td>
+                <td class="p-3">${viaBadge}</td>
+                <td class="p-3 text-right font-extrabold tabular-nums ${isComp ? 'text-emerald-700' : 'text-gray-400 line-through'}">${fmtVnd(p.amount)}đ</td>
+                <td class="p-3 text-[11px] text-brand-brownLight">
+                  <span class="font-mono text-[10px] text-brand-brownDark">${escapeHtml(p.reference_code || p.invoice_code || '-')}</span>
+                  ${p.note ? `<p class="text-[10px] italic truncate max-w-[180px]" title="${escapeHtml(p.note)}">${escapeHtml(p.note)}</p>` : ''}
+                </td>
+                <td class="p-3 text-center">
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${isComp ? 'bg-emerald-100 text-emerald-800' : 'bg-gray-100 text-gray-600'}">
+                    ${isComp ? '✓ Đã lưu' : 'Đã hoàn tác'}
+                  </span>
+                </td>
+              </tr>
+            `;
+          }).join('');
+        }
+      }
+      lucide.createIcons();
+    }
+
+    function exportYearlySalaryExcel() {
+      const year = document.getElementById('salaryYearSelect')?.value || new Date().getFullYear();
+      downloadExcelBlob(
+        `${API_BASE}/api/tuition/export-salary-excel?year=${year}`,
+        `ThongKe_TienLuong_Nam_${year}.xlsx`
+      );
     }
   </script>
 </body>

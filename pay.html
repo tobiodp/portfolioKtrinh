@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Phiếu Học Phí & Thanh Toán SePay | Lớp Học Cô Trinh</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Quicksand:wght@600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              cream: '#FAF6F0',
+              creamDark: '#F3EDE2',
+              pink: '#F7C5CC',
+              pinkSoft: '#FDF0F2',
+              pinkDark: '#E08390',
+              sage: '#CDE4DC',
+              sageSoft: '#EDF6F3',
+              sageDark: '#5E9385',
+              brown: '#533E2D',
+              brownLight: '#7E6857',
+              brownDark: '#352417',
+              accent: '#E7786B'
+            }
+          },
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            display: ['"Quicksand"', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    .app-bg-mesh {
+      background-color: #FAF6F0;
+      background-image:
+        radial-gradient(at 10% 5%, rgba(247, 197, 204, 0.28) 0px, transparent 48%),
+        radial-gradient(at 90% 10%, rgba(205, 228, 220, 0.34) 0px, transparent 50%),
+        radial-gradient(at 50% 95%, rgba(254, 240, 138, 0.16) 0px, transparent 52%);
+      background-attachment: fixed;
+    }
+    .card-elevated {
+      box-shadow: 0 12px 32px -14px rgba(83, 62, 45, 0.16), 0 2px 8px -2px rgba(83, 62, 45, 0.05);
+    }
+    .cal-day-cell {
+      height: 40px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1.5px solid rgba(83, 62, 45, 0.12);
+      background: #FFFFFF;
+      color: #7E6857;
+    }
+    .cal-day-attended {
+      background: linear-gradient(145deg, #FEF08A 0%, #FDE047 100%) !important;
+      border-color: #EAB308 !important;
+      color: #422006 !important;
+      box-shadow: 0 2px 8px -3px rgba(234, 179, 8, 0.45);
+    }
+    .cal-day-empty {
+      height: 40px;
+      border-radius: 12px;
+      background: rgba(250, 246, 240, 0.65);
+      border: 1px dashed rgba(247, 197, 204, 0.45);
+    }
+    @media print {
+      .no-print { display: none !important; }
+      body, .app-bg-mesh { background: #ffffff !important; background-image: none !important; }
+      .card-elevated { box-shadow: none !important; }
+      .cal-day-attended {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+        background: #FFFF00 !important;
+      }
+    }
+  </style>
+</head>
+<body class="app-bg-mesh text-brand-brown font-sans antialiased min-h-screen py-6 px-4">
+
+  <div class="max-w-5xl mx-auto space-y-5">
+    <div class="no-print flex items-center justify-between gap-3">
+      <a href="index.html" class="inline-flex items-center gap-1.5 text-xs font-bold text-brand-brownLight hover:text-brand-accent bg-white/90 px-3.5 py-2.5 rounded-xl border border-brand-pink/40 shadow-xs transition-all">
+        <i data-lucide="arrow-left" class="w-4 h-4"></i>
+        <span>Trang chủ Lớp Học Cô Trinh</span>
+      </a>
+      <button onclick="window.print()" class="inline-flex items-center gap-1.5 text-xs font-bold text-brand-brownDark bg-white/90 hover:bg-brand-pinkSoft px-3.5 py-2.5 rounded-xl border border-brand-pink/40 shadow-xs transition-all">
+        <i data-lucide="printer" class="w-4 h-4 text-brand-accent"></i>
+        <span>In phiếu học phí</span>
+      </button>
+    </div>
+
+    <div id="loadingBox" class="bg-white/95 rounded-3xl p-12 text-center border border-brand-pink/50 card-elevated">
+      <p class="text-sm font-semibold text-brand-brownLight">Đang tải thông tin phiếu học phí...</p>
+    </div>
+
+    <div id="errorBox" class="hidden bg-white/95 rounded-3xl p-10 text-center border-2 border-red-200 card-elevated space-y-2">
+      <p class="font-bold text-base text-red-600" id="errorMsg">Không tìm thấy phiếu học phí</p>
+      <p class="text-xs text-brand-brownLight">Vui lòng kiểm tra lại đường link hoặc liên hệ Cô Trinh qua Zalo: <a href="https://zalo.me/0702498036" class="font-bold text-brand-accent underline">0702.498.036</a></p>
+    </div>
+
+    <div id="invoiceContent" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+      <!-- Left: Modern Boutique Calendar Receipt -->
+      <div class="lg:col-span-7 bg-white/95 rounded-3xl overflow-hidden border border-brand-pink/50 card-elevated">
+        <div class="h-1.5 bg-gradient-to-r from-brand-accent via-brand-pinkDark to-yellow-400"></div>
+        <div class="p-5 sm:p-7 space-y-4">
+          <div class="text-center space-y-1">
+            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-brand-pinkSoft text-brand-accent text-[10px] font-extrabold uppercase tracking-wider">🌸 Lớp Học Cô Trinh</span>
+            <h1 class="font-display font-extrabold text-xl sm:text-2xl text-brand-brownDark" id="rcptTitle">HỌC PHÍ THÁNG</h1>
+            <p class="font-bold text-xs sm:text-sm text-brand-accent uppercase tracking-wide" id="rcptSubject">MÔN TOÁN</p>
+            <p class="text-xs text-brand-brownLight" id="rcptRange"></p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 bg-brand-cream/75 px-4 py-3 rounded-2xl border border-brand-pink/30 text-xs">
+            <div class="flex items-center gap-1.5">
+              <span class="text-brand-brownLight">Học sinh:</span>
+              <span id="rcptStudent" class="text-brand-brownDark font-extrabold"></span>
+            </div>
+            <div class="flex items-center gap-1.5 sm:justify-end">
+              <span class="text-brand-brownLight">Lớp:</span>
+              <span id="rcptClass" class="font-bold text-brand-brownDark"></span>
+            </div>
+          </div>
+
+          <!-- Modern Rounded 7-Col Calendar -->
+          <div class="rounded-2xl border border-brand-pink/40 overflow-hidden bg-white shadow-xs">
+            <div class="bg-brand-creamDark/60 border-b border-brand-pink/35 py-2 text-center font-display font-extrabold text-xs tracking-wider text-brand-brownDark italic" id="rcptMonthHeader">THÁNG</div>
+            <div class="grid grid-cols-7 bg-brand-cream/90 border-b border-brand-pink/30 text-center text-[10px] font-extrabold text-brand-brownDark py-1.5">
+              <div>THỨ 2</div>
+              <div>THỨ 3</div>
+              <div>THỨ 4</div>
+              <div>THỨ 5</div>
+              <div>THỨ 6</div>
+              <div class="text-brand-accent">THỨ 7</div>
+              <div class="text-brand-accent">CN</div>
+            </div>
+            <div id="rcptCalendarBody" class="grid grid-cols-7 gap-1.5 p-2.5 sm:p-3 bg-brand-cream/35"></div>
+            <div class="bg-brand-cream/75 border-t border-brand-pink/35 px-3.5 py-2 flex items-center justify-between text-xs">
+              <span class="font-extrabold text-brand-brownDark" id="rcptTotalSessions">Tổng: 0 buổi</span>
+              <span class="flex items-center gap-1.5 text-[11px] text-brand-brownLight">
+                <span class="inline-block w-3.5 h-3.5 rounded bg-yellow-300 border border-yellow-500"></span>
+                <span>Buổi đã đi học</span>
+              </span>
+            </div>
+          </div>
+
+          <!-- Fee Summary Card -->
+          <div class="rounded-2xl bg-brand-cream/65 border border-brand-pink/35 p-4 space-y-2 text-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-brand-brownDark">
+              <span id="rcptSessionsRow" class="font-semibold">Số buổi học: 0 buổi</span>
+              <span id="rcptRateRow" class="font-semibold">Học phí: 60.000đ/buổi</span>
+            </div>
+            <div class="pt-2 border-t border-brand-pink/30 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <span id="rcptNote" class="text-[11px] text-brand-brownLight whitespace-pre-line">Ghi chú</span>
+              <span id="rcptTotalFormula" class="font-extrabold text-sm text-brand-accent tabular-nums">Tổng học phí: 0đ</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: SePay VietQR Payment Card -->
+      <div class="lg:col-span-5 bg-white/95 rounded-3xl overflow-hidden border border-brand-sage card-elevated flex flex-col justify-between">
+        <div class="h-1.5 bg-gradient-to-r from-brand-sageDark to-emerald-500"></div>
+        <div class="p-5 sm:p-6 space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="font-display font-extrabold text-lg text-brand-brownDark">Thanh Toán Online</h2>
+            <span id="payStatusBadge" class="px-3 py-1 rounded-full text-xs font-extrabold"></span>
+          </div>
+
+          <div id="paidSuccessBox" class="hidden p-5 rounded-2xl bg-emerald-50 border border-emerald-300 text-center space-y-2">
+            <div class="w-12 h-12 mx-auto rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-2xl">✅</div>
+            <p class="font-bold text-base text-emerald-900">Đã thanh toán thành công!</p>
+            <p class="text-xs text-emerald-700" id="paidDetailsText"></p>
+          </div>
+
+          <div id="qrPaymentBox" class="space-y-3.5">
+            <div id="qrImgWrap" class="bg-gradient-to-b from-brand-sageSoft/70 to-brand-cream/60 p-4 rounded-2xl border border-brand-sage text-center">
+              <img id="qrImg" src="" alt="Mã VietQR SePay" class="mx-auto max-w-[230px] w-full rounded-2xl bg-white p-2.5 shadow-md hidden" />
+              <p id="qrMissingHint" class="hidden text-xs text-amber-800 bg-amber-50 p-3 rounded-xl border border-amber-200">
+                Cô Trinh chưa nhập thông tin ngân hàng SePay trong Cài đặt. Phụ huynh vui lòng liên hệ Zalo <strong>0702.498.036</strong>.
+              </p>
+            </div>
+
+            <div class="space-y-2 text-xs bg-brand-cream/60 p-4 rounded-2xl border border-brand-pink/35">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-brand-brownLight">Ngân hàng:</span>
+                <strong id="bankCodeText" class="text-brand-brownDark">-</strong>
+              </div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-brand-brownLight">Số tài khoản:</span>
+                <span class="flex items-center gap-1.5">
+                  <strong id="bankAccText" class="text-brand-brownDark font-mono">-</strong>
+                  <button onclick="copyText('bankAccText')" class="no-print px-2 py-0.5 rounded-md bg-white border border-brand-pink/50 text-[10px] font-bold hover:bg-brand-pinkSoft transition-colors">Copy</button>
+                </span>
+              </div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-brand-brownLight">Chủ tài khoản:</span>
+                <strong id="bankOwnerText" class="text-brand-brownDark">-</strong>
+              </div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-brand-brownLight">Số tiền cần đóng:</span>
+                <strong id="payAmountText" class="text-brand-accent text-base font-extrabold tabular-nums">0đ</strong>
+              </div>
+              <div class="flex items-center justify-between gap-2 pt-2 border-t border-brand-pink/25">
+                <span class="text-brand-brownLight">Nội dung CK:</span>
+                <span class="flex items-center gap-1.5">
+                  <strong id="payCodeText" class="text-emerald-700 font-extrabold font-mono">-</strong>
+                  <button onclick="copyText('payCodeText')" class="no-print px-2 py-0.5 rounded-md bg-white border border-brand-pink/50 text-[10px] font-bold hover:bg-brand-pinkSoft transition-colors">Copy</button>
+                </span>
+              </div>
+            </div>
+
+            <p class="no-print text-[11px] text-brand-brownLight flex items-center justify-center gap-2 bg-brand-sageSoft/50 py-2 px-3 rounded-xl border border-brand-sage/60">
+              <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0"></span>
+              <span>Quét QR chuyển khoản đúng nội dung — trang <strong>tự động xác nhận</strong> sau vài giây.</span>
+            </p>
+          </div>
+
+          <div class="pt-3 border-t border-brand-pink/20 text-center text-[11px] text-brand-brownLight">
+            Cần hỗ trợ? Liên hệ Cô Trinh — Zalo/SĐT: <a href="https://zalo.me/0702498036" class="font-bold text-brand-accent underline">0702.498.036</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="payToastWrap" class="no-print fixed bottom-5 right-5 z-50 space-y-2 pointer-events-none"></div>
+
+  <script>
+    const fmt = (n) => Math.round(Number(n) || 0).toLocaleString('vi-VN');
+    let pollTimer = null;
+
+    function showPayToast(msg) {
+      const wrap = document.getElementById('payToastWrap');
+      if (!wrap) return;
+      const el = document.createElement('div');
+      el.className = 'px-4 py-2.5 rounded-2xl bg-emerald-50 border border-emerald-300 text-emerald-900 text-xs font-bold shadow-lg';
+      el.innerText = '✓ ' + msg;
+      wrap.appendChild(el);
+      setTimeout(() => el.remove(), 2600);
+    }
+
+    function copyText(elId) {
+      const txt = document.getElementById(elId).innerText.trim();
+      navigator.clipboard?.writeText(txt).then(() => {
+        showPayToast('Đã sao chép: ' + txt);
+      }).catch(() => {
+        showPayToast(txt);
+      });
+    }
+
+    function renderCalendar(month, year, attendedDays) {
+      const set = new Set((attendedDays || []).map(Number));
+      const totalDays = new Date(year, month, 0).getDate();
+      const firstJsDay = new Date(year, month - 1, 1).getDay();
+      const offset = (firstJsDay + 6) % 7;
+      const cells = [];
+      for (let i = 0; i < offset; i++) cells.push(null);
+      for (let d = 1; d <= totalDays; d++) cells.push(d);
+      while (cells.length % 7 !== 0) cells.push(null);
+
+      document.getElementById('rcptCalendarBody').innerHTML = cells.map(day => {
+        if (!day) return `<div class="cal-day-empty"></div>`;
+        const isAtt = set.has(day);
+        return `<div class="cal-day-cell ${isAtt ? 'cal-day-attended' : ''}">${day}</div>`;
+      }).join('');
+    }
+
+    async function loadInvoice() {
+      const params = new URLSearchParams(window.location.search);
+      const code = params.get('code');
+      if (!code) {
+        document.getElementById('loadingBox').classList.add('hidden');
+        document.getElementById('errorBox').classList.remove('hidden');
+        document.getElementById('errorMsg').innerText = 'Thiếu mã phiếu học phí (?code=...)';
+        return;
+      }
+
+      try {
+        const res = await fetch(`/api/public/invoice/${encodeURIComponent(code)}`);
+        const data = await res.json();
+        if (!res.ok) {
+          document.getElementById('loadingBox').classList.add('hidden');
+          document.getElementById('errorBox').classList.remove('hidden');
+          document.getElementById('errorMsg').innerText = data.error || 'Không tìm thấy phiếu học phí';
+          return;
+        }
+
+        const inv = data.invoice;
+        const mm = String(inv.month).padStart(2, '0');
+        const daysInMonth = new Date(inv.year, inv.month, 0).getDate();
+
+        document.getElementById('rcptTitle').innerText = `HỌC PHÍ THÁNG ${inv.month}`;
+        document.getElementById('rcptSubject').innerText = `MÔN ${(inv.subject || 'TOÁN').toUpperCase()}`;
+        document.getElementById('rcptRange').innerText = `Từ ngày 1/${inv.month}/${inv.year} đến ${daysInMonth}/${inv.month}/${inv.year}`;
+        document.getElementById('rcptStudent').innerText = inv.student_name;
+        document.getElementById('rcptClass').innerText = inv.class_name;
+        document.getElementById('rcptMonthHeader').innerText = `THÁNG ${mm}/${inv.year}`;
+        renderCalendar(inv.month, inv.year, inv.attendedDays);
+
+        document.getElementById('rcptTotalSessions').innerText = `Tổng: ${inv.session_count} buổi`;
+        document.getElementById('rcptSessionsRow').innerText = `Số buổi học: ${inv.session_count} buổi`;
+        document.getElementById('rcptRateRow').innerText = `Học phí: ${fmt(inv.unit_price)}đ/buổi`;
+        const base = Number(inv.session_count) * Number(inv.unit_price);
+        let formula = `Tổng học phí: ${inv.session_count} buổi x ${fmt(inv.unit_price)}đ = ${fmt(base)}đ`;
+        if (Number(inv.extra_fee) > 0 || Number(inv.discount) > 0) {
+          const extras = [];
+          if (Number(inv.extra_fee) > 0) extras.push(`+ Phụ phí ${fmt(inv.extra_fee)}đ`);
+          if (Number(inv.discount) > 0) extras.push(`- Giảm trừ ${fmt(inv.discount)}đ`);
+          formula += ` (${extras.join(' ')}) = ${fmt(inv.total_amount)}đ`;
+        }
+        document.getElementById('rcptTotalFormula').innerText = formula;
+        document.getElementById('rcptNote').innerText = inv.note ? `Ghi chú:\n${inv.note}` : 'Ghi chú';
+
+        const badge = document.getElementById('payStatusBadge');
+        if (inv.status === 'paid') {
+          badge.className = 'px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800';
+          badge.innerText = 'Đã thanh toán';
+          document.getElementById('paidSuccessBox').classList.remove('hidden');
+          document.getElementById('qrPaymentBox').classList.add('hidden');
+          const mLabel = inv.payment_method === 'sepay' ? 'SePay tự động' : (inv.payment_method === 'cash' ? 'Tiền mặt' : 'Chuyển khoản');
+          document.getElementById('paidDetailsText').innerText = `Số tiền: ${fmt(inv.paid_amount)}đ • Hình thức: ${mLabel}${inv.paid_at ? ` • Lúc ${new Date(inv.paid_at).toLocaleString('vi-VN')}` : ''}`;
+          if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+        } else {
+          badge.className = 'px-3 py-1 rounded-full text-xs font-extrabold bg-amber-100 text-amber-800';
+          badge.innerText = inv.status === 'partial' ? 'Đã đóng 1 phần' : 'Chưa thanh toán';
+          document.getElementById('paidSuccessBox').classList.add('hidden');
+          document.getElementById('qrPaymentBox').classList.remove('hidden');
+
+          document.getElementById('bankCodeText').innerText = inv.bank_info.bank_code || 'Chưa cấu hình';
+          document.getElementById('bankAccText').innerText = inv.bank_info.account_number || '-';
+          document.getElementById('bankOwnerText').innerText = inv.bank_info.account_name || '-';
+          document.getElementById('payAmountText').innerText = `${fmt(inv.remain_amount)}đ`;
+          document.getElementById('payCodeText').innerText = inv.invoice_code;
+
+          if (inv.qr_url) {
+            document.getElementById('qrImg').src = inv.qr_url;
+            document.getElementById('qrImg').classList.remove('hidden');
+            document.getElementById('qrMissingHint').classList.add('hidden');
+          } else {
+            document.getElementById('qrImg').classList.add('hidden');
+            document.getElementById('qrMissingHint').classList.remove('hidden');
+          }
+
+          if (!pollTimer && Number(inv.remain_amount) > 0) {
+            pollTimer = setInterval(loadInvoice, 5000);
+          }
+        }
+
+        document.getElementById('loadingBox').classList.add('hidden');
+        document.getElementById('invoiceContent').classList.remove('hidden');
+        lucide.createIcons();
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    loadInvoice();
+  </script>
+</body>
+</html>
