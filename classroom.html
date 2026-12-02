@@ -1447,25 +1447,32 @@
     </div>
   </div>
 
-  <!-- Modal: Bulk Attendance by Date -->
+  <!-- Modal: Bulk Attendance by Date (1-Tap Fast Mode) -->
   <div id="bulkAttendanceModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-lg w-full p-6 space-y-4 shadow-2xl relative max-h-[88vh] flex flex-col modal-card border border-brand-pink/40">
+    <div class="bg-white rounded-3xl max-w-xl w-full p-5 sm:p-6 space-y-4 shadow-2xl relative max-h-[90vh] flex flex-col modal-card border border-brand-pink/40">
       <button onclick="closeModal('bulkAttendanceModal')" class="absolute top-4 right-4 p-2 text-gray-400 hover:text-gray-600 hover:bg-brand-cream rounded-full transition-colors">
         <i data-lucide="x" class="w-5 h-5"></i>
       </button>
-      <div>
-        <h3 class="font-display font-bold text-lg text-brand-brownDark">Điểm Danh Lớp Theo Ngày</h3>
-        <p class="text-xs text-brand-brownLight" id="bulkClassTitle"></p>
+      <div class="pr-8">
+        <h3 class="font-display font-bold text-lg text-brand-brownDark flex items-center gap-2">
+          <span>📋 Điểm Danh Nhanh Theo Ngày</span>
+        </h3>
+        <p class="text-xs font-semibold text-brand-accent mt-0.5" id="bulkClassTitle"></p>
       </div>
-      <div class="flex flex-wrap items-end gap-2">
-        <div class="flex-grow">
-          <label class="block text-xs font-bold text-brand-brownDark mb-1">Chọn ngày học</label>
-          <input type="date" id="bulkAttendDate" onchange="syncBulkModalForDate()" class="w-full px-3 py-2 rounded-xl bg-brand-cream border border-brand-pink/50 text-xs font-semibold">
+      <div class="flex flex-wrap items-end gap-2 bg-brand-cream/70 p-3 rounded-2xl border border-brand-pink/30">
+        <div class="flex-grow min-w-[140px]">
+          <label class="block text-[11px] font-bold text-brand-brownDark mb-1">Ngày học</label>
+          <input type="date" id="bulkAttendDate" onchange="syncBulkModalForDate()" class="w-full px-3 py-1.5 rounded-xl bg-white border border-brand-pink/50 text-xs font-semibold">
         </div>
-        <button type="button" onclick="markAllBulkPresent()" class="px-3 py-2 rounded-xl bg-yellow-100 hover:bg-yellow-200 border border-yellow-300 text-amber-950 font-bold text-xs shrink-0 transition-colors">
-          ✓ Tất cả Có mặt
-        </button>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button type="button" onclick="setBulkQuickDate(0)" class="px-2.5 py-1.5 rounded-xl bg-white hover:bg-brand-pinkSoft border border-brand-pink/50 text-brand-brownDark font-bold text-[11px] transition-colors">Hôm nay</button>
+          <button type="button" onclick="setBulkQuickDate(-1)" class="px-2.5 py-1.5 rounded-xl bg-white hover:bg-brand-pinkSoft border border-brand-pink/50 text-brand-brownDark font-bold text-[11px] transition-colors">Hôm qua</button>
+          <button type="button" onclick="markAllBulkPresent()" class="px-2.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 text-emerald-800 font-bold text-[11px] shrink-0 transition-colors">
+            ✓ Tất cả Có mặt
+          </button>
+        </div>
       </div>
+      <div id="bulkSummaryBar" class="flex flex-wrap items-center justify-between gap-2 px-3 py-1.5 rounded-xl bg-brand-pinkSoft/40 text-[11px] font-bold text-brand-brownDark"></div>
       <div id="bulkStudentsList" class="flex-grow overflow-y-auto space-y-2 pr-1"></div>
       <button onclick="saveBulkAttendance()" class="w-full py-3 rounded-xl bg-gradient-to-r from-brand-accent to-brand-pinkDark text-white font-bold text-sm hover:opacity-95 shadow-sm transition-all">
         Lưu Điểm Danh Ngày Này
@@ -2020,15 +2027,19 @@
 
             <div class="pt-4 border-t border-brand-pink/20 space-y-2.5">
               <div class="grid grid-cols-2 gap-2">
-                <button onclick="filterTeacherAssignmentsByClass(${c.id})" class="w-full py-2 px-2.5 rounded-xl bg-brand-pinkSoft hover:bg-brand-pink text-brand-brownDark font-bold text-xs flex items-center justify-center gap-1.5 transition-colors">
-                  <i data-lucide="file-text" class="w-3.5 h-3.5 text-brand-accent"></i>
-                  <span>Bài tập (${c.assignment_count || 0})</span>
+                <button onclick="quickAttendForClass(${c.id})" class="w-full py-2 px-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 font-bold text-xs flex items-center justify-center gap-1.5 transition-colors">
+                  <i data-lucide="check-square" class="w-3.5 h-3.5"></i>
+                  <span>Điểm danh nhanh</span>
                 </button>
                 <button onclick="openClassTuition(${c.id})" class="w-full py-2 px-2.5 rounded-xl bg-brand-sageSoft hover:bg-brand-sage text-brand-sageDark font-bold text-xs flex items-center justify-center gap-1.5 transition-colors">
                   <i data-lucide="calendar-check" class="w-3.5 h-3.5"></i>
-                  <span>Điểm danh & HP</span>
+                  <span>Lịch & Học phí</span>
                 </button>
               </div>
+              <button onclick="filterTeacherAssignmentsByClass(${c.id})" class="w-full py-1.5 px-2.5 rounded-xl bg-brand-pinkSoft/70 hover:bg-brand-pink text-brand-brownDark font-bold text-xs flex items-center justify-center gap-1.5 transition-colors">
+                <i data-lucide="file-text" class="w-3.5 h-3.5 text-brand-accent"></i>
+                <span>Bài tập lớp (${c.assignment_count || 0})</span>
+              </button>
               <div class="flex items-center justify-between pt-1">
                 <button onclick="openAddStudentModal(${c.id})" class="text-xs font-bold text-brand-accent hover:underline flex items-center gap-1">
                   <i data-lucide="user-plus" class="w-3.5 h-3.5"></i> Thêm học sinh
@@ -2594,8 +2605,13 @@
             </div>
             <p class="font-bold text-xs text-brand-brownDark leading-snug">${escapeHtml(s.class_name)}</p>
             <div class="flex flex-wrap items-center justify-between gap-1 text-[10px] text-brand-brownLight pt-1 border-t border-brand-pink/20">
-              <span class="truncate max-w-[115px]" title="${escapeHtml(s.room_location || 'Tại nhà cô')}">📍 ${escapeHtml(s.room_location || 'Tại nhà cô')}</span>
-              ${s.student_count !== undefined ? `<span class="font-bold text-brand-sageDark">${s.student_count} HS</span>` : ''}
+              <span class="truncate max-w-[100px]" title="${escapeHtml(s.room_location || 'Tại nhà cô')}">📍 ${escapeHtml(s.room_location || 'Tại nhà cô')}</span>
+              <div class="flex items-center gap-1.5">
+                ${s.student_count !== undefined ? `<span class="font-bold text-brand-sageDark">${s.student_count} HS</span>` : ''}
+                <button type="button" onclick="quickAttendForClass(${s.class_id})" class="px-1.5 py-0.5 rounded-md bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 font-bold text-[10px] transition-colors" title="Điểm danh nhanh lớp này hôm nay">
+                  📋 Điểm danh
+                </button>
+              </div>
             </div>
           </div>
         `;
@@ -3980,13 +3996,6 @@
       }
     }
 
-    function markAllBulkPresent() {
-      document.querySelectorAll('[data-bulk-student]').forEach(sel => {
-        sel.value = 'present';
-      });
-      showToast('Đã chọn Có mặt cho tất cả học sinh — bấm Lưu để xác nhận!');
-    }
-
     async function saveStudentInvoiceOverrides() {
       if (!tuitionCache || !activeCalStudentId) return;
       updateCalSyncBadge('saving', '⏳ Đang lưu...');
@@ -4026,13 +4035,65 @@
       }
     }
 
+    let bulkStatusMap = {};
+
+    function getLocalDateIso(offsetDays = 0) {
+      const d = new Date();
+      d.setDate(d.getDate() + offsetDays);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function setBulkQuickDate(offsetDays) {
+      const el = document.getElementById('bulkAttendDate');
+      if (!el) return;
+      el.value = getLocalDateIso(offsetDays);
+      syncBulkModalForDate();
+    }
+
+    async function quickAttendForClass(classId, targetDateStr = null) {
+      const dateStr = targetDateStr || getLocalDateIso(0);
+      const [yStr, mStr] = dateStr.split('-');
+      const month = parseInt(mStr, 10);
+      const year = parseInt(yStr, 10);
+
+      try {
+        const res = await fetch(`${API_BASE}/api/attendance?class_id=${classId}&month=${month}&year=${year}`, {
+          headers: getAuthHeaders()
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          showToast(data.error || 'Không tải được danh sách học sinh', 'error');
+          return;
+        }
+        tuitionCache = data;
+        const cSel = document.getElementById('tuitionClassSelect');
+        const mSel = document.getElementById('tuitionMonthSelect');
+        const ySel = document.getElementById('tuitionYearSelect');
+        if (cSel) cSel.value = String(classId);
+        if (mSel) mSel.value = String(month);
+        if (ySel) ySel.value = String(year);
+
+        if (!tuitionCache.students || tuitionCache.students.length === 0) {
+          alert('Lớp này chưa có học sinh để điểm danh.');
+          return;
+        }
+        document.getElementById('bulkClassTitle').innerText = `${tuitionCache.classInfo.name} (${tuitionCache.students.length} học sinh)`;
+        document.getElementById('bulkAttendDate').value = dateStr;
+        await syncBulkModalForDate();
+        openModal('bulkAttendanceModal');
+      } catch (err) {
+        console.error(err);
+        showToast('Lỗi kết nối máy chủ khi mở điểm danh', 'error');
+      }
+    }
+
     function openBulkAttendanceModal() {
       if (!tuitionCache || !tuitionCache.students || tuitionCache.students.length === 0) {
         alert('Lớp này chưa có học sinh để điểm danh.');
         return;
       }
       const { month, year, classInfo } = tuitionCache;
-      document.getElementById('bulkClassTitle').innerText = `${classInfo.name} — Tháng ${month}/${year}`;
+      document.getElementById('bulkClassTitle').innerText = `${classInfo.name} (${tuitionCache.students.length} học sinh)`;
       const now = new Date();
       const defaultDay = (now.getMonth() + 1 === month && now.getFullYear() === year) ? now.getDate() : 1;
       document.getElementById('bulkAttendDate').value = `${year}-${String(month).padStart(2, '0')}-${String(defaultDay).padStart(2, '0')}`;
@@ -4040,32 +4101,100 @@
       openModal('bulkAttendanceModal');
     }
 
-    function syncBulkModalForDate() {
-      const dateStr = document.getElementById('bulkAttendDate').value;
+    function setBulkStudentStatus(studentId, status) {
+      bulkStatusMap[studentId] = status;
+      renderBulkStudentsList();
+    }
+
+    function markAllBulkPresent() {
+      if (!tuitionCache || !tuitionCache.students) return;
+      tuitionCache.students.forEach(item => {
+        bulkStatusMap[item.student.id] = 'present';
+      });
+      renderBulkStudentsList();
+    }
+
+    function renderBulkStudentsList() {
       const listEl = document.getElementById('bulkStudentsList');
-      listEl.innerHTML = tuitionCache.students.map(item => {
-        const rec = (item.records || []).find(r => r.date_str === dateStr);
-        const stVal = rec ? rec.status : 'present';
+      const summaryEl = document.getElementById('bulkSummaryBar');
+      if (!listEl || !tuitionCache || !tuitionCache.students) return;
+
+      let presentCount = 0;
+      let absentCount = 0;
+      const btns = [
+        { val: 'present', label: '✓ Có mặt', activeCls: 'bg-emerald-600 text-white border-emerald-600 shadow-xs' },
+        { val: 'absent_excused', label: 'Nghỉ phép', activeCls: 'bg-amber-500 text-white border-amber-500 shadow-xs' },
+        { val: 'absent_unexcused', label: 'Vắng KP', activeCls: 'bg-rose-600 text-white border-rose-600 shadow-xs' },
+        { val: 'makeup', label: '↻ Học bù', activeCls: 'bg-sky-600 text-white border-sky-600 shadow-xs' }
+      ];
+
+      listEl.innerHTML = tuitionCache.students.map((item, idx) => {
+        const sid = item.student.id;
+        const cur = bulkStatusMap[sid] || 'present';
+        if (cur === 'present' || cur === 'makeup') presentCount++;
+        else if (cur === 'absent_excused' || cur === 'absent_unexcused') absentCount++;
+
+        const buttonsHtml = btns.map(b => {
+          const isActive = cur === b.val;
+          return `<button type="button" onclick="setBulkStudentStatus(${sid}, '${b.val}')" class="px-2.5 py-1.5 rounded-lg border text-[11px] font-bold transition-all ${isActive ? b.activeCls : 'bg-white border-brand-pink/40 text-brand-brownLight hover:bg-brand-cream'}">${b.label}</button>`;
+        }).join('');
+
         return `
-          <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-brand-cream/70 border border-brand-pink/30 text-xs">
-            <span class="font-bold text-brand-brownDark">${item.student.full_name}</span>
-            <select data-bulk-student="${item.student.id}" class="px-2.5 py-1.5 rounded-lg bg-white border border-brand-pink/50 text-xs font-semibold">
-              <option value="present" ${stVal === 'present' ? 'selected' : ''}>✓ Có mặt (tính phí)</option>
-              <option value="makeup" ${stVal === 'makeup' ? 'selected' : ''}>↻ Học bù (tính phí)</option>
-              <option value="absent_excused" ${stVal === 'absent_excused' ? 'selected' : ''}>Nghỉ có phép (0đ)</option>
-              <option value="absent_unexcused" ${stVal === 'absent_unexcused' ? 'selected' : ''}>Nghỉ không phép (0đ)</option>
-              <option value="none" ${stVal === 'none' ? 'selected' : ''}>Bỏ trống (xóa)</option>
-            </select>
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3 rounded-2xl bg-brand-cream/65 border border-brand-pink/35">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-5 h-5 rounded-full bg-white border border-brand-pink/40 text-[10px] font-extrabold text-brand-brownLight flex items-center justify-center shrink-0">${idx + 1}</span>
+              <span class="font-bold text-xs text-brand-brownDark truncate">${escapeHtml(item.student.full_name)}</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-1 shrink-0">${buttonsHtml}</div>
           </div>
         `;
       }).join('');
+
+      if (summaryEl) {
+        summaryEl.innerHTML = `
+          <span>Sĩ số: <strong>${tuitionCache.students.length}</strong> HS</span>
+          <div class="flex items-center gap-3">
+            <span class="text-emerald-700">Có mặt/Bù: <strong>${presentCount}</strong></span>
+            <span class="text-rose-600">Vắng: <strong>${absentCount}</strong></span>
+          </div>
+        `;
+      }
+    }
+
+    async function syncBulkModalForDate() {
+      const dateStr = document.getElementById('bulkAttendDate').value;
+      if (!dateStr || !tuitionCache) return;
+
+      const [yStr, mStr] = dateStr.split('-');
+      const targetYear = parseInt(yStr, 10);
+      const targetMonth = parseInt(mStr, 10);
+
+      if (tuitionCache.month !== targetMonth || tuitionCache.year !== targetYear) {
+        try {
+          const res = await fetch(`${API_BASE}/api/attendance?class_id=${tuitionCache.classInfo.id}&month=${targetMonth}&year=${targetYear}`, {
+            headers: getAuthHeaders()
+          });
+          if (res.ok) {
+            tuitionCache = await res.json();
+          }
+        } catch (e) {
+          console.error(e);
+        }
+      }
+
+      bulkStatusMap = {};
+      (tuitionCache.students || []).forEach(item => {
+        const rec = (item.records || []).find(r => r.date_str === dateStr);
+        bulkStatusMap[item.student.id] = (rec && rec.status && rec.status !== 'none') ? rec.status : 'present';
+      });
+      renderBulkStudentsList();
     }
 
     async function saveBulkAttendance() {
       const dateStr = document.getElementById('bulkAttendDate').value;
-      const entries = Array.from(document.querySelectorAll('[data-bulk-student]')).map(sel => ({
-        student_id: parseInt(sel.getAttribute('data-bulk-student'), 10),
-        status: sel.value
+      const entries = (tuitionCache.students || []).map(item => ({
+        student_id: item.student.id,
+        status: bulkStatusMap[item.student.id] || 'present'
       }));
       const res = await fetch(API_BASE + '/api/attendance/bulk-day', {
         method: 'POST',
@@ -4079,8 +4208,12 @@
       const data = await res.json();
       if (res.ok) {
         closeModal('bulkAttendanceModal');
-        showToast(data.message || 'Đã lưu điểm danh!');
-        await loadTeacherTuition();
+        const presentCnt = entries.filter(e => e.status === 'present' || e.status === 'makeup').length;
+        const absentCnt = entries.length - presentCnt;
+        showToast(data.message || `Đã lưu điểm danh (${presentCnt} có mặt, ${absentCnt} vắng)!`);
+        if (document.getElementById('tuitionClassSelect') && document.getElementById('tuitionClassSelect').value) {
+          await loadTeacherTuition();
+        }
       } else {
         alert(data.error || 'Lỗi lưu điểm danh');
       }
