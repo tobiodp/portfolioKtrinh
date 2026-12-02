@@ -2629,38 +2629,6 @@ app.post('/api/tuition/invoices/:id/mark-paid', authenticateToken, async (req, r
   }
 });
 
-// Teacher: Simulate SePay webhook payment for testing
-app.post('/api/tuition/invoices/:id/simulate-sepay', authenticateToken, async (req, res) => {
-  try {
-    if (req.user.role !== 'teacher') return res.status(403).json({ error: 'Chỉ giáo viên có quyền' });
-    const [rows] = await pool.execute(`
-      SELECT ti.* FROM tuition_invoices ti
-      JOIN classes c ON ti.class_id = c.id
-      WHERE ti.id = ? AND c.teacher_id = ?
-    `, [req.params.id, req.user.id]);
-    if (rows.length === 0) return res.status(404).json({ error: 'Không tìm thấy hóa đơn' });
-    const inv = rows[0];
-    const remain = Math.max(0, Number(inv.total_amount) - Number(inv.paid_amount));
-    if (remain <= 0) return res.status(400).json({ error: 'Hóa đơn này đã thanh toán đủ rồi!' });
-
-    const sepayCfg = await getSepayConfig();
-    const result = await processSepayPayload({
-      id: `SIM-${Date.now()}`,
-      gateway: sepayCfg.bank_code || 'TEST_BANK',
-      transactionDate: new Date().toISOString(),
-      accountNumber: sepayCfg.account_number || '0000000000',
-      code: inv.invoice_code,
-      content: `TEST SEPAY ${inv.invoice_code}`,
-      transferType: 'in',
-      transferAmount: remain,
-      referenceCode: `FT${Date.now().toString().slice(-6)}`
-    });
-    res.json(result);
-  } catch (err) {
-    res.status(500).json({ error: err.message });
-  }
-});
-
 // Teacher: SePay settings
 app.get('/api/teacher/sepay-config', authenticateToken, async (req, res) => {
   try {
