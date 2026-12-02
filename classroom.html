@@ -478,16 +478,22 @@
 
       <!-- Tab Content: Teacher Schedules -->
       <div id="teacherTab-schedules" class="hidden space-y-4">
-        <div class="flex items-center justify-between">
+        <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 class="font-display font-bold text-xl text-brand-brownDark">Thời Khóa Biểu & Lịch Dạy Của Cô</h2>
-            <p class="text-xs text-brand-brownLight">Theo dõi các buổi dạy trong tuần theo khung giờ và địa điểm</p>
+            <h2 class="font-display font-bold text-xl text-brand-brownDark">Thời Khóa Biểu & Xếp Lịch Tuần</h2>
+            <p class="text-xs text-brand-brownLight">Chọn môn / lớp ở thanh dưới rồi bấm thẳng vào ô Thứ & Buổi trên bảng tuần để xếp hoặc đổi lịch nhanh</p>
           </div>
-          <button onclick="openModal('addScheduleModal')" class="px-4 py-2 rounded-xl bg-brand-accent text-white font-bold text-xs flex items-center gap-1.5">
+          <button onclick="openNewScheduleModal()" class="px-4 py-2 rounded-xl bg-brand-accent text-white font-bold text-xs flex items-center gap-1.5 shadow-sm hover:bg-brand-pinkDark">
             <i data-lucide="plus" class="w-4 h-4"></i>
             <span>Thêm Buổi Dạy</span>
           </button>
         </div>
+
+        <!-- Chọn Môn / Lớp để bấm xếp trực tiếp lên tuần -->
+        <div id="scheduleClassPickerBar" class="bg-white/95 rounded-3xl p-4 border border-brand-pink/40 shadow-sm space-y-3">
+          <!-- Rendered by JS -->
+        </div>
+
         <div class="space-y-4" id="teacherScheduleGrid">
           <!-- Rendered by JS -->
         </div>
@@ -1144,43 +1150,9 @@
           <textarea id="newClassDesc" rows="2" placeholder="Ví dụ: Ôn tập lấy lại căn bản hình học và phương trình..." class="w-full px-3.5 py-2 rounded-xl bg-brand-cream border border-brand-pink/50 text-xs"></textarea>
         </div>
 
-        <!-- XẾP BUỔI / THỜI GIAN HỌC CHO LỚP -->
-        <div class="p-3.5 rounded-2xl bg-brand-pinkSoft/40 border border-brand-pink/60 space-y-2.5">
-          <div class="flex items-center justify-between">
-            <label class="text-xs font-bold text-brand-brownDark flex items-center gap-1.5 cursor-pointer">
-              <input type="checkbox" id="enableScheduleCheckbox" checked onchange="toggleScheduleFields()" class="rounded text-brand-accent focus:ring-brand-accent">
-              <span>Xếp lịch học / Thời gian học cho lớp ngay</span>
-            </label>
-          </div>
-          
-          <div id="scheduleFieldsGroup" class="space-y-2 pt-1">
-            <div class="grid grid-cols-3 gap-2">
-              <div>
-                <label class="block text-[11px] font-semibold text-brand-brownDark mb-1">Thứ học *</label>
-                <select id="newClassDay" class="w-full px-2 py-1.5 rounded-xl bg-white border border-brand-pink/50 text-xs font-medium">
-                  <option value="Thứ 2">Thứ 2</option>
-                  <option value="Thứ 3">Thứ 3</option>
-                  <option value="Thứ 4">Thứ 4</option>
-                  <option value="Thứ 5">Thứ 5</option>
-                  <option value="Thứ 6">Thứ 6</option>
-                  <option value="Thứ 7">Thứ 7</option>
-                  <option value="Chủ Nhật">Chủ Nhật</option>
-                </select>
-              </div>
-              <div>
-                <label class="block text-[11px] font-semibold text-brand-brownDark mb-1">Bắt đầu *</label>
-                <input type="time" id="newClassStartTime" value="18:00" class="w-full px-2 py-1.5 rounded-xl bg-white border border-brand-pink/50 text-xs">
-              </div>
-              <div>
-                <label class="block text-[11px] font-semibold text-brand-brownDark mb-1">Kết thúc *</label>
-                <input type="time" id="newClassEndTime" value="19:30" class="w-full px-2 py-1.5 rounded-xl bg-white border border-brand-pink/50 text-xs">
-              </div>
-            </div>
-            <div>
-              <label class="block text-[11px] font-semibold text-brand-brownDark mb-1">Địa điểm buổi học</label>
-              <input type="text" id="newClassLocation" value="Tại nhà cô (Hòa Tiến)" placeholder="Ví dụ: Tại nhà cô (Hòa Tiến) hoặc Tại nhà em Nam" class="w-full px-3 py-1.5 rounded-xl bg-white border border-brand-pink/50 text-xs">
-            </div>
-          </div>
+        <div class="px-3.5 py-2.5 rounded-xl bg-brand-pinkSoft/45 border border-brand-pink/50 text-[11px] text-brand-brownDark flex items-center gap-2">
+          <i data-lucide="calendar-days" class="w-4 h-4 text-brand-accent shrink-0"></i>
+          <span>Sau khi tạo lớp, cô vào mục <strong>Lịch Dạy Tuần</strong> để chọn lớp và bấm xếp / đổi buổi linh hoạt trên bảng tuần nhé!</span>
         </div>
 
         <button type="submit" class="w-full py-3 rounded-xl bg-brand-accent text-white font-bold text-sm shadow hover:bg-brand-pinkDark">
@@ -1321,21 +1293,22 @@
     </div>
   </div>
 
-  <!-- Modal: Add Schedule (Teacher) -->
+  <!-- Modal: Add / Edit Schedule (Teacher) -->
   <div id="addScheduleModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 space-y-4 shadow-2xl relative">
       <button onclick="closeModal('addScheduleModal')" class="absolute top-4 right-4 p-2 text-gray-400 hover:text-gray-600 rounded-full">
         <i data-lucide="x" class="w-5 h-5"></i>
       </button>
-      <h3 class="font-display font-bold text-xl text-brand-brownDark">Thêm Buổi Dạy Vào Lịch</h3>
+      <h3 id="addScheduleModalTitle" class="font-display font-bold text-xl text-brand-brownDark">Thêm Buổi Dạy Vào Lịch</h3>
       <form onsubmit="handleAddSchedule(event)" class="space-y-3">
+        <input type="hidden" id="schEditingId" value="">
         <div>
           <label class="block text-xs font-bold text-brand-brownDark mb-1">Chọn lớp học *</label>
-          <select id="schClassSelect" required class="w-full px-3 py-2 rounded-xl bg-brand-cream border border-brand-pink/50 text-xs"></select>
+          <select id="schClassSelect" required class="w-full px-3 py-2 rounded-xl bg-brand-cream border border-brand-pink/50 text-xs font-semibold"></select>
         </div>
         <div>
           <label class="block text-xs font-bold text-brand-brownDark mb-1">Thứ trong tuần *</label>
-          <select id="schDay" class="w-full px-3 py-2 rounded-xl bg-brand-cream border border-brand-pink/50 text-xs">
+          <select id="schDay" class="w-full px-3 py-2 rounded-xl bg-brand-cream border border-brand-pink/50 text-xs font-semibold">
             <option value="Thứ 2">Thứ 2</option>
             <option value="Thứ 3">Thứ 3</option>
             <option value="Thứ 4">Thứ 4</option>
@@ -1344,6 +1317,16 @@
             <option value="Thứ 7">Thứ 7</option>
             <option value="Chủ Nhật">Chủ Nhật</option>
           </select>
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-brand-brownLight mb-1.5">Chọn nhanh khung giờ hay dạy</label>
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" onclick="applyScheduleTimePreset('08:00', '09:30')" class="px-2 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 text-[11px] font-bold hover:bg-amber-100">☀️ 08:00–09:30</button>
+            <button type="button" onclick="applyScheduleTimePreset('14:00', '15:30')" class="px-2 py-1 rounded-lg bg-sky-50 border border-sky-200 text-sky-900 text-[11px] font-bold hover:bg-sky-100">🌤️ 14:00–15:30</button>
+            <button type="button" onclick="applyScheduleTimePreset('17:30', '19:00')" class="px-2 py-1 rounded-lg bg-indigo-50 border border-indigo-200 text-indigo-900 text-[11px] font-bold hover:bg-indigo-100">🌙 17:30–19:00</button>
+            <button type="button" onclick="applyScheduleTimePreset('18:00', '19:30')" class="px-2 py-1 rounded-lg bg-indigo-50 border border-indigo-200 text-indigo-900 text-[11px] font-bold hover:bg-indigo-100">🌙 18:00–19:30</button>
+            <button type="button" onclick="applyScheduleTimePreset('19:30', '21:00')" class="px-2 py-1 rounded-lg bg-indigo-50 border border-indigo-200 text-indigo-900 text-[11px] font-bold hover:bg-indigo-100">🌙 19:30–21:00</button>
+          </div>
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
@@ -1359,7 +1342,7 @@
           <label class="block text-xs font-bold text-brand-brownDark mb-1">Địa điểm học</label>
           <input type="text" id="schLocation" value="Tại nhà cô (Hòa Tiến)" class="w-full px-3.5 py-2.5 rounded-xl bg-brand-cream border border-brand-pink/50 text-xs">
         </div>
-        <button type="submit" class="w-full py-3 rounded-xl bg-brand-accent text-white font-bold text-sm shadow hover:bg-brand-pinkDark">
+        <button type="submit" id="schSubmitBtn" class="w-full py-3 rounded-xl bg-brand-accent text-white font-bold text-sm shadow hover:bg-brand-pinkDark">
           Lưu Buổi Dạy
         </button>
       </form>
@@ -2069,22 +2052,9 @@
       }
     }
 
-    function toggleScheduleFields() {
-      const checkbox = document.getElementById('enableScheduleCheckbox');
-      const group = document.getElementById('scheduleFieldsGroup');
-      if (checkbox && group) {
-        if (checkbox.checked) {
-          group.classList.remove('hidden');
-        } else {
-          group.classList.add('hidden');
-        }
-      }
-    }
-
     function openAddScheduleForClass(classId) {
-      const select = document.getElementById('schClassSelect');
-      if (select) select.value = classId;
-      openModal('addScheduleModal');
+      selectedScheduleClassId = Number(classId) || null;
+      switchTeacherTab('schedules');
     }
 
     async function handleCreateClass(e) {
@@ -2096,28 +2066,23 @@
       const description = document.getElementById('newClassDesc').value.trim();
       const tuition_per_session = document.getElementById('newClassTuitionRate') ? document.getElementById('newClassTuitionRate').value : 60000;
 
-      const enableSchedule = document.getElementById('enableScheduleCheckbox') ? document.getElementById('enableScheduleCheckbox').checked : false;
-      const day_of_week = enableSchedule ? document.getElementById('newClassDay').value : null;
-      const start_time = enableSchedule ? document.getElementById('newClassStartTime').value : null;
-      const end_time = enableSchedule ? document.getElementById('newClassEndTime').value : null;
-      const room_location = enableSchedule ? document.getElementById('newClassLocation').value.trim() : null;
-
       const res = await fetch(API_BASE + '/api/classes', {
         method: 'POST',
         headers: getAuthHeaders(),
         body: JSON.stringify({
-          name, subject, grade, color, description, tuition_per_session,
-          day_of_week, start_time, end_time, room_location
+          name, subject, grade, color, description, tuition_per_session
         })
       });
       if (res.ok) {
+        const data = await res.json();
         closeModal('createClassModal');
         document.getElementById('newClassName').value = '';
         document.getElementById('newClassDesc').value = '';
+        if (data.classId) selectedScheduleClassId = Number(data.classId);
         await loadTeacherClasses();
         await loadTeacherStats();
         await loadTeacherSchedules();
-        showToast('Đã tạo lớp và xếp lịch học thành công!');
+        showToast('Đã tạo lớp mới! Cô có thể vào "Lịch Dạy Tuần" để bấm xếp buổi.');
       } else {
         const data = await res.json();
         alert(data.error || 'Lỗi khi tạo lớp học');
@@ -2467,7 +2432,17 @@
       }
     }
 
-    // ==================== SCHEDULES (SHARED 3-SHIFT x 7-DAY MATRIX) ====================
+    // ==================== SCHEDULES (SHARED 3-SHIFT x 7-DAY MATRIX + QUICK PLANNER) ====================
+    let selectedScheduleClassId = null;
+    let selectedScheduleSubjectFilter = 'all';
+    let teacherSchedulesCache = [];
+
+    const SHIFT_DEFAULT_TIMES = {
+      morning: { start: '08:00', end: '09:30' },
+      afternoon: { start: '14:00', end: '15:30' },
+      evening: { start: '18:00', end: '19:30' }
+    };
+
     function getScheduleMinutes(timeStr) {
       const parts = String(timeStr || '00:00').split(':');
       return (parseInt(parts[0], 10) || 0) * 60 + (parseInt(parts[1], 10) || 0);
@@ -2480,6 +2455,119 @@
       return 'evening';
     }
 
+    function applyScheduleTimePreset(start, end) {
+      const st = document.getElementById('schStartTime');
+      const et = document.getElementById('schEndTime');
+      if (st) st.value = start;
+      if (et) et.value = end;
+    }
+
+    function setScheduleSubjectFilter(subj) {
+      selectedScheduleSubjectFilter = subj;
+      renderScheduleClassPicker();
+    }
+
+    function selectScheduleClassForPlanner(classId) {
+      const numId = Number(classId);
+      selectedScheduleClassId = (selectedScheduleClassId === numId) ? null : numId;
+      renderScheduleClassPicker();
+      const gridEl = document.getElementById('teacherScheduleGrid');
+      if (gridEl) {
+        gridEl.innerHTML = renderWeeklySessionTimetable(teacherSchedulesCache, { isTeacher: true });
+        lucide.createIcons();
+      }
+    }
+
+    function renderScheduleClassPicker() {
+      const bar = document.getElementById('scheduleClassPickerBar');
+      if (!bar) return;
+
+      const subjects = ['all', 'Toán', 'Khoa học tự nhiên'];
+      const filteredClasses = (classesCache || []).filter(c =>
+        selectedScheduleSubjectFilter === 'all' || c.subject === selectedScheduleSubjectFilter
+      );
+      const selectedCls = (classesCache || []).find(c => Number(c.id) === Number(selectedScheduleClassId));
+
+      const subjectTabsHtml = subjects.map(subj => {
+        const active = selectedScheduleSubjectFilter === subj;
+        const label = subj === 'all' ? 'Tất cả môn' : subj;
+        return `<button type="button" onclick="setScheduleSubjectFilter('${subj}')" class="px-3 py-1 rounded-full text-[11px] font-bold transition-all ${active ? 'bg-brand-brownDark text-white shadow-xs' : 'bg-brand-cream text-brand-brownDark hover:bg-brand-pinkSoft'}">${label}</button>`;
+      }).join('');
+
+      const classPillsHtml = filteredClasses.length > 0
+        ? filteredClasses.map(c => {
+            const isSelected = Number(c.id) === Number(selectedScheduleClassId);
+            const color = c.color || '#E7786B';
+            const countInWeek = teacherSchedulesCache.filter(s => Number(s.class_id) === Number(c.id)).length;
+            return `
+              <button type="button" onclick="selectScheduleClassForPlanner(${c.id})"
+                class="px-3 py-2 rounded-2xl border text-left transition-all flex items-center gap-2 ${isSelected ? 'bg-brand-pinkSoft/80 border-brand-accent ring-2 ring-brand-accent/40 shadow-sm' : 'bg-white border-brand-pink/40 hover:border-brand-accent/60 hover:bg-brand-cream/60'}">
+                <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: ${color};"></span>
+                <span class="text-xs font-bold text-brand-brownDark">${escapeHtml(c.name)}</span>
+                <span class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold ${countInWeek > 0 ? 'bg-brand-sageSoft text-brand-sageDark' : 'bg-amber-100 text-amber-800'}">${countInWeek} buổi</span>
+              </button>
+            `;
+          }).join('')
+        : `<span class="text-xs text-brand-brownLight italic">Chưa có lớp nào thuộc môn này.</span>`;
+
+      const statusBanner = selectedCls
+        ? `<div class="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 rounded-2xl bg-brand-pinkSoft/60 border border-brand-accent/40 text-xs text-brand-brownDark">
+             <span>✨ Đang chọn xếp lịch cho: <strong class="text-brand-accent">${escapeHtml(selectedCls.name)}</strong> — Bấm nút <strong>+ Xếp vào đây</strong> ở bất kỳ Thứ / Buổi nào trên tuần bên dưới!</span>
+             <button type="button" onclick="selectScheduleClassForPlanner(${selectedCls.id})" class="text-[11px] font-bold underline text-brand-brownLight hover:text-brand-brownDark">Bỏ chọn</button>
+           </div>`
+        : `<p class="text-[11px] text-brand-brownLight">💡 <strong>Mẹo xếp nhanh:</strong> Chọn 1 lớp ở trên rồi bấm thẳng vào ô <strong>Thứ / Buổi (Sáng, Chiều, Tối)</strong> trên bảng tuần bên dưới, hoặc bấm biểu tượng <strong>✏️ Sửa</strong> trên từng buổi để đổi giờ / đổi thứ.</p>`;
+
+      bar.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="text-xs font-extrabold text-brand-brownDark flex items-center gap-1.5">
+            <i data-lucide="layers" class="w-4 h-4 text-brand-accent"></i>
+            <span>Bước 1: Chọn môn / lớp cần xếp lịch</span>
+          </span>
+          <div class="flex flex-wrap items-center gap-1.5">${subjectTabsHtml}</div>
+        </div>
+        <div class="flex flex-wrap gap-2">${classPillsHtml}</div>
+        ${statusBanner}
+      `;
+      lucide.createIcons();
+    }
+
+    function openNewScheduleModal(day = null, shiftKey = null) {
+      const editingEl = document.getElementById('schEditingId');
+      const titleEl = document.getElementById('addScheduleModalTitle');
+      const submitBtn = document.getElementById('schSubmitBtn');
+      const classSelect = document.getElementById('schClassSelect');
+      const daySelect = document.getElementById('schDay');
+      const locInput = document.getElementById('schLocation');
+
+      if (editingEl) editingEl.value = '';
+      if (titleEl) titleEl.textContent = 'Thêm Buổi Dạy Vào Lịch';
+      if (submitBtn) submitBtn.textContent = 'Lưu Buổi Dạy';
+      if (classSelect && selectedScheduleClassId) classSelect.value = String(selectedScheduleClassId);
+      if (daySelect && day) daySelect.value = day;
+
+      const preset = SHIFT_DEFAULT_TIMES[shiftKey] || SHIFT_DEFAULT_TIMES.evening;
+      applyScheduleTimePreset(preset.start, preset.end);
+      if (locInput && !locInput.value.trim()) locInput.value = 'Tại nhà cô (Hòa Tiến)';
+
+      openModal('addScheduleModal');
+    }
+
+    function openEditScheduleModal(scheduleId) {
+      const sch = teacherSchedulesCache.find(s => Number(s.id) === Number(scheduleId));
+      if (!sch) return;
+
+      document.getElementById('schEditingId').value = String(sch.id);
+      document.getElementById('addScheduleModalTitle').textContent = 'Đổi Buổi / Sửa Lịch Dạy';
+      document.getElementById('schSubmitBtn').textContent = 'Lưu Thay Đổi';
+      document.getElementById('schClassSelect').value = String(sch.class_id);
+      document.getElementById('schDay').value = sch.day_of_week;
+      document.getElementById('schStartTime').value = String(sch.start_time || '').substring(0, 5);
+      document.getElementById('schEndTime').value = String(sch.end_time || '').substring(0, 5);
+      document.getElementById('schLocation').value = sch.room_location || 'Tại nhà cô (Hòa Tiến)';
+
+      openModal('addScheduleModal');
+    }
+
     function renderScheduleSessionCard(s, isTeacher) {
       const color = s.color || '#E7786B';
       const startStr = String(s.start_time || '').substring(0, 5);
@@ -2489,12 +2577,18 @@
         : '';
 
       if (isTeacher) {
+        const isHighlighted = selectedScheduleClassId && Number(s.class_id) === Number(selectedScheduleClassId);
         return `
-          <div class="p-2.5 rounded-xl bg-white border border-brand-pink/40 shadow-xs space-y-1.5 relative group hover:shadow-sm transition-all" style="border-left: 4px solid ${color};">
-            <button type="button" onclick="deleteSchedule(${s.id})" class="absolute top-1.5 right-1.5 w-5 h-5 rounded-full bg-red-50 text-red-500 hover:bg-red-100 flex items-center justify-center md:opacity-0 md:group-hover:opacity-100 transition-opacity" title="Xóa buổi dạy">
-              <i data-lucide="x" class="w-3 h-3"></i>
-            </button>
-            <div class="flex flex-wrap items-center gap-1 pr-5">
+          <div class="p-2.5 rounded-xl bg-white border ${isHighlighted ? 'border-brand-accent ring-2 ring-brand-accent/40' : 'border-brand-pink/40'} shadow-xs space-y-1.5 relative group hover:shadow-sm transition-all" style="border-left: 4px solid ${color};">
+            <div class="absolute top-1.5 right-1.5 flex items-center gap-1 md:opacity-0 md:group-hover:opacity-100 transition-opacity">
+              <button type="button" onclick="openEditScheduleModal(${s.id})" class="w-5 h-5 rounded-full bg-brand-cream text-brand-brownDark hover:bg-brand-pinkSoft flex items-center justify-center" title="Đổi buổi / sửa giờ">
+                <i data-lucide="pencil" class="w-3 h-3"></i>
+              </button>
+              <button type="button" onclick="deleteSchedule(${s.id})" class="w-5 h-5 rounded-full bg-red-50 text-red-500 hover:bg-red-100 flex items-center justify-center" title="Xóa buổi dạy">
+                <i data-lucide="x" class="w-3 h-3"></i>
+              </button>
+            </div>
+            <div class="flex flex-wrap items-center gap-1 pr-11">
               ${caBadge}
               <span class="text-[10px] font-extrabold text-brand-brownDark bg-brand-cream px-1.5 py-0.5 rounded-md tabular-nums">⏰ ${startStr} - ${endStr}</span>
             </div>
@@ -2582,16 +2676,27 @@
         `;
       }).join('');
 
+      const selectedCls = isTeacher && selectedScheduleClassId
+        ? (classesCache || []).find(c => Number(c.id) === Number(selectedScheduleClassId))
+        : null;
+
       const rowsHtml = shifts.map(sh => {
         const dayCells = weekDays.map(day => {
           const isToday = day === todayName;
           const items = byDayShift[day][sh.key] || [];
+          const quickAddBtn = isTeacher
+            ? `<button type="button" onclick="openNewScheduleModal('${day}', '${sh.key}')"
+                 class="w-full py-1.5 px-2 rounded-xl border border-dashed text-[10px] font-bold transition-all flex items-center justify-center gap-1 ${selectedCls ? 'border-brand-accent/70 bg-brand-pinkSoft/45 text-brand-accent hover:bg-brand-pinkSoft' : 'border-brand-pink/40 text-brand-brownLight/80 hover:border-brand-accent/60 hover:text-brand-accent hover:bg-white/70'}">
+                 <span>+ ${selectedCls ? 'Xếp vào đây' : 'Thêm'}</span>
+               </button>`
+            : '';
+
           return `
             <td class="p-2 border-l border-t border-brand-pink/25 align-top ${isToday ? 'bg-brand-pinkSoft/30' : sh.rowBg}">
-              ${items.length > 0
-                ? `<div class="space-y-2">${items.map(s => renderScheduleSessionCard(s, isTeacher)).join('')}</div>`
-                : `<div class="min-h-[44px] flex items-center justify-center text-[10px] text-gray-300 select-none">—</div>`
-              }
+              <div class="space-y-2">
+                ${items.length > 0 ? items.map(s => renderScheduleSessionCard(s, isTeacher)).join('') : ''}
+                ${isTeacher ? quickAddBtn : (items.length === 0 ? `<div class="min-h-[44px] flex items-center justify-center text-[10px] text-gray-300 select-none">—</div>` : '')}
+              </div>
             </td>
           `;
         }).join('');
@@ -2615,11 +2720,14 @@
         const items = byDay[day];
         const shiftBlocks = shifts.map(sh => {
           const sItems = byDayShift[day][sh.key] || [];
-          if (sItems.length === 0) return '';
+          if (!isTeacher && sItems.length === 0) return '';
           return `
             <div class="space-y-1.5">
-              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg border text-[10px] font-extrabold ${sh.badgeCls}">${sh.icon} Buổi ${sh.label}</span>
-              <div class="space-y-2">${sItems.map(s => renderScheduleSessionCard(s, isTeacher)).join('')}</div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg border text-[10px] font-extrabold ${sh.badgeCls}">${sh.icon} Buổi ${sh.label}</span>
+                ${isTeacher ? `<button type="button" onclick="openNewScheduleModal('${day}', '${sh.key}')" class="px-2 py-0.5 rounded-lg text-[10px] font-bold ${selectedCls ? 'bg-brand-accent text-white' : 'bg-white border border-brand-pink/50 text-brand-accent'}">+ ${selectedCls ? 'Xếp' : 'Thêm'}</button>` : ''}
+              </div>
+              ${sItems.length > 0 ? `<div class="space-y-2">${sItems.map(s => renderScheduleSessionCard(s, isTeacher)).join('')}</div>` : ''}
             </div>
           `;
         }).join('');
@@ -2630,7 +2738,7 @@
               <span class="font-display font-extrabold text-sm ${isToday ? 'text-brand-accent' : 'text-brand-brownDark'}">${day}${isToday ? ' • Hôm nay' : ''}</span>
               <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${items.length >= 2 ? 'bg-amber-100 text-amber-900' : (items.length === 1 ? 'bg-brand-sageSoft text-brand-sageDark' : 'bg-white text-gray-400')}">${items.length} buổi</span>
             </div>
-            ${items.length > 0 ? `<div class="space-y-3">${shiftBlocks}</div>` : `<p class="text-[11px] text-gray-400 italic text-center py-2">Trống lịch</p>`}
+            ${(items.length > 0 || isTeacher) ? `<div class="space-y-3">${shiftBlocks}</div>` : `<p class="text-[11px] text-gray-400 italic text-center py-2">Trống lịch</p>`}
           </div>
         `;
       }).join('');
@@ -2674,6 +2782,8 @@
         const res = await fetch(API_BASE + '/api/schedules', { headers: getAuthHeaders() });
         const data = await res.json();
         const schedules = data.schedules || [];
+        teacherSchedulesCache = schedules;
+        renderScheduleClassPicker();
         const gridEl = document.getElementById('teacherScheduleGrid');
         if (!gridEl) return;
         gridEl.innerHTML = renderWeeklySessionTimetable(schedules, { isTeacher: true });
@@ -2685,21 +2795,29 @@
 
     async function handleAddSchedule(e) {
       e.preventDefault();
+      const editingId = document.getElementById('schEditingId') ? document.getElementById('schEditingId').value : '';
       const class_id = document.getElementById('schClassSelect').value;
       const day_of_week = document.getElementById('schDay').value;
       const start_time = document.getElementById('schStartTime').value;
       const end_time = document.getElementById('schEndTime').value;
       const room_location = document.getElementById('schLocation').value.trim();
 
-      const res = await fetch(API_BASE + '/api/schedules', {
-        method: 'POST',
+      const url = editingId ? `${API_BASE}/api/schedules/${editingId}` : `${API_BASE}/api/schedules`;
+      const method = editingId ? 'PUT' : 'POST';
+
+      const res = await fetch(url, {
+        method,
         headers: getAuthHeaders(),
         body: JSON.stringify({ class_id, day_of_week, start_time, end_time, room_location })
       });
       if (res.ok) {
         closeModal('addScheduleModal');
         await loadTeacherSchedules();
-        showToast('Đã thêm buổi dạy thành công!');
+        await loadTeacherClasses();
+        showToast(editingId ? 'Đã cập nhật buổi dạy thành công!' : 'Đã thêm buổi dạy vào lịch!');
+      } else {
+        const data = await res.json();
+        alert(data.error || 'Lỗi khi lưu buổi dạy');
       }
     }
 
@@ -2709,6 +2827,7 @@
       if (res.ok) {
         showToast('Đã xóa buổi dạy');
         await loadTeacherSchedules();
+        await loadTeacherClasses();
       }
     }
 

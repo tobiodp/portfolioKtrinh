@@ -996,6 +996,34 @@ app.post('/api/schedules', authenticateToken, async (req, res) => {
   }
 });
 
+app.put('/api/schedules/:id', authenticateToken, async (req, res) => {
+  try {
+    if (req.user.role !== 'teacher') return res.status(403).json({ error: 'Chỉ giáo viên có quyền' });
+    const { class_id, day_of_week, start_time, end_time, room_location } = req.body;
+    if (!day_of_week || !start_time || !end_time) {
+      return res.status(400).json({ error: 'Vui lòng điền đầy đủ thứ trong tuần và thời gian' });
+    }
+
+    if (class_id) {
+      await pool.execute(`
+        UPDATE schedules
+        SET class_id = ?, day_of_week = ?, start_time = ?, end_time = ?, room_location = ?
+        WHERE id = ?
+      `, [class_id, day_of_week, start_time, end_time, room_location ? room_location.trim() : 'Tại nhà cô', req.params.id]);
+    } else {
+      await pool.execute(`
+        UPDATE schedules
+        SET day_of_week = ?, start_time = ?, end_time = ?, room_location = ?
+        WHERE id = ?
+      `, [day_of_week, start_time, end_time, room_location ? room_location.trim() : 'Tại nhà cô', req.params.id]);
+    }
+
+    res.json({ success: true, message: 'Đã cập nhật buổi dạy thành công' });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
 app.delete('/api/schedules/:id', authenticateToken, async (req, res) => {
   try {
     if (req.user.role !== 'teacher') return res.status(403).json({ error: 'Chỉ giáo viên có quyền' });
@@ -1678,6 +1706,7 @@ app.post('/api/teacher/smtp-test', authenticateToken, async (req, res) => {
 });
 
 // CRON JOB: TỰ ĐỘNG GỬI EMAIL VÀO BUỔI SÁNG NGÀY HỌC (07:30 SÁNG MỖI NGÀY - GIỜ VN)
+// Đã tắt cron chạy mỗi 30 phút ban đêm để tránh gửi nhầm lúc 00:00 - 01:00 sáng
 cron.schedule('30 7 * * *', async () => {
   try {
     const todayName = getTodayVietnameseDay();
@@ -1698,66 +1727,50 @@ cron.schedule('30 7 * * *', async () => {
         WHERE cm.class_id = ?
       `, [sch.class_id]);
 
+      const pendingStudents = [];
+      for (const st of students) {
+        if (!st.email || !st.email.includes('@') || st.email.endsWith('@student.local')) continue;
+
+        const [todayLogs] = await pool.execute(`
+          SELECT status FROM email_logs
+          WHERE recipient_email = ?
+            AND subject LIKE ?
+            AND DATE(DATE_ADD(sent_at, INTERVAL 7 HOUR)) = DATE(DATE_ADD(UTC_TIMESTAMP(), INTERVAL 7 HOUR))
+            AND status IN ('sent', 'simulated')
+          LIMIT 1
+        `, [st.email, `%${sch.class_name}%`]);
+
+        if (todayLogs.length === 0) {
+          pendingStudents.push(st);
+        }
+      }
+
       const timeText = `${todayName} (${sch.start_time.substring(0, 5)} - ${sch.end_time.substring(0, 5)})`;
-      await runInBatches(students, 3, (st) => {
+      await runInBatches(pendingStudents, 3, (st) => {
         console.log(`[CRON SÁNG] Gửi thông báo tới ${st.full_name} (${st.email}) cho lớp ${sch.class_name}`);
         return sendClassReminderEmail(st.email, st.full_name, sch.class_name, timeText, sch.room_location);
       });
     }
 
-    // Tự động gửi tóm tắt toàn bộ lịch dạy hôm nay cho Cô Trinh
+    // Tự động gửi tóm tắt toàn bộ lịch dạy hôm nay cho Cô Trinh (nếu hôm nay chưa gửi)
     if (schedules.length > 0) {
       const teacherEmail = await getTeacherEmail();
-      console.log(`[CRON SÁNG] Gửi email lịch dạy hôm nay tới Cô Trinh (${teacherEmail})...`);
-      await sendTeacherDailyScheduleEmail(teacherEmail, todayName, schedules);
-    }
-  } catch (err) {
-    console.error('Cron job morning error:', err);
-  }
-}, { timezone: 'Asia/Ho_Chi_Minh' });
+      const [teacherLogs] = await pool.execute(`
+        SELECT id FROM email_logs
+        WHERE recipient_email = ?
+          AND subject LIKE '%Lịch Dạy Hôm Nay%'
+          AND DATE(DATE_ADD(sent_at, INTERVAL 7 HOUR)) = DATE(DATE_ADD(UTC_TIMESTAMP(), INTERVAL 7 HOUR))
+          AND status IN ('sent', 'simulated')
+        LIMIT 1
+      `, [teacherEmail]);
 
-// CRON JOB: Chạy mỗi 30 phút kiểm tra ca học sắp diễn ra trong ngày (giờ VN)
-cron.schedule('*/30 * * * *', async () => {
-  try {
-    const todayName = getTodayVietnameseDay();
-    const [schedules] = await pool.execute(`
-      SELECT s.*, c.name as class_name, c.id as class_id
-      FROM schedules s
-      JOIN classes c ON s.class_id = c.id
-      WHERE s.day_of_week = ?
-    `, [todayName]);
-
-    for (const sch of schedules) {
-      const [students] = await pool.execute(`
-        SELECT u.id, u.full_name, u.email
-        FROM users u
-        JOIN class_members cm ON u.id = cm.student_id
-        WHERE cm.class_id = ?
-      `, [sch.class_id]);
-
-      for (const st of students) {
-        if (!st.email || !st.email.includes('@') || st.email.endsWith('@student.local')) continue;
-
-        // Dừng gửi lại nếu hôm nay đã gửi thành công/mô phỏng HOẶC đã thử lỗi >= 2 lần
-        const [todayLogs] = await pool.execute(`
-          SELECT status FROM email_logs
-          WHERE recipient_email = ?
-            AND subject LIKE ?
-            AND DATE(sent_at) = DATE(DATE_ADD(UTC_TIMESTAMP(), INTERVAL 7 HOUR))
-        `, [st.email, `%${sch.class_name}%`]);
-
-        const alreadySent = todayLogs.some((l) => l.status === 'sent' || l.status === 'simulated');
-        const failedToday = todayLogs.filter((l) => l.status === 'failed').length;
-
-        if (!alreadySent && failedToday < 2) {
-          const timeText = `${todayName} (${sch.start_time.substring(0, 5)} - ${sch.end_time.substring(0, 5)})`;
-          console.log(`[CRON AUTO] Gửi email nhắc học sinh ${st.full_name} lớp ${sch.class_name}`);
-          await sendClassReminderEmail(st.email, st.full_name, sch.class_name, timeText, sch.room_location);
-        }
+      if (teacherLogs.length === 0) {
+        console.log(`[CRON SÁNG] Gửi email lịch dạy hôm nay tới Cô Trinh (${teacherEmail})...`);
+        await sendTeacherDailyScheduleEmail(teacherEmail, todayName, schedules);
       }
     }
   } catch (err) {
-    console.error('Cron job error:', err);
+    console.error('Cron job morning error:', err);
   }
 }, { timezone: 'Asia/Ho_Chi_Minh' });
 
