@@ -50,33 +50,81 @@
   <script src="https://unpkg.com/lucide@latest"></script>
 
   <style>
+    html {
+      scroll-padding-top: 5.5rem;
+    }
+
     /* Custom animations and styling */
     .glass-nav {
-      background: rgba(250, 246, 240, 0.85);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
+      background: rgba(250, 246, 240, 0.88);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      transition: box-shadow 220ms ease, background-color 220ms ease, border-color 220ms ease;
     }
+    .glass-nav.is-scrolled {
+      background: rgba(250, 246, 240, 0.96);
+      box-shadow: 0 10px 30px -12px rgba(83, 62, 45, 0.14);
+      border-bottom-color: rgba(247, 197, 204, 0.55);
+    }
+    .glass-nav.is-scrolled .nav-inner {
+      height: 4.25rem;
+    }
+    .nav-inner {
+      transition: height 220ms ease;
+    }
+
     .blob-bg {
       border-radius: 42% 58% 70% 30% / 45% 45% 55% 55%;
-      transition: all 0.5s ease-in-out;
+      transition: border-radius 0.5s ease-in-out;
     }
     .blob-bg:hover {
       border-radius: 50% 50% 40% 60% / 55% 60% 40% 45%;
     }
-    .pulse-subtle {
-      animation: pulseSubtle 2.5s infinite;
+
+    .card-lift {
+      transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 220ms ease;
     }
-    @keyframes pulseSubtle {
-      0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.04); }
+    .card-lift:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 18px 36px -14px rgba(83, 62, 45, 0.18);
+    }
+
+    /* Accessible scroll reveal respecting reduced motion */
+    @media (prefers-reduced-motion: no-preference) {
+      .pulse-subtle {
+        animation: pulseSubtle 2.5s infinite;
+      }
+      @keyframes pulseSubtle {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.04); }
+      }
+      .reveal-ready .reveal-up {
+        opacity: 0;
+        transform: translateY(18px);
+        transition: opacity 520ms cubic-bezier(0.16, 1, 0.3, 1), transform 520ms cubic-bezier(0.16, 1, 0.3, 1);
+      }
+      .reveal-ready .reveal-up.is-visible {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .bg-dot-grid {
+      background-image: radial-gradient(rgba(83, 62, 45, 0.08) 1px, transparent 1px);
+      background-size: 22px 22px;
+    }
+
+    #feedbackModal {
+      overscroll-behavior: contain;
     }
   </style>
 </head>
 <body class="bg-brand-cream text-brand-brown font-sans antialiased selection:bg-brand-pink selection:text-brand-brownDark">
 
-  <!-- ==================== HEADER & NAVIGATION ==================== -->
-  <header class="fixed top-0 left-0 right-0 z-50 glass-nav border-b border-brand-pink/30 transition-all duration-300" id="mainHeader">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
+  <!-- ==================== HEADER & NAVIGATION (FLOATING GLASS PILL) ==================== -->
+  <header class="fixed top-2.5 sm:top-3.5 left-0 right-0 z-50 px-3 sm:px-6 transition-all" id="mainHeaderWrap">
+    <div class="max-w-6xl mx-auto glass-nav border border-brand-pink/45 rounded-2xl shadow-soft transition-all" id="mainHeader">
+      <div class="px-4 sm:px-6 h-16 sm:h-[72px] nav-inner flex items-center justify-between gap-4">
       
       <!-- Logo (shrink-0 & whitespace-nowrap to never break line) -->
       <a href="#hero" class="flex items-center gap-2.5 sm:gap-3 group shrink-0">
@@ -97,7 +145,6 @@
       <nav class="hidden lg:flex items-center gap-5 xl:gap-7 font-medium text-sm text-brand-brown whitespace-nowrap">
         <a href="#about" class="hover:text-brand-accent transition-colors">Giới thiệu</a>
         <a href="#education" class="hover:text-brand-accent transition-colors">Học vấn & Bằng cấp</a>
-        <a href="#skills" class="hover:text-brand-accent transition-colors">Kỹ năng</a>
         <a href="#courses" class="hover:text-brand-accent transition-colors">Môn học</a>
         <a href="#feedbacks" class="hover:text-brand-accent transition-colors flex items-center gap-1.5">
           <span>Feedback</span> 
@@ -131,13 +178,13 @@
         </button>
       </div>
 
+      </div>
     </div>
 
     <!-- Mobile / Tablet Nav Dropdown -->
-    <div id="mobileMenu" class="hidden lg:hidden bg-brand-cream/98 backdrop-blur-md border-b border-brand-pink/40 px-6 py-5 space-y-4 shadow-xl">
+    <div id="mobileMenu" class="hidden lg:hidden mt-2 max-w-6xl mx-auto rounded-2xl bg-brand-cream/98 backdrop-blur-md border border-brand-pink/50 px-6 py-5 space-y-4 shadow-xl">
       <a href="#about" class="block py-2 text-brand-brown font-medium hover:text-brand-accent transition-colors">Giới thiệu</a>
       <a href="#education" class="block py-2 text-brand-brown font-medium hover:text-brand-accent transition-colors">Học vấn & Bằng cấp</a>
-      <a href="#skills" class="block py-2 text-brand-brown font-medium hover:text-brand-accent transition-colors">Kỹ năng giảng dạy</a>
       <a href="#courses" class="block py-2 text-brand-brown font-medium hover:text-brand-accent transition-colors">Môn học & Hình thức</a>
       <a href="#feedbacks" class="block py-2 text-brand-brown font-medium hover:text-brand-accent transition-colors flex items-center justify-between">
         <span>Phản hồi của phụ huynh (Feedback)</span>
@@ -163,9 +210,9 @@
   <main class="pt-24 sm:pt-28 overflow-hidden">
 
     <!-- ==================== HERO SECTION ==================== -->
-    <section id="hero" class="relative py-12 lg:py-20">
+    <section id="hero" class="relative py-12 lg:py-20 bg-dot-grid">
       <!-- Decorative background circles -->
-      <div class="absolute top-10 left-1/2 -translate-x-1/2 w-[700px] h-[700px] bg-gradient-to-br from-brand-pinkSoft/60 via-brand-sageSoft/40 to-transparent rounded-full blur-3xl -z-10 pointer-events-none"></div>
+      <div class="absolute top-10 left-1/2 -translate-x-1/2 w-[720px] h-[720px] bg-gradient-to-br from-brand-pinkSoft/75 via-brand-sageSoft/50 to-transparent rounded-full blur-3xl -z-10 pointer-events-none"></div>
 
       <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
@@ -220,7 +267,7 @@
             </div>
 
             <!-- Trust Micro-bar -->
-            <div class="pt-6 border-t border-brand-pink/30 flex items-center justify-center lg:justify-start gap-6 text-xs text-brand-brownLight">
+            <div class="pt-6 border-t border-brand-pink/30 flex flex-wrap items-center justify-center lg:justify-start gap-6 text-xs text-brand-brownLight">
               <a href="https://www.google.com/maps/place/15%C2%B057'04.6%22N+108%C2%B008'03.7%22E/@15.9512692,108.1317826,17z" target="_blank" class="flex items-center gap-2 hover:text-brand-accent transition-colors" title="Xem vị trí trên Google Maps">
                 <i data-lucide="map-pin" class="w-4 h-4 text-brand-accent"></i>
                 <span>Hòa Tiến / Hòa Vang, Đà Nẵng</span>
@@ -228,6 +275,10 @@
               <div class="flex items-center gap-2">
                 <i data-lucide="award" class="w-4 h-4 text-amber-600"></i>
                 <span>Tốt nghiệp ĐH Sư Phạm</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <i data-lucide="shield-check" class="w-4 h-4 text-emerald-600"></i>
+                <span>Theo dõi học phí & bài tập online</span>
               </div>
             </div>
 
@@ -289,6 +340,47 @@
           </div>
 
         </div>
+
+        <!-- Bento Highlight Strip -->
+        <div class="mt-12 grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+          <div class="bg-white/90 backdrop-blur rounded-2xl p-4 border border-brand-pink/45 shadow-sm card-lift flex items-center gap-3">
+            <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-brand-pinkSoft to-brand-pink/50 text-brand-accent flex items-center justify-center shrink-0">
+              <i data-lucide="users" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <p class="font-display font-extrabold text-lg text-brand-brownDark leading-tight">1:1 – 5 bạn</p>
+              <p class="text-[11px] text-brand-brownLight font-medium">Sĩ số nhỏ kèm sát sao</p>
+            </div>
+          </div>
+          <div class="bg-white/90 backdrop-blur rounded-2xl p-4 border border-brand-sage/60 shadow-sm card-lift flex items-center gap-3">
+            <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-brand-sageSoft to-brand-sage/60 text-brand-sageDark flex items-center justify-center shrink-0">
+              <i data-lucide="calendar-clock" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <p class="font-display font-extrabold text-lg text-brand-brownDark leading-tight">Linh hoạt</p>
+              <p class="text-[11px] text-brand-brownLight font-medium">Sắp lịch Sáng / Chiều / Tối</p>
+            </div>
+          </div>
+          <div class="bg-white/90 backdrop-blur rounded-2xl p-4 border border-amber-200 shadow-sm card-lift flex items-center gap-3">
+            <div class="w-11 h-11 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+              <i data-lucide="star" class="w-5 h-5 fill-amber-400"></i>
+            </div>
+            <div>
+              <p class="font-display font-extrabold text-lg text-brand-brownDark leading-tight">5.0 ★</p>
+              <p class="text-[11px] text-brand-brownLight font-medium">Phụ huynh hài lòng</p>
+            </div>
+          </div>
+          <div class="bg-white/90 backdrop-blur rounded-2xl p-4 border border-indigo-200/80 shadow-sm card-lift flex items-center gap-3">
+            <div class="w-11 h-11 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+              <i data-lucide="laptop" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <p class="font-display font-extrabold text-lg text-brand-brownDark leading-tight">LMS Riêng</p>
+              <p class="text-[11px] text-brand-brownLight font-medium">Bài tập & Học phí online</p>
+            </div>
+          </div>
+        </div>
+
       </div>
     </section>
 
@@ -445,142 +537,6 @@
               <p class="text-xs text-center text-brand-brownLight italic">
                 * Quý phụ huynh có thể yêu cầu xem hồ sơ văn bằng gốc khi trao đổi xếp lớp.
               </p>
-            </div>
-          </div>
-
-        </div>
-
-      </div>
-    </section>
-
-
-    <!-- ==================== KỸ NĂNG & NĂNG LỰC SƯ PHẠM (SKILLS) ==================== -->
-    <section id="skills" class="py-16 bg-white border-y border-brand-pink/30">
-      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-        
-        <div class="text-center max-w-2xl mx-auto space-y-3 mb-12">
-          <span class="text-brand-accent font-semibold text-xs tracking-wider uppercase bg-brand-pinkSoft px-3 py-1 rounded-full">
-            Thế mạnh vượt trội
-          </span>
-          <h2 class="font-display font-bold text-2xl sm:text-3xl text-brand-brownDark">
-            Kỹ Năng & Năng Lực Giảng Dạy
-          </h2>
-          <p class="text-brand-brownLight text-sm sm:text-base">
-            Sự kết hợp giữa chuyên môn học thuật vững vàng và kỹ năng sư phạm tinh tế, thấu hiểu.
-          </p>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
-          
-          <!-- Column 1: Chuyên môn & Phương pháp -->
-          <div class="bg-brand-cream/60 p-6 sm:p-8 rounded-3xl border border-brand-pink/40 space-y-6">
-            <div class="flex items-center gap-3">
-              <div class="w-10 h-10 rounded-xl bg-brand-pink text-brand-brownDark flex items-center justify-center">
-                <i data-lucide="brain-circuit" class="w-5 h-5"></i>
-              </div>
-              <h3 class="font-display font-bold text-lg text-brand-brownDark">Kỹ Năng Chuyên Môn & Giảng Dạy</h3>
-            </div>
-
-            <div class="space-y-4">
-              <!-- Skill Item -->
-              <div>
-                <div class="flex justify-between text-xs sm:text-sm font-semibold text-brand-brownDark mb-1.5">
-                  <span>Toán THCS (Đại số & Hình học lớp 6, 7, 8)</span>
-                  <span class="text-brand-accent">Vững nền tảng</span>
-                </div>
-                <div class="w-full bg-white h-2.5 rounded-full overflow-hidden border border-brand-pink/30">
-                  <div class="bg-brand-accent h-full rounded-full" style="width: 95%"></div>
-                </div>
-              </div>
-
-              <!-- Skill Item -->
-              <div>
-                <div class="flex justify-between text-xs sm:text-sm font-semibold text-brand-brownDark mb-1.5">
-                  <span>Khoa Học Tự Nhiên (Vật lý - Hóa học - Sinh học 6, 7, 8, 9)</span>
-                  <span class="text-brand-sageDark">Chuyên ngành chính</span>
-                </div>
-                <div class="w-full bg-white h-2.5 rounded-full overflow-hidden border border-brand-sage">
-                  <div class="bg-brand-sageDark h-full rounded-full" style="width: 98%"></div>
-                </div>
-              </div>
-
-              <!-- Skill Item -->
-              <div>
-                <div class="flex justify-between text-xs sm:text-sm font-semibold text-brand-brownDark mb-1.5">
-                  <span>Rèn luyện kỹ năng phân tích đề & Giải toán logic</span>
-                  <span class="text-brand-accent">Trọng tâm</span>
-                </div>
-                <div class="w-full bg-white h-2.5 rounded-full overflow-hidden border border-brand-pink/30">
-                  <div class="bg-brand-pinkDark h-full rounded-full" style="width: 90%"></div>
-                </div>
-              </div>
-
-              <!-- Skill Item -->
-              <div>
-                <div class="flex justify-between text-xs sm:text-sm font-semibold text-brand-brownDark mb-1.5">
-                  <span>Mô phỏng thí nghiệm & Trực quan hóa hiện tượng</span>
-                  <span class="text-amber-600">Sinh động</span>
-                </div>
-                <div class="w-full bg-white h-2.5 rounded-full overflow-hidden border border-amber-200">
-                  <div class="bg-amber-500 h-full rounded-full" style="width: 92%"></div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Column 2: Kỹ năng mềm & Sư phạm -->
-          <div class="bg-brand-cream/60 p-6 sm:p-8 rounded-3xl border border-brand-sage space-y-6">
-            <div class="flex items-center gap-3">
-              <div class="w-10 h-10 rounded-xl bg-brand-sage text-brand-brownDark flex items-center justify-center">
-                <i data-lucide="heart-handshake" class="w-5 h-5"></i>
-              </div>
-              <h3 class="font-display font-bold text-lg text-brand-brownDark">Kỹ Năng Sư Phạm & Đồng Hành</h3>
-            </div>
-
-            <div class="space-y-4">
-              <!-- Skill Item -->
-              <div>
-                <div class="flex justify-between text-xs sm:text-sm font-semibold text-brand-brownDark mb-1.5">
-                  <span>Kiên nhẫn & Truyền cảm hứng yêu thích môn học</span>
-                  <span class="text-brand-sageDark">100% Tâm huyết</span>
-                </div>
-                <div class="w-full bg-white h-2.5 rounded-full overflow-hidden border border-brand-sage">
-                  <div class="bg-brand-sageDark h-full rounded-full" style="width: 98%"></div>
-                </div>
-              </div>
-
-              <!-- Skill Item -->
-              <div>
-                <div class="flex justify-between text-xs sm:text-sm font-semibold text-brand-brownDark mb-1.5">
-                  <span>Báo cáo tiến độ học tập thường xuyên với phụ huynh</span>
-                  <span class="text-brand-accent">Minh bạch</span>
-                </div>
-                <div class="w-full bg-white h-2.5 rounded-full overflow-hidden border border-brand-pink/30">
-                  <div class="bg-brand-accent h-full rounded-full" style="width: 96%"></div>
-                </div>
-              </div>
-
-              <!-- Skill Item -->
-              <div>
-                <div class="flex justify-between text-xs sm:text-sm font-semibold text-brand-brownDark mb-1.5">
-                  <span>Thấu hiểu tâm lý lứa tuổi học sinh cấp 2 (11 - 15 tuổi)</span>
-                  <span class="text-amber-600">Gần gũi</span>
-                </div>
-                <div class="w-full bg-white h-2.5 rounded-full overflow-hidden border border-amber-200">
-                  <div class="bg-amber-500 h-full rounded-full" style="width: 94%"></div>
-                </div>
-              </div>
-
-              <!-- Skill Item -->
-              <div>
-                <div class="flex justify-between text-xs sm:text-sm font-semibold text-brand-brownDark mb-1.5">
-                  <span>Rèn thói quen tự học & Trình bày vở cẩn thận</span>
-                  <span class="text-brand-sageDark">Căn bản</span>
-                </div>
-                <div class="w-full bg-white h-2.5 rounded-full overflow-hidden border border-brand-sage">
-                  <div class="bg-brand-sageDark h-full rounded-full" style="width: 92%"></div>
-                </div>
-              </div>
             </div>
           </div>
 
@@ -1157,6 +1113,53 @@
       document.getElementById('feedbackModal').classList.add('hidden');
       document.getElementById('feedbackForm').reset();
     }
+
+    // Shrinking header on scroll & Back-to-top button
+    const mainHeader = document.getElementById('mainHeader');
+    const backToTopBtn = document.getElementById('backToTopBtn');
+    window.addEventListener('scroll', () => {
+      const y = window.scrollY || 0;
+      if (mainHeader) mainHeader.classList.toggle('is-scrolled', y > 30);
+      if (backToTopBtn) {
+        backToTopBtn.classList.toggle('opacity-0', y <= 400);
+        backToTopBtn.classList.toggle('pointer-events-none', y <= 400);
+      }
+    }, { passive: true });
+
+    // Accessible scroll reveal for main sections
+    if ('IntersectionObserver' in window) {
+      document.documentElement.classList.add('reveal-ready');
+      const revealTargets = document.querySelectorAll('main section');
+      revealTargets.forEach((sec, idx) => {
+        if (idx > 0) sec.classList.add('reveal-up');
+      });
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            io.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
+      revealTargets.forEach((sec, idx) => {
+        if (idx > 0) io.observe(sec);
+      });
+    }
+
+    // Close modal/menu on Escape key
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        const fbModal = document.getElementById('feedbackModal');
+        if (fbModal && !fbModal.classList.contains('hidden')) fbModal.classList.add('hidden');
+        if (mobileMenu && !mobileMenu.classList.contains('hidden')) mobileMenu.classList.add('hidden');
+      }
+    });
   </script>
+
+  <!-- Back to top floating button -->
+  <button id="backToTopBtn" onclick="window.scrollTo({ top: 0, behavior: 'smooth' })" aria-label="Lên đầu trang"
+    class="fixed bottom-6 right-6 z-40 w-11 h-11 rounded-full bg-white/95 border border-brand-pink text-brand-accent shadow-soft hover:bg-brand-pinkSoft flex items-center justify-center transition-all duration-300 opacity-0 pointer-events-none">
+    <i data-lucide="arrow-up" class="w-5 h-5"></i>
+  </button>
 </body>
 </html>
