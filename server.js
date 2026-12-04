@@ -1705,74 +1705,7 @@ app.post('/api/teacher/smtp-test', authenticateToken, async (req, res) => {
   }
 });
 
-// CRON JOB: TỰ ĐỘNG GỬI EMAIL VÀO BUỔI SÁNG NGÀY HỌC (07:30 SÁNG MỖI NGÀY - GIỜ VN)
-// Đã tắt cron chạy mỗi 30 phút ban đêm để tránh gửi nhầm lúc 00:00 - 01:00 sáng
-cron.schedule('30 7 * * *', async () => {
-  try {
-    const todayName = getTodayVietnameseDay();
-    console.log(`[CRON 07:30 SÁNG] Bắt đầu quét các lớp có lịch học hôm nay (${todayName})...`);
-
-    const [schedules] = await pool.execute(`
-      SELECT s.*, c.name as class_name, c.id as class_id
-      FROM schedules s
-      JOIN classes c ON s.class_id = c.id
-      WHERE s.day_of_week = ?
-    `, [todayName]);
-
-    for (const sch of schedules) {
-      const [students] = await pool.execute(`
-        SELECT u.id, u.full_name, u.email
-        FROM users u
-        JOIN class_members cm ON u.id = cm.student_id
-        WHERE cm.class_id = ?
-      `, [sch.class_id]);
-
-      const pendingStudents = [];
-      for (const st of students) {
-        if (!st.email || !st.email.includes('@') || st.email.endsWith('@student.local')) continue;
-
-        const [todayLogs] = await pool.execute(`
-          SELECT status FROM email_logs
-          WHERE recipient_email = ?
-            AND subject LIKE ?
-            AND DATE(DATE_ADD(sent_at, INTERVAL 7 HOUR)) = DATE(DATE_ADD(UTC_TIMESTAMP(), INTERVAL 7 HOUR))
-            AND status IN ('sent', 'simulated')
-          LIMIT 1
-        `, [st.email, `%${sch.class_name}%`]);
-
-        if (todayLogs.length === 0) {
-          pendingStudents.push(st);
-        }
-      }
-
-      const timeText = `${todayName} (${sch.start_time.substring(0, 5)} - ${sch.end_time.substring(0, 5)})`;
-      await runInBatches(pendingStudents, 3, (st) => {
-        console.log(`[CRON SÁNG] Gửi thông báo tới ${st.full_name} (${st.email}) cho lớp ${sch.class_name}`);
-        return sendClassReminderEmail(st.email, st.full_name, sch.class_name, timeText, sch.room_location);
-      });
-    }
-
-    // Tự động gửi tóm tắt toàn bộ lịch dạy hôm nay cho Cô Trinh (nếu hôm nay chưa gửi)
-    if (schedules.length > 0) {
-      const teacherEmail = await getTeacherEmail();
-      const [teacherLogs] = await pool.execute(`
-        SELECT id FROM email_logs
-        WHERE recipient_email = ?
-          AND subject LIKE '%Lịch Dạy Hôm Nay%'
-          AND DATE(DATE_ADD(sent_at, INTERVAL 7 HOUR)) = DATE(DATE_ADD(UTC_TIMESTAMP(), INTERVAL 7 HOUR))
-          AND status IN ('sent', 'simulated')
-        LIMIT 1
-      `, [teacherEmail]);
-
-      if (teacherLogs.length === 0) {
-        console.log(`[CRON SÁNG] Gửi email lịch dạy hôm nay tới Cô Trinh (${teacherEmail})...`);
-        await sendTeacherDailyScheduleEmail(teacherEmail, todayName, schedules);
-      }
-    }
-  } catch (err) {
-    console.error('Cron job morning error:', err);
-  }
-}, { timezone: 'Asia/Ho_Chi_Minh' });
+// CRON JOB GỬI EMAIL TỰ ĐỘNG ĐÃ ĐƯỢC TẮT THEO YÊU CẦU CÔ TRINH (Học sinh không dùng email)
 
 // ==================== ATTENDANCE, TUITION, SEPAY & EXCEL ====================
 const DAY_NAME_TO_JS_DAY = {

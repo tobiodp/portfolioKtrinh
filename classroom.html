@@ -295,19 +295,15 @@
                 </button>
               </div>
 
-              <!-- Group 3: Liên hệ & Thông báo -->
+              <!-- Group 3: Liên hệ -->
               <div class="space-y-1 pt-2 border-t border-brand-pink/25">
-                <p class="px-3 text-[10px] font-extrabold uppercase tracking-wider text-brand-brownLight/80 pb-1">Liên hệ & Thông báo</p>
+                <p class="px-3 text-[10px] font-extrabold uppercase tracking-wider text-brand-brownLight/80 pb-1">Liên hệ</p>
                 <button onclick="switchTeacherTab('leads')" id="tabBtn-leads" class="w-full px-3.5 py-2.5 rounded-xl text-xs sm:text-[13px] font-bold text-brand-brown hover:bg-brand-pinkSoft/70 flex items-center justify-between gap-2 transition-all text-left">
                   <span class="flex items-center gap-2.5 min-w-0">
                     <i data-lucide="user-check" class="w-4 h-4 shrink-0"></i>
                     <span class="truncate">Phụ Huynh Đăng Ký</span>
                   </span>
                   <span id="leadBadgeCount" class="hidden px-1.5 py-0.5 rounded-full bg-amber-500 text-white text-[10px] font-extrabold leading-none shrink-0">0</span>
-                </button>
-                <button onclick="switchTeacherTab('reminders')" id="tabBtn-reminders" class="w-full px-3.5 py-2.5 rounded-xl text-xs sm:text-[13px] font-bold text-brand-brown hover:bg-brand-pinkSoft/70 flex items-center gap-2.5 transition-all text-left">
-                  <i data-lucide="mail" class="w-4 h-4 shrink-0"></i>
-                  <span>Nhắc Lịch & Email</span>
                 </button>
               </div>
 
@@ -669,10 +665,6 @@
             </div>
 
             <div class="flex flex-wrap gap-2">
-              <button onclick="notifyClassTuition()" id="btnNotifyClassTuition" class="px-3.5 py-2.5 rounded-xl bg-gradient-to-r from-indigo-500 to-violet-600 text-white font-bold text-xs flex items-center gap-1.5 shadow-sm hover:opacity-95 transition-all" title="Gửi thông báo học phí trong Classroom & Email cho học sinh chưa đóng">
-                <i data-lucide="bell-ring" class="w-3.5 h-3.5"></i>
-                <span>Báo Học Phí Cả Lớp</span>
-              </button>
               <button onclick="openBulkAttendanceModal()" class="px-3.5 py-2.5 rounded-xl bg-gradient-to-r from-brand-accent to-brand-pinkDark text-white font-bold text-xs flex items-center gap-1.5 shadow-sm shadow-brand-accent/25 hover:opacity-95 transition-all">
                 <i data-lucide="check-square" class="w-3.5 h-3.5"></i>
                 <span>Điểm Danh Theo Ngày</span>
@@ -798,11 +790,8 @@
                 <input type="password" id="sepayWebhookKey" placeholder="Để trống nếu giữ nguyên" class="w-full px-3 py-2 rounded-xl bg-white border border-brand-sage text-xs">
               </div>
             </div>
-            <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
-              <label class="flex items-center gap-2 text-xs text-brand-brownDark cursor-pointer font-medium">
-                <input type="checkbox" id="sepayAutoEmail" checked class="rounded text-brand-accent">
-                <span>Tự động gửi email xác nhận khi SePay báo đã nhận tiền</span>
-              </label>
+            <div class="flex flex-wrap items-center justify-end gap-3 pt-1">
+              <input type="checkbox" id="sepayAutoEmail" class="hidden">
               <button onclick="saveSepayConfig()" class="px-4 py-2 rounded-xl bg-brand-sageDark text-white font-bold text-xs hover:opacity-90 shadow-sm transition-all">
                 Lưu Cấu Hình SePay
               </button>
@@ -1179,10 +1168,7 @@
           <label class="block text-xs font-bold text-brand-brownDark mb-1">Tên đăng nhập (Username) *</label>
           <input type="text" id="newStUsername" required placeholder="Ví dụ: nam7 hoặc hocsinh1" class="w-full px-3.5 py-2.5 rounded-xl bg-brand-cream border border-brand-pink/50 text-xs">
         </div>
-        <div>
-          <label class="block text-xs font-bold text-brand-brownDark mb-1">Email nhận thông báo lịch học *</label>
-          <input type="email" id="newStEmail" required placeholder="Ví dụ: phuhuynh.nam@gmail.com" class="w-full px-3.5 py-2.5 rounded-xl bg-brand-cream border border-brand-pink/50 text-xs">
-        </div>
+        <input type="hidden" id="newStEmail" value="">
         <div>
           <label class="block text-xs font-bold text-brand-brownDark mb-1">Số điện thoại liên hệ</label>
           <input type="tel" id="newStPhone" placeholder="Ví dụ: 0905 xxx xxx" class="w-full px-3.5 py-2.5 rounded-xl bg-brand-cream border border-brand-pink/50 text-xs">
@@ -1637,15 +1623,10 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block font-bold text-brand-brownDark mb-1">Email phụ huynh / HS</label>
-            <input type="email" id="saEmail" placeholder="VD: phuhuynh@gmail.com" class="w-full px-3 py-2.5 rounded-xl bg-brand-cream border border-brand-pink/50">
-          </div>
-          <div>
-            <label class="block font-bold text-brand-brownDark mb-1">Số điện thoại / Zalo</label>
-            <input type="text" id="saPhone" placeholder="VD: 0905xxxxxx" class="w-full px-3 py-2.5 rounded-xl bg-brand-cream border border-brand-pink/50">
-          </div>
+        <div>
+          <input type="hidden" id="saEmail" value="">
+          <label class="block font-bold text-brand-brownDark mb-1">Số điện thoại / Zalo</label>
+          <input type="text" id="saPhone" placeholder="VD: 0905xxxxxx" class="w-full px-3 py-2.5 rounded-xl bg-brand-cream border border-brand-pink/50">
         </div>
 
         <div>
@@ -1653,10 +1634,7 @@
           <div id="saClassesWrap" class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-36 overflow-y-auto p-2.5 rounded-2xl bg-brand-cream/60 border border-brand-pink/35"></div>
         </div>
 
-        <label id="saSendEmailWrap" class="flex items-center gap-2 text-xs text-brand-brownDark cursor-pointer pt-1">
-          <input type="checkbox" id="saSendEmail" class="rounded text-brand-accent">
-          <span>Gửi Email thông tin tài khoản ngay (nếu có nhập Email thật)</span>
-        </label>
+        <input type="checkbox" id="saSendEmail" class="hidden">
 
         <button type="submit" id="saSubmitBtn" class="w-full py-3 rounded-xl bg-gradient-to-r from-brand-accent to-brand-pinkDark text-white font-bold text-sm shadow-sm hover:opacity-95 transition-all">
           Lưu Tài Khoản Học Sinh
@@ -1694,10 +1672,7 @@
             <button type="button" onclick="generateRandomSimplePwd('rpNewPassword')" class="px-3 py-2 rounded-xl bg-brand-sageSoft border border-brand-sage text-brand-sageDark font-bold shrink-0 hover:bg-brand-sage">Ngẫu nhiên</button>
           </div>
         </div>
-        <label class="flex items-center gap-2 text-xs text-brand-brownDark cursor-pointer">
-          <input type="checkbox" id="rpSendEmail" class="rounded text-brand-accent">
-          <span>Gửi Email báo mật khẩu mới cho học sinh/phụ huynh</span>
-        </label>
+        <input type="checkbox" id="rpSendEmail" class="hidden">
         <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-brand-accent to-brand-pinkDark text-white font-bold text-sm hover:opacity-95 shadow-sm">
           Xác Nhận Đổi Mật Khẩu
         </button>
@@ -3641,9 +3616,6 @@
                 <button onclick="openStudentCalendarModal(${st.id})" class="px-2.5 py-1.5 rounded-xl bg-gradient-to-b from-yellow-200 to-yellow-300 hover:from-yellow-300 hover:to-yellow-400 border border-yellow-400 text-amber-950 font-bold text-[11px] shadow-xs transition-all" title="Mở lịch điểm danh từng ngày">
                   📅 Điểm danh (${inv.session_count})
                 </button>
-                ${inv.status !== 'paid' && Number(inv.total_amount) > 0
-                  ? `<button onclick="notifySingleStudentTuition(${inv.id})" class="px-2.5 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-700 font-bold text-[11px] transition-colors" title="Gửi thông báo học phí tới tài khoản & email học sinh">📢 Báo học phí</button>`
-                  : ''}
                 <button onclick="openQrShareModal(${st.id})" class="px-2.5 py-1.5 rounded-xl bg-brand-sageSoft hover:bg-brand-sage border border-brand-sage text-brand-sageDark font-bold text-[11px] transition-colors" title="Lấy mã QR SePay & Link Zalo">
                   QR / Zalo
                 </button>
