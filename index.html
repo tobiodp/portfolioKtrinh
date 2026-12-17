@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="vi" class="scroll-smooth">
+<html lang="vi">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -43,20 +43,19 @@
       transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 220ms ease;
     }
     .card-lift:hover {
-      transform: translateY(-4px);
       box-shadow: 0 18px 36px -14px rgba(49, 77, 67, 0.18);
     }
 
-    /* Accessible scroll reveal respecting reduced motion */
-    @media (prefers-reduced-motion: no-preference) {
-      .reveal-ready .reveal-up {
-        opacity: 0;
-        transform: translateY(18px);
-        transition: opacity 520ms cubic-bezier(0.16, 1, 0.3, 1), transform 520ms cubic-bezier(0.16, 1, 0.3, 1);
+    .signature { position:relative; display:inline-block; white-space:nowrap }
+    .signature svg { position:absolute; left:0; bottom:-.19em; width:100%; color:#b68056; overflow:visible }
+    @media (prefers-reduced-motion:no-preference) {
+      .teacher-photo {
+        animation:portrait-float 4s ease-in-out infinite alternate paused;
       }
-      .reveal-ready .reveal-up.is-visible {
-        opacity: 1;
-        transform: translateY(0);
+      .teacher-photo.in-view { animation-play-state:running }
+      @keyframes portrait-float {
+        from { transform:translateY(0) rotate(2deg) }
+        to { transform:translateY(-8px) rotate(1deg) }
       }
     }
 
@@ -101,8 +100,6 @@
     }
   </style>
   <link rel="stylesheet" href="assets/theme.css">
-  <link rel="stylesheet" href="assets/motion.css">
-  <script src="assets/motion.js"></script>
 </head>
 <body class="bg-brand-cream text-brand-brown font-sans antialiased selection:bg-brand-pink selection:text-brand-brownDark">
 
@@ -113,7 +110,7 @@
 
       <!-- Logo (shrink-0 & whitespace-nowrap to never break line) -->
       <a href="#hero" class="flex items-center gap-2.5 sm:gap-3 group shrink-0">
-        <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-brand-pinkSoft border-2 border-brand-pink flex items-center justify-center text-brand-accent shadow-sm group-hover:scale-105 transition-transform shrink-0">
+        <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-brand-pinkSoft border-2 border-brand-pink flex items-center justify-center text-brand-accent shadow-sm  transition-transform shrink-0">
           <i data-lucide="sparkles" class="w-5 h-5"></i>
         </div>
         <div class="whitespace-nowrap">
@@ -152,7 +149,7 @@
         </a>
 
         <!-- Register button (always cleanly displayed) -->
-        <a href="#regForm" class="hidden sm:inline-flex items-center gap-2 px-4 sm:px-5 py-2 sm:py-2.5 rounded-full bg-brand-accent text-white font-semibold text-xs sm:text-sm shadow-md hover:bg-brand-pinkDark hover:shadow-lg transition-all transform hover:-translate-y-0.5 whitespace-nowrap">
+        <a href="#regForm" class="hidden sm:inline-flex items-center gap-2 px-4 sm:px-5 py-2 sm:py-2.5 rounded-full bg-brand-accent text-white font-semibold text-xs sm:text-sm shadow-md hover:bg-brand-pinkDark hover:shadow-lg transition-all transform  whitespace-nowrap">
           <span>Đăng ký học</span>
           <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
         </a>
@@ -958,30 +955,24 @@
       }
     }, { passive: true });
 
-    // Accessible scroll reveal for main sections
-    if ('IntersectionObserver' in window) {
-      document.documentElement.classList.add('reveal-ready');
-      const revealTargets = document.querySelectorAll('main section');
-      revealTargets.forEach((sec, idx) => {
-        if (idx > 0) sec.classList.add('reveal-up');
+    const portrait = document.querySelector('.teacher-photo');
+    if (portrait && 'IntersectionObserver' in window) {
+      const observer = new IntersectionObserver(([entry]) => {
+        portrait.classList.toggle('in-view', entry.isIntersecting && !document.hidden);
       });
-      const io = new IntersectionObserver((entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('is-visible');
-            io.unobserve(entry.target);
-          }
-        });
-      }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
-      revealTargets.forEach((sec, idx) => {
-        if (idx > 0) io.observe(sec);
+      observer.observe(portrait);
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) portrait.classList.remove('in-view');
+        else {
+          observer.unobserve(portrait);
+          observer.observe(portrait);
+        }
       });
     }
-
   </script>
 
   <!-- Back to top floating button -->
-  <button id="backToTopBtn" tabindex="-1" onclick="window.scrollTo({ top: 0, behavior: 'smooth' })" aria-label="Lên đầu trang"
+  <button id="backToTopBtn" tabindex="-1" onclick="window.scrollTo({ top: 0 })" aria-label="Lên đầu trang"
     class="fixed bottom-6 right-6 z-40 w-11 h-11 rounded-full bg-white/95 border border-brand-pink text-brand-accent shadow-soft hover:bg-brand-pinkSoft flex items-center justify-center transition-all duration-300 opacity-0 pointer-events-none">
     <i data-lucide="arrow-up" class="w-5 h-5"></i>
   </button>

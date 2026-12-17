@@ -259,3 +259,6 @@ body.app-bg-mesh,body:has(#teacherPortal:not(.hidden)) { background:#f3f5f1 }
 @media print {
   #invoiceContent > div:first-child > div:first-child { display:none }
 }
+
+/* Keep the interface still apart from the portrait and loading indicators. */
+body *:not(.teacher-photo):not(.animate-spin) { animation:none!important; transition:none!important }
