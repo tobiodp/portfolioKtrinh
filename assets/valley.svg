@@ -1,4 +1,43 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 400" fill="none">
+<svg id="live" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 400" fill="none">
+<style>
+  @keyframes wind { to { transform:translateX(80px) } }
+  @keyframes sunlight { to { opacity:.62; transform:scale(1.13) } }
+  @keyframes ripple { to { transform:translateX(14px) scaleX(.58); opacity:.18 } }
+  @keyframes glide { from { transform:translateX(-46px) } to { transform:translateX(62px) } }
+  @keyframes drift { from { transform:translateX(-38px) } to { transform:translateX(8px) } }
+  @keyframes bob {
+    0%,100% { transform:rotate(-2deg) translateY(-1.5px) }
+    50% { transform:rotate(2.5deg) translateY(1.5px) }
+  }
+  @keyframes soar {
+    0% { opacity:0; transform:translate(-150px,35px) }
+    12%,80% { opacity:.9 }
+    45% { transform:translate(82px,-17px) }
+    100% { opacity:0; transform:translate(390px,22px) }
+  }
+  @keyframes wing { 50% { transform:scaleY(.23) } }
+  @keyframes gleam {
+    0%,80%,100% { opacity:0; transform:scale(.1) }
+    90% { opacity:.95; transform:scale(1) }
+  }
+  @media(prefers-reduced-motion:no-preference) {
+    :target .clouds { animation:wind 22s ease-in-out infinite alternate }
+    :target .halo { transform-origin:845px 147px; animation:sunlight 5s ease-in-out infinite alternate }
+    :target .water path { transform-box:fill-box; transform-origin:center; animation:ripple 3s ease-in-out infinite alternate }
+    :target .water path:nth-child(3n) { animation-delay:-2s; animation-duration:4s }
+    :target .water path:nth-child(3n+1) { animation-delay:-1s; animation-duration:2s }
+    :target .sail { animation:glide 15s ease-in-out infinite alternate }
+    :target .far { animation:drift 12s ease-in-out infinite alternate-reverse }
+    :target .hull { animation:bob 3.6s ease-in-out infinite }
+    :target .far .hull { animation-delay:-1s }
+    :target .flock { animation:soar 24s linear -6s infinite }
+    :target .wings { animation:wing 1.65s ease-in-out infinite }
+    :target .late { animation-delay:-.62s }
+    :target .glint { transform-box:fill-box; transform-origin:center; animation:gleam 5s ease-in-out infinite }
+    :target .glint:nth-child(2) { animation-delay:-3.3s }
+    :target .glint:nth-child(3) { animation-delay:-1.6s }
+  }
+</style>
 <defs>
   <linearGradient id="dawn" x2="0" y2="1"><stop stop-color="#d6e6df"/><stop offset=".6" stop-color="#fff2d9"/></linearGradient>
   <linearGradient id="lake" x2=".1" y2="1"><stop stop-color="#ecedda"/><stop offset="1" stop-color="#92bcb0"/></linearGradient>
@@ -13,9 +52,9 @@
   <path id="bird" d="M-14-5Q-4-4 0 2Q5-6 14-7Q4-3 0 6Q-5-2-14-5" fill="#33564e"/>
 </defs>
 <path fill="url(#dawn)" d="M0 0H1200V400H0Z"/>
-<circle cx="845" cy="147" r="93" fill="#fff9e8" opacity=".34"/>
+<circle class="halo" cx="845" cy="147" r="93" fill="#fff9e8" opacity=".34"/>
 <circle cx="845" cy="147" r="67" fill="#f4bf91"/>
-<g fill="#fffdf1" opacity=".76">
+<g class="clouds" fill="#fffdf1" opacity=".76">
 <path d="M504 115q64-4 85-11t61-4q43-24 80-3t96 11l-75 7Z"/>
 <path d="M855 80q60-5 77-12t55 2l100 8Z"/>
 <path d="M785 178q130-8 177-24l92 10Z"/>
@@ -24,7 +63,7 @@
 <path fill="#9fbfb4" d="M0 238 4 242 8 245 12 252 16 251 20 256 24 257 28 260 32 260 36 261 40 264 44 267 48 268 52 265 56 269 60 268 64 268 68 273 72 274 76 277 80 271 84 268 88 269 92 265 96 265 100 258 104 256 108 253 112 252 116 247 120 243 124 239 128 235 132 232 136 229 140 231 144 224 148 226 152 224 156 226 160 229 164 233 168 237 172 239 176 245 180 243 184 248 188 252 192 252 196 253 200 254 204 256 208 255 212 257 216 256 220 257 224 256 228 257 232 256 236 257 240 257 244 255 248 256 252 252 256 253 260 249 264 251 268 251 272 249 276 244 280 245 284 240 288 238 292 238 296 236 300 233 304 234 308 236 312 239 316 236 320 241 324 240 328 243 332 246 336 248 340 250 344 256 348 257 352 259 356 258 360 257 364 261 368 260 372 258 376 256 380 255 384 251 388 249 392 243 396 244 400 242 404 237 408 236 412 232 416 229 420 224 424 222 428 219 432 217 436 210 440 207 444 205 448 200 452 199 456 199 460 200 464 199 468 201 472 199 476 204 480 207 484 207 488 211 492 215 496 215 500 220 504 222 508 223 512 226 516 231 520 232 524 235 528 231 532 234 536 234 540 231 544 235 548 232 552 235 556 236 560 237 564 237 568 238 572 238 576 239 580 240 584 239 588 243 592 242 596 239 600 242 604 238 608 236 612 230 616 229 620 223 624 220 628 218 632 215 636 214 640 213 644 212 648 214 652 212 656 210 660 211 664 211 668 213 672 209 676 210 680 206 684 208 688 204 692 203 696 202 700 200 704 201 708 198 712 195 716 192 720 193 724 190 728 189 732 192 736 191 740 190 744 188 748 184 752 189 756 189 760 192 764 193 768 190 772 192 776 191 780 192 784 193 788 198 792 195 796 198 800 199 804 203 808 204 812 209 816 213 820 219 824 222 828 224 832 227 836 230 840 230 844 230 848 233 852 234 856 238 860 238 864 238 868 243 872 243 876 245 880 247 884 248 888 251 892 251 896 256 900 254 904 256 908 254 912 248 916 249 920 244 924 239 928 237 932 235 936 230 940 223 944 221 948 217 952 215 956 211 960 207 964 206 968 201 972 199 976 197 980 199 984 198 988 197 992 195 996 193 1000 191 1004 190 1008 188 1012 189 1016 188 1020 182 1024 181 1028 179 1032 178 1036 177 1040 177 1044 171 1048 169 1052 171 1056 172 1060 172 1064 173 1068 173 1072 168 1076 167 1080 169 1084 167 1088 164 1092 164 1096 162 1100 157 1104 153 1108 152 1112 150 1116 144 1120 145 1124 145 1128 140 1132 140 1136 138 1140 138 1144 136 1148 132 1152 132 1156 134 1160 130 1164 130 1168 129 1172 126 1176 126 1180 121 1184 119 1188 121 1192 119 1196 116 1200 114V329H0Z"/>
 <path fill="#719f94" d="M0 224 4 223 8 222 12 222 16 220 20 221 24 219 28 219 32 215 36 212 40 209 44 208 48 207 52 203 56 201 60 199 64 196 68 195 72 194 76 193 80 188 84 193 88 195 92 199 96 205 100 205 104 208 108 211 112 215 116 218 120 219 124 221 128 224 132 227 136 230 140 234 144 237 148 239 152 243 156 248 160 255 164 253 168 259 172 260 176 264 180 263 184 266 188 267 192 269 196 267 200 270 204 270 208 270 212 270 216 273 220 271 224 273 228 274 232 273 236 276 240 276 244 275 248 276 252 275 256 277 260 277 264 273 268 274 272 272 276 270 280 269 284 271 288 269 292 265 296 264 300 267 304 266 308 264 312 266 316 266 320 265 324 265 328 265 332 265 336 263 340 265 344 261 348 262 352 258 356 259 360 257 364 255 368 250 372 250 376 248 380 243 384 241 388 239 392 239 396 238 400 237 404 235 408 239 412 238 416 238 420 241 424 240 428 238 432 239 436 238 440 240 444 240 448 238 452 236 456 238 460 238 464 238 468 238 472 237 476 240 480 240 484 240 488 238 492 238 496 237 500 235 504 237 508 235 512 233 516 233 520 230 524 231 528 228 532 223 536 222 540 219 544 220 548 217 552 216 556 213 560 211 564 213 568 217 572 220 576 224 580 224 584 225 588 228 592 229 596 232 600 232 604 235 608 237 612 238 616 235 620 237 624 239 628 241 632 245 636 244 640 249 644 250 648 250 652 252 656 255 660 254 664 257 668 257 672 258 676 261 680 259 684 262 688 261 692 261 696 260 700 260 704 260 708 263 712 261 716 265 720 265 724 266 728 265 732 268 736 271 740 272 744 274 748 272 752 276 756 274 760 273 764 274 768 274 772 274 776 273 780 274 784 275 788 272 792 274 796 273 800 277 804 275 808 271 812 273 816 270 820 268 824 267 828 267 832 269 836 267 840 263 844 264 848 263 852 260 856 256 860 256 864 254 868 252 872 249 876 247 880 245 884 246 888 247 892 244 896 247 900 244 904 246 908 245 912 244 916 244 920 244 924 244 928 243 932 239 936 238 940 236 944 233 948 233 952 232 956 231 960 229 964 227 968 222 972 220 976 220 980 218 984 214 988 213 992 213 996 211 1000 209 1004 205 1008 206 1012 202 1016 198 1020 196 1024 195 1028 190 1032 186 1036 187 1040 183 1044 185 1048 187 1052 187 1056 192 1060 194 1064 193 1068 198 1072 199 1076 201 1080 200 1084 202 1088 204 1092 203 1096 203 1100 206 1104 206 1108 203 1112 205 1116 204 1120 207 1124 203 1128 200 1132 197 1136 194 1140 195 1144 190 1148 190 1152 189 1156 187 1160 185 1164 182 1168 180 1172 177 1176 173 1180 172 1184 169 1188 168 1192 165 1196 163 1200 160V329H0Z"/>
 <path fill="url(#lake)" d="M0 277H1200V400H0Z"/>
-<g stroke-linecap="round">
+<g class="water" stroke-linecap="round">
 <path d="M447 283h63" stroke="#68988b" opacity=".56"/>
 <path d="M595 338h0" stroke="#fffdea" opacity=".56"/>
 <path d="M1009 318h12" stroke="#fffdea" opacity=".56"/>
@@ -95,11 +134,26 @@
 <path fill="#4b786c" d="M1200 252Q1002 265 933 286L1200 303Z"/>
 <g color="#537e70"><use href="#fir" transform="translate(430 299) scale(0.87)"/><use href="#fir" transform="translate(439 302) scale(0.43)"/><use href="#fir" transform="translate(448 305) scale(0.87)"/><use href="#fir" transform="translate(457 306) scale(0.70)"/><use href="#fir" transform="translate(466 305) scale(0.64)"/><use href="#fir" transform="translate(475 303) scale(0.71)"/><use href="#fir" transform="translate(484 300) scale(0.45)"/><use href="#fir" transform="translate(493 297) scale(0.90)"/><use href="#fir" transform="translate(502 294) scale(0.98)"/><use href="#fir" transform="translate(511 292) scale(0.86)"/><use href="#fir" transform="translate(520 292) scale(0.39)"/><use href="#fir" transform="translate(529 294) scale(0.38)"/><use href="#fir" transform="translate(538 297) scale(0.69)"/><use href="#fir" transform="translate(547 301) scale(0.40)"/><use href="#fir" transform="translate(556 304) scale(0.84)"/><use href="#fir" transform="translate(565 306) scale(1.06)"/><use href="#fir" transform="translate(574 306) scale(0.39)"/><use href="#fir" transform="translate(583 305) scale(0.47)"/><use href="#fir" transform="translate(592 302) scale(0.76)"/><use href="#fir" transform="translate(601 298) scale(0.67)"/><use href="#fir" transform="translate(610 295) scale(0.93)"/><use href="#fir" transform="translate(619 293) scale(0.91)"/><use href="#fir" transform="translate(628 292) scale(1.06)"/><use href="#fir" transform="translate(637 293) scale(0.82)"/><use href="#fir" transform="translate(646 295) scale(1.05)"/><use href="#fir" transform="translate(655 299) scale(0.52)"/><use href="#fir" transform="translate(664 302) scale(0.43)"/><use href="#fir" transform="translate(673 305) scale(0.52)"/><use href="#fir" transform="translate(682 306) scale(1.07)"/><use href="#fir" transform="translate(691 306) scale(0.79)"/></g>
 <path d="M0 204Q480 241 716 304L0 320Z" fill="#537e70"/>
-<use href="#boat" transform="translate(827 335) scale(1.27)"/>
-<use href="#boat" transform="translate(734 301) scale(.45)"/>
-<use href="#bird" transform="translate(697 79) rotate(7)"/>
-<use href="#bird" transform="translate(730 61) scale(.7)"/>
-<use href="#bird" transform="translate(747 85) scale(.48)"/>
+<g class="sail">
+  <g transform="translate(827 335) scale(1.27)">
+    <g class="hull"><use href="#boat"/></g>
+  </g>
+</g>
+<g class="sail far">
+  <g transform="translate(734 301) scale(.45)">
+    <g class="hull"><use href="#boat"/></g>
+  </g>
+</g>
+<g class="flock">
+  <g transform="translate(697 79) rotate(7)"><g class="wings"><use href="#bird"/></g></g>
+  <g transform="translate(730 61) scale(.7)"><g class="wings late"><use href="#bird"/></g></g>
+  <g transform="translate(747 85) scale(.48)"><g class="wings"><use href="#bird"/></g></g>
+</g>
+<g fill="#fffef0" opacity=".95">
+  <path opacity="0" class="glint" d="M754 348q0 7 9 8-9 0-9 8 0-8-9-8 9-1 9-8"/>
+  <path opacity="0" class="glint" d="M925 309q0 6 7 6-7 0-7 7 0-7-7-7 7 0 7-6"/>
+  <path opacity="0" class="glint" d="M869 366q0 5 7 6-7 0-7 7 0-7-7-7 7-1 7-6"/>
+</g>
 <g color="#315e54"><use href="#fir" transform="translate(1026 338) scale(1.29)"/><use href="#fir" transform="translate(1035 341) scale(0.91)"/><use href="#fir" transform="translate(1044 344) scale(1.61)"/><use href="#fir" transform="translate(1053 345) scale(0.49)"/><use href="#fir" transform="translate(1062 344) scale(1.30)"/><use href="#fir" transform="translate(1071 342) scale(1.59)"/><use href="#fir" transform="translate(1080 339) scale(1.19)"/><use href="#fir" transform="translate(1089 336) scale(1.65)"/><use href="#fir" transform="translate(1098 333) scale(0.94)"/><use href="#fir" transform="translate(1107 331) scale(1.41)"/><use href="#fir" transform="translate(1116 331) scale(0.98)"/><use href="#fir" transform="translate(1125 333) scale(0.62)"/><use href="#fir" transform="translate(1134 336) scale(1.30)"/><use href="#fir" transform="translate(1143 340) scale(1.31)"/><use href="#fir" transform="translate(1152 343) scale(1.17)"/><use href="#fir" transform="translate(1161 345) scale(0.62)"/><use href="#fir" transform="translate(1170 345) scale(0.56)"/><use href="#fir" transform="translate(1179 344) scale(1.13)"/><use href="#fir" transform="translate(1188 341) scale(1.47)"/><use href="#fir" transform="translate(1197 337) scale(1.30)"/><use href="#fir" transform="translate(1206 334) scale(1.65)"/></g>
 <path d="M1200 302Q1020 337 952 345L1200 369Z" fill="#315e54"/>
 <g color="#20483f"><use href="#fir" transform="translate(1082 398) scale(0.86)"/><use href="#fir" transform="translate(1091 401) scale(0.79)"/><use href="#fir" transform="translate(1100 404) scale(2.29)"/><use href="#fir" transform="translate(1109 405) scale(1.39)"/><use href="#fir" transform="translate(1118 404) scale(2.57)"/><use href="#fir" transform="translate(1127 402) scale(1.81)"/><use href="#fir" transform="translate(1136 399) scale(1.64)"/><use href="#fir" transform="translate(1145 396) scale(2.35)"/><use href="#fir" transform="translate(1154 393) scale(1.59)"/><use href="#fir" transform="translate(1163 391) scale(1.82)"/><use href="#fir" transform="translate(1172 391) scale(1.34)"/><use href="#fir" transform="translate(1181 393) scale(0.76)"/><use href="#fir" transform="translate(1190 396) scale(1.85)"/><use href="#fir" transform="translate(1199 400) scale(1.79)"/><use href="#fir" transform="translate(1208 403) scale(2.10)"/><use href="#fir" transform="translate(439 389) scale(0.93)"/><use href="#fir" transform="translate(448 392) scale(0.53)"/><use href="#fir" transform="translate(457 395) scale(1.13)"/><use href="#fir" transform="translate(466 396) scale(1.48)"/><use href="#fir" transform="translate(475 395) scale(1.28)"/><use href="#fir" transform="translate(484 393) scale(0.98)"/><use href="#fir" transform="translate(493 390) scale(0.78)"/><use href="#fir" transform="translate(502 387) scale(0.56)"/><use href="#fir" transform="translate(511 384) scale(1.56)"/><use href="#fir" transform="translate(520 382) scale(1.15)"/><use href="#fir" transform="translate(529 382) scale(0.60)"/><use href="#fir" transform="translate(538 384) scale(1.42)"/><use href="#fir" transform="translate(547 387) scale(0.50)"/><use href="#fir" transform="translate(556 391) scale(1.38)"/><use href="#fir" transform="translate(565 394) scale(0.63)"/><use href="#fir" transform="translate(574 396) scale(0.84)"/><use href="#fir" transform="translate(583 396) scale(1.07)"/><use href="#fir" transform="translate(592 395) scale(1.09)"/></g>
