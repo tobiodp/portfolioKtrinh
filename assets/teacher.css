@@ -1,0 +1,133 @@
+﻿body:has(#teacherPortal:not(.hidden)) {
+  background: #f6f7f3;
+  color: #233d39;
+}
+#teacherPortal {
+  --forest: var(--pine);
+  --edge: #dde6e2;
+  --muted: #586c67;
+}
+#teacherPortal .card-elevated {
+  border-color: var(--edge);
+  box-shadow: 0 4px 16px #1b433509;
+  border-radius: 18px;
+}
+#teacherPortal :is(h2,h3,.text-brand-brownDark) { color: #193a35 }
+#teacherPortal .text-brand-brownLight { color: var(--muted) }
+#teacherPortal .text-brand-accent { color: #386859 }
+#teacherPortal .text-brand-sageDark { color: var(--forest) }
+#teacherPortal :focus-visible { outline: 3px solid #258d7c; outline-offset: 2px }
+#teacherPortal.detail-view :is(#teacherTodayHub,#teacherStatsCards) { display:none }
+#teacherPortal.detail-view [id^="teacherTab-"] { margin-top:0 }
+#adminSidebar > div > div:first-child { background:#eff6f2; border-color:var(--edge); padding:18px }
+#adminSidebar nav p { color:var(--muted); font-size:11px; letter-spacing:.09em }
+#adminSidebar button { min-height:40px }
+#adminSidebar [id^="tabBtn-"] { font-size:14px; min-height:44px; color:#36544e }
+#adminSidebar [id^="tabBtn-"]:hover { background:#edf5f1 }
+#adminSidebar [aria-current="page"], #adminSidebar [aria-current="page"]:hover,
+#teacherMenu, .class-tools button, #classesList button[onclick^="quickAttend"] {
+  background:var(--forest);
+  color:white;
+  box-shadow:none;
+  border:0;
+}
+#adminSidebar svg { width:18px; height:18px }
+#teacherTodayHub {
+  display:grid;
+  grid-template-columns:minmax(0, 1fr);
+  background:var(--deep) url("teacher-desk.svg") no-repeat right 4% center / min(40%,380px) auto;
+  padding:28px 42% 28px 32px;
+  min-height:222px;
+  align-content:center;
+  border:0;
+  color:white;
+}
+#teacherTodayHub:empty { display:none }
+#teacherTodayHub > div:first-child > span {
+  color:#bde7d7; background:none; border:0; font-size:14px; padding:0;
+}
+#teacherPortal #teacherTodayHub h2 {
+  color:#fffdf1; font: bold clamp(27px,2.4vw,38px)/1.28 var(--title);
+  letter-spacing:-.015em; margin:6px 0; text-wrap:balance;
+}
+#teacherTodayHub > div:first-child p { color:#e3f5ed; font-size:14px; line-height:1.6 }
+#teacherPortal #teacherTodayHub strong { color:#ffdb9b }
+#teacherTodayHub button { min-height:44px; border-radius:12px; color:var(--forest) }
+#teacherTodayHub button:hover { background:#fff3ce }
+#teacherTodayHub button:focus-visible { outline-color:#ffe4ac }
+@media(max-width:740px) {
+  #teacherTodayHub {
+    padding:20px; min-height:180px;
+    background-size:115px auto; background-position:right 8px bottom 12px;
+  }
+  #teacherTodayHub > div:last-child { margin-right:100px }
+  #teacherTodayHub > div:last-child:has(button[onclick^="quickAttend"]) { margin:0 }
+  #teacherTodayHub:has(button[onclick^="quickAttend"]) {
+    background-position:right 10px top 12px; background-size:88px auto;
+  }
+  #teacherTodayHub:has(button[onclick^="quickAttend"]) h2 { padding-right:66px }
+}
+#teacherStatsCards { gap:0; background:white; border:1px solid var(--edge); border-radius:18px; padding:8px }
+#teacherStatsCards button.card-elevated { border:none; box-shadow:none; border-radius:12px }
+#teacherStatsCards button.card-elevated:hover { background:#edf6f3 }
+#teacherStatsCards button + button { box-shadow:-1px 0 #e1ebe6 }
+#teacherStatsCards button > div:first-child { display:flex; flex-direction:column-reverse; gap:3px }
+#teacherStatsCards button p { margin:0 }
+#teacherStatsCards button { text-align:left; padding:16px; gap:6px }
+#teacherStatsCards button:hover { border-color:#76ab98; box-shadow:0 5px 18px var(--pine)12 }
+#teacherStatsCards button > div:last-child { height:36px; width:36px; border-radius:12px }
+#teacherStatsCards #statLeads { color:#975408 }
+.class-tools { display:flex; align-items:center; flex-wrap:wrap; gap:12px }
+.class-tools h2 { margin-right:auto; font-size:23px }
+.class-tools label,.class-tools button {
+  display:flex; align-items:center; gap:9px; padding:0 16px; border-radius:12px;
+  min-height:44px; font-size:14px; font-weight:700;
+}
+.class-tools label { background:white; border:1px solid #ccdcd5; color:var(--muted) }
+.class-tools input { width:100%; min-width:0; font-weight:500; color:#193a35 }
+.class-tools input::placeholder { color:#687c76 }
+.class-tools svg { width:18px; height:18px; flex:none }
+.class-tools button:hover,#classesList button[onclick^="quickAttend"]:hover { background:#0d4037 }
+#classesList { grid-template-columns:repeat(auto-fit,minmax(min(100%,322px),1fr)); gap:16px }
+#classesList > div { min-width:0; overflow-wrap:anywhere }
+#classesList > div > div:first-child { height:5px }
+#classesList > div > div:nth-child(2) { padding:18px }
+#classesList .space-y-3 > div:first-child { flex-wrap:wrap; gap:6px }
+#classesList span[style] { color:#23423d!important; font-size:12px }
+#classesList button { min-height:38px }
+#classesList h3 { font-size:20px }
+#classesList p { font-size:14px; line-height:1.5 }
+#classesList button[onclick^="deleteClass"] { color:#a44540; min-height:32px }
+@media(min-width:1024px) {
+  #adminSidebar { max-height:calc(100dvh - 108px); overflow:auto; scrollbar-width:thin }
+}
+@media(max-width:1023px) {
+  #teacherPortal > div:first-child { position:sticky; top:81px; z-index:30; padding:8px }
+  #adminSidebar { background:#f6f7f3; max-height:100dvh }
+  #teacherMenu { min-height:42px }
+  #teacherPortal :is(input,select,textarea) { font-size:16px }
+}
+@media(max-width:639px) {
+  body:has(#teacherPortal:not(.hidden)) header h1 { font-size:15px }
+  body:has(#teacherPortal:not(.hidden)) header :is(h1 + p,.w-11,.text-right) { display:none }
+  #teacherStatsCards { padding:4px }
+  #teacherStatsCards button { padding:12px; align-items:flex-end; position:relative }
+  #teacherStatsCards button > div:last-child { position:absolute; right:10px; bottom:10px; width:28px; height:28px }
+  #teacherStatsCards svg { width:16px }
+  .class-tools label { order:3; width:100% }
+  #classesList button { min-height:44px }
+  #classesList > div > div:nth-child(2) { padding:14px }
+}
+
+
+body:has(#teacherPortal:not(.hidden)) header { background:#fff; border-color:#dae8e3; box-shadow:none }
+body:has(#teacherPortal:not(.hidden)) header .w-11,
+#adminSidebar .w-8 { background:var(--pine); box-shadow:none }
+body:has(#teacherPortal:not(.hidden)) header h1 { color:#163f38 }
+#adminSidebar nav p { text-transform:none; letter-spacing:0; font-size:13px }
+#adminSidebar nav > div:last-child button { font-size:12px }
+#teacherPortal .class-tools h2 { font-family:var(--title); font-size:26px }
+@media(prefers-reduced-motion:reduce) {
+  #teacherPortal * { transition:none!important; transform:none!important }
+}
+

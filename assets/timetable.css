@@ -1,0 +1,97 @@
+﻿#teacherTab-schedules > div:first-child h2 { font:700 28px/1.3 var(--title) }
+#teacherTab-schedules > div:first-child p { font-size:14px; margin-top:5px }
+#teacherTab-schedules > div:first-child button { background:var(--pine); min-height:44px; font-size:14px }
+#scheduleClassPickerBar { border-color:#d9e5df; border-radius:16px; box-shadow:none }
+#scheduleClassPickerBar button { min-height:36px; font-size:13px; color:#31554d; background:#f1f6f4; border:1px solid transparent; box-shadow:none }
+#scheduleClassPickerBar button[aria-pressed=true] { background:var(--pine); color:white; outline:none }
+#scheduleClassPickerBar button[aria-pressed=true] span { color:inherit }
+#scheduleClassPickerBar button:hover { border-color:var(--pine) }
+#scheduleClassPickerBar button:focus-visible { outline:3px solid #258d7c }
+.picked-class { display:flex; align-items:center; justify-content:space-between; font-size:14px; gap:12px }
+.picked-class button { padding:0 12px; border-radius:9px; flex:none }
+.week-book {
+  container-type:inline-size;
+  background:white;
+  border:1px solid #d6e4df;
+  border-radius:18px;
+  overflow:hidden;
+  color:#193e37;
+  font-size:14px;
+  --line:#e1ebe6;
+}
+.week-book svg { width:17px; height:17px; flex:none }
+.week-heading,.week-heading > div,.period-actions,.shift-name,.add-period,.lesson p {
+  display:flex; align-items:center; gap:7px;
+}
+.week-heading { justify-content:space-between; flex-wrap:wrap; padding:15px 18px; background:var(--deep); color:#fff; font-weight:700 }
+.week-heading > div { font-size:17px; font-variant-numeric:tabular-nums }
+.week-heading > span { color:#d3f5e8; font-size:13px }
+.week-columns { display:grid; grid-template-columns:70px repeat(7,minmax(0,1fr)); grid-template-rows:auto repeat(3,minmax(95px,auto)) }
+.week-columns > * { display:grid; grid-row:1 / 5; grid-template-rows:subgrid; min-width:0 }
+.week-columns > section { border-left:1px solid var(--line) }
+.week-columns .day-heading,.shift-key > * { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; padding:12px 2px; background:#f7faf8; font-size:13px }
+.week-columns .day-heading strong { font-size:14px }
+.week-columns .day-heading small { font-size:11px; color:#55716a }
+.week-columns .current { background:#f0f6f1 }
+.week-columns .current .day-heading { background:#dceae0; color:#104f40; box-shadow:inset 0 3px #719786 }
+.week-columns .current .day-heading small { color:#165044; font-weight:700 }
+.shift-key > div,.slot { border-top:1px solid var(--line) }
+.shift-key > div { font-weight:700; font-size:12px; gap:8px }
+.morning { --tone:#886837; --paper:#faf6ee }
+.afternoon { --tone:#476d76; --paper:#f1f6f5 }
+.evening { --tone:#655e77; --paper:#f5f3f6 }
+.shift-key > div { background:var(--paper); color:var(--tone) }
+.slot { display:flex; flex-direction:column; gap:6px; padding:6px; min-width:0; overflow-wrap:anywhere }
+.slot > div:not(.shift-name) { min-width:0 }
+.vacant,.add-period { margin:auto; color:#54786e; justify-content:center; font-size:13px }
+.add-period { width:100%; min-height:36px; border-radius:9px; flex:1; max-height:72px }
+.add-period svg { background:#edf5f1; padding:3px; border-radius:50%; width:24px; height:24px }
+.add-period:hover { background:#daf0e7; color:#174f44 }
+.day-picks,.shift-name,.add-period span { display:none }
+.lesson {
+  padding:9px 6px 6px; border-radius:10px; border-top:4px solid var(--ink);
+  background:#f7faf8; background:color-mix(in srgb,var(--ink) 12%,white);
+  font-size:13px; line-height:1.45;
+}
+.lesson.highlight { outline:2px solid #14755e }
+.period-time { font-weight:800; font-size:12px; letter-spacing:-.035em; font-variant-numeric:tabular-nums }
+.lesson strong { display:block; margin:4px 0; font-size:14px }
+.lesson p { align-items:flex-start; font-size:12px; color:#435c56; gap:4px; margin:4px 0 }
+.lesson p svg { width:13px; height:13px; margin-top:2px }
+.period-actions { justify-content:space-between; gap:2px }
+.period-actions button { display:grid; place-items:center; min-height:35px; flex:1; border-radius:8px }
+.period-actions button:last-child { color:#a03f39 }
+.period-actions button:hover { background:#fff }
+.attend { border-radius:7px; width:100%; padding:7px 1px; font-size:12px; background:#fff; color:#13584a; font-weight:700 }
+.attend:hover { background:var(--pine); color:white }
+@container (max-width:899px) {
+  .week-columns { display:block }
+  .week-columns .shift-key,.week-columns section:not(.chosen) { display:none }
+  .week-columns .chosen { display:block; background:white; border:0 }
+  .week-columns section .day-heading { flex-direction:row; gap:8px; padding:12px 16px; justify-content:flex-start; box-shadow:none }
+  .week-columns .day-heading small { margin-left:auto; font-size:12px }
+  .day-picks { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); padding:10px 5px; gap:2px }
+  .day-picks button { display:grid; justify-items:center; padding:7px 0; border-radius:12px; font-size:12px }
+  .day-picks b { font-size:17px }
+  .day-picks small { font-size:11px }
+  .day-picks button[aria-current] { background:#e1eee4 }
+  .day-picks button[aria-pressed=true] { background:var(--pine); color:white }
+  .shift-name { display:flex; font-weight:700; color:var(--tone) }
+  .slot { display:grid; grid-template-columns:1fr auto; align-items:center; padding:12px 14px; gap:10px }
+  .slot > :not(.shift-name,.add-period,.vacant) { grid-column:1/-1 }
+  .slot .add-period { grid-row:1; grid-column:2; min-height:40px; padding:0 7px }
+  .add-period span { display:inline }
+  .lesson { position:relative; padding:14px; border-left:4px solid var(--ink); border-top:0 }
+  .lesson strong { font-size:17px }
+  .lesson p,.period-time { font-size:14px }
+  .period-actions { position:absolute; right:8px; top:4px }
+  .period-actions button { min-width:40px; min-height:40px }
+  .period-time { margin-right:78px }
+  .attend { font-size:14px; min-height:42px; margin-top:9px }
+}
+@container (max-width:365px) {
+  .week-heading { padding:12px; gap:4px }
+  .week-heading > div { font-size:14px }
+  .week-heading > span { font-size:11px }
+}
+

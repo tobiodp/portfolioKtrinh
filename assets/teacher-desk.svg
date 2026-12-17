@@ -1,0 +1,37 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 410 224" fill="none">
+  <defs>
+    <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" stroke="#caffef" opacity=".18"/></pattern>
+    <linearGradient id="glass" x2="1" y2=".5"><stop stop-color="#fff" stop-opacity=".45"/><stop offset="1" stop-color="#92e5d1" stop-opacity=".2"/></linearGradient>
+    <path id="spark" d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10" fill="#ffe2a2"/>
+  </defs>
+  <circle cx="229" cy="138" r="131" fill="url(#grid)"/>
+  <ellipse cx="218" cy="201" rx="179" ry="10" fill="#082e32" opacity=".44"/>
+  <g stroke="#b4d5c9" stroke-width="1.6" stroke-linecap="round">
+    <ellipse cx="162" cy="66" rx="61" ry="20" transform="rotate(-24 162 66)"/>
+    <ellipse cx="162" cy="66" rx="61" ry="20" transform="rotate(36 162 66)"/>
+    <ellipse cx="162" cy="66" rx="61" ry="20" transform="rotate(96 162 66)"/>
+    <circle cx="162" cy="66" r="11" fill="#e4b4a3" stroke="none"/>
+    <circle cx="209" cy="35" r="5" fill="#fff2c9"/>
+    <circle cx="119" cy="60" r="4" fill="#fff2c9"/>
+    <path d="M326 174Q316 88 372 44M334 99Q320 77 318 59M337 91L367 83"/>
+  </g>
+  <path fill="#add1b6" d="M352 66Q343 37 385 22Q387 56 352 66M329 90Q301 82 306 40Q333 57 329 90M341 91Q359 64 392 77Q378 99 341 91M328 124Q351 94 377 111Q351 134 328 124"/>
+  <g transform="rotate(-7 154 170)">
+    <path d="M77 164H254V197H77Q51 182 77 164" fill="#fff2d3" stroke="#dfa995" stroke-width="6"/>
+    <path d="M77 161H124V200H77Q46 181 77 161" fill="#dfa995"/>
+    <path d="M137 177H247M161 186H247" stroke="#dfb383" stroke-width="2"/>
+    <path d="M180 184H196V211L188 205L180 211" fill="#b67e6e"/>
+    <path d="M90 129H235Q257 145 235 161H90Z" fill="#fff5da" stroke="#dec28f" stroke-width="5"/>
+    <path d="M195 127H235Q261 144 235 163H195Z" fill="#dec28f"/>
+    <path d="M95 140H177M95 149H157" stroke="#dfb383" stroke-width="2"/>
+  </g>
+  <g stroke="#dcfff9" stroke-width="3" stroke-linejoin="round">
+    <path d="M267 73V112L224 181Q214 201 238 201H332Q354 201 343 181L300 112V73Z" fill="url(#glass)"/>
+    <rect x="258" y="62" width="51" height="13" rx="6" fill="#478e87"/>
+    <path d="M253 148Q270 139 289 148T315 148L337 185Q343 195 328 195H239Q226 195 232 184Z" fill="#88bcad" stroke="none"/>
+    <path d="M275 84V113L258 139M245 163L233 183M316 166H305M324 178H312" stroke-linecap="round"/>
+    <circle cx="276" cy="175" r="6"/><circle cx="294" cy="132" r="4"/><circle cx="286" cy="37" r="7"/><circle cx="266" cy="17" r="3"/>
+  </g>
+  <use href="#spark" x="83" y="42"/><use href="#spark" x="238" y="106"/><use href="#spark" x="376" y="167"/>
+  <text x="30" y="125" transform="rotate(-12 30 125)" fill="#c7f6e8" font-family="Georgia" font-style="italic" font-size="25">a² + b²</text>
+</svg>

@@ -4,51 +4,10 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Phiếu Học Phí & Thanh Toán SePay | Lớp Học Cô Trinh</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Quicksand:wght@600;700&display=swap" rel="stylesheet">
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            brand: {
-              cream: '#FAF6F0',
-              creamDark: '#F3EDE2',
-              pink: '#F7C5CC',
-              pinkSoft: '#FDF0F2',
-              pinkDark: '#E08390',
-              sage: '#CDE4DC',
-              sageSoft: '#EDF6F3',
-              sageDark: '#5E9385',
-              brown: '#533E2D',
-              brownLight: '#7E6857',
-              brownDark: '#352417',
-              accent: '#E7786B'
-            }
-          },
-          fontFamily: {
-            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
-            display: ['"Quicksand"', 'sans-serif']
-          }
-        }
-      }
-    }
-  </script>
-  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" href="assets/pay.css">
+  <script src="assets/lucide.min.js"></script>
   <style>
-    .app-bg-mesh {
-      background-color: #FAF6F0;
-      background-image:
-        radial-gradient(at 10% 5%, rgba(247, 197, 204, 0.28) 0px, transparent 48%),
-        radial-gradient(at 90% 10%, rgba(205, 228, 220, 0.34) 0px, transparent 50%),
-        radial-gradient(at 50% 95%, rgba(254, 240, 138, 0.16) 0px, transparent 52%);
-      background-attachment: fixed;
-    }
-    .card-elevated {
-      box-shadow: 0 12px 32px -14px rgba(83, 62, 45, 0.16), 0 2px 8px -2px rgba(83, 62, 45, 0.05);
-    }
+
     .cal-day-cell {
       height: 40px;
       border-radius: 12px;
@@ -57,21 +16,21 @@
       justify-content: center;
       font-size: 12px;
       font-weight: 700;
-      border: 1.5px solid rgba(83, 62, 45, 0.12);
+      border: 1.5px solid rgba(49, 77, 67, 0.12);
       background: #FFFFFF;
-      color: #7E6857;
+      color: #51685f;
     }
     .cal-day-attended {
-      background: linear-gradient(145deg, #FEF08A 0%, #FDE047 100%) !important;
-      border-color: #EAB308 !important;
+      background: linear-gradient(145deg, #f7eccd 0%, #eddaaa 100%) !important;
+      border-color: #b49655 !important;
       color: #422006 !important;
       box-shadow: 0 2px 8px -3px rgba(234, 179, 8, 0.45);
     }
     .cal-day-empty {
       height: 40px;
       border-radius: 12px;
-      background: rgba(250, 246, 240, 0.65);
-      border: 1px dashed rgba(247, 197, 204, 0.45);
+      background: rgba(249, 251, 247, 0.65);
+      border: 1px dashed rgba(197, 216, 203, 0.45);
     }
     @media print {
       .no-print { display: none !important; }
@@ -80,10 +39,11 @@
       .cal-day-attended {
         -webkit-print-color-adjust: exact !important;
         print-color-adjust: exact !important;
-        background: #FFFF00 !important;
+        background: #eddaaa !important;
       }
     }
   </style>
+  <link rel="stylesheet" href="assets/theme.css">
 </head>
 <body class="app-bg-mesh text-brand-brown font-sans antialiased min-h-screen py-6 px-4">
 
@@ -91,11 +51,11 @@
     <div class="no-print flex items-center justify-between gap-3">
       <a href="index.html" class="inline-flex items-center gap-1.5 text-xs font-bold text-brand-brownLight hover:text-brand-accent bg-white/90 px-3.5 py-2.5 rounded-xl border border-brand-pink/40 shadow-xs transition-all">
         <i data-lucide="arrow-left" class="w-4 h-4"></i>
-        <span>Trang chủ Lớp Học Cô Trinh</span>
+        <span>Trang chủ</span>
       </a>
       <button onclick="window.print()" class="inline-flex items-center gap-1.5 text-xs font-bold text-brand-brownDark bg-white/90 hover:bg-brand-pinkSoft px-3.5 py-2.5 rounded-xl border border-brand-pink/40 shadow-xs transition-all">
         <i data-lucide="printer" class="w-4 h-4 text-brand-accent"></i>
-        <span>In phiếu học phí</span>
+        <span>In phiếu</span>
       </button>
     </div>
 
@@ -114,7 +74,7 @@
         <div class="h-1.5 bg-gradient-to-r from-brand-accent via-brand-pinkDark to-yellow-400"></div>
         <div class="p-5 sm:p-7 space-y-4">
           <div class="text-center space-y-1">
-            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-brand-pinkSoft text-brand-accent text-[10px] font-extrabold uppercase tracking-wider">🌸 Lớp Học Cô Trinh</span>
+            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-brand-pinkSoft text-brand-accent text-[10px] font-extrabold uppercase tracking-wider">Lớp học Cô Trinh</span>
             <h1 class="font-display font-extrabold text-xl sm:text-2xl text-brand-brownDark" id="rcptTitle">HỌC PHÍ THÁNG</h1>
             <p class="font-bold text-xs sm:text-sm text-brand-accent uppercase tracking-wide" id="rcptSubject">MÔN TOÁN</p>
             <p class="text-xs text-brand-brownLight" id="rcptRange"></p>
@@ -299,7 +259,7 @@
         const mm = String(inv.month).padStart(2, '0');
         const daysInMonth = new Date(inv.year, inv.month, 0).getDate();
 
-        document.getElementById('rcptTitle').innerText = `HỌC PHÍ THÁNG ${inv.month}`;
+        document.getElementById('rcptTitle').innerText = `Học phí tháng ${inv.month}`;
         document.getElementById('rcptSubject').innerText = `MÔN ${(inv.subject || 'TOÁN').toUpperCase()}`;
         document.getElementById('rcptRange').innerText = `Từ ngày 1/${inv.month}/${inv.year} đến ${daysInMonth}/${inv.month}/${inv.year}`;
         document.getElementById('rcptStudent').innerText = inv.student_name;

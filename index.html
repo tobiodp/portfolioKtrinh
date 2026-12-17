@@ -5,50 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Lớp Học Cô Trinh | Gia Sư Toán & Khoa Học Tự Nhiên THCS</title>
   <meta name="description" content="Lớp học Cô Trinh - Tốt nghiệp Sư phạm Khoa học tự nhiên. Chuyên dạy kèm Toán (lớp 6, 7, 8) và KHTN (lớp 6, 7, 8, 9) tại Đà Nẵng.">
-  
-  <!-- Google Fonts: Quicksand & Playfair Display / Be Vietnam Pro -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
-  
-  <!-- Tailwind CSS CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            brand: {
-              cream: '#FAF6F0',
-              creamDark: '#F3EDE2',
-              pink: '#F7C5CC',
-              pinkSoft: '#FDF0F2',
-              pinkDark: '#E08390',
-              sage: '#CDE4DC',
-              sageSoft: '#EDF6F3',
-              sageDark: '#5E9385',
-              brown: '#533E2D',
-              brownLight: '#7E6857',
-              brownDark: '#352417',
-              accent: '#E7786B'
-            }
-          },
-          fontFamily: {
-            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
-            display: ['"Quicksand"', 'sans-serif']
-          },
-          boxShadow: {
-            'soft': '0 10px 30px -5px rgba(83, 62, 45, 0.08)',
-            'hover': '0 20px 40px -10px rgba(83, 62, 45, 0.15)',
-          }
-        }
-      }
-    }
-  </script>
 
-  <!-- Lucide Icons -->
-  <script src="https://unpkg.com/lucide@latest"></script>
 
+  <link rel="stylesheet" href="assets/home.css">
+  <script defer src="assets/lucide.min.js"></script>
   <style>
     html {
       scroll-padding-top: 5.5rem;
@@ -56,15 +16,15 @@
 
     /* Custom animations and styling */
     .glass-nav {
-      background: rgba(250, 246, 240, 0.88);
+      background: rgba(249, 251, 247, 0.88);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
       transition: box-shadow 220ms ease, background-color 220ms ease, border-color 220ms ease;
     }
     .glass-nav.is-scrolled {
-      background: rgba(250, 246, 240, 0.96);
-      box-shadow: 0 10px 30px -12px rgba(83, 62, 45, 0.14);
-      border-bottom-color: rgba(247, 197, 204, 0.55);
+      background: rgba(249, 251, 247, 0.96);
+      box-shadow: 0 10px 30px -12px rgba(49, 77, 67, 0.14);
+      border-bottom-color: rgba(197, 216, 203, 0.55);
     }
     .glass-nav.is-scrolled .nav-inner {
       height: 4.25rem;
@@ -86,7 +46,7 @@
     }
     .card-lift:hover {
       transform: translateY(-4px);
-      box-shadow: 0 18px 36px -14px rgba(83, 62, 45, 0.18);
+      box-shadow: 0 18px 36px -14px rgba(49, 77, 67, 0.18);
     }
 
     /* Accessible scroll reveal respecting reduced motion */
@@ -110,14 +70,46 @@
     }
 
     .bg-dot-grid {
-      background-image: radial-gradient(rgba(83, 62, 45, 0.08) 1px, transparent 1px);
+      background-image: radial-gradient(rgba(49, 77, 67, 0.08) 1px, transparent 1px);
       background-size: 22px 22px;
     }
 
-    #feedbackModal {
-      overscroll-behavior: contain;
+
+    :focus-visible { outline: 3px solid #176457; outline-offset: 4px }
+    #mobileMenu { background: #fafbf8; max-height: calc(100dvh - 100px); overflow: auto }
+    #regForm label { font-size: .875rem }
+    #regForm > div > div { min-width: 0 }
+    @media(max-width:639px){
+      #hero .intro > div.flex a { padding-inline: 14px; font-size: 14px }
+    }
+    #mainHeader a { min-height: 44px }
+    #hero {
+      background: radial-gradient(ellipse at 80% 40%, #d5e5da, transparent 48%),
+                  linear-gradient(125deg,#fafbf8,#edf2ed);
+    }
+    #hero h1 { font-size: clamp(2rem,4vw,3.5rem); line-height: 1.17; letter-spacing: -.035em }
+    #hero h1 span { color: #266655 }
+    #hero .portrait { box-shadow: 0 22px 48px #21473a20 }
+    #courses a[href="#regForm"] { min-height: 44px; font-size: .9rem }
+    #regForm :is(input,select,textarea) { font-size: 16px; min-width: 0; border-color: #b9ccc1 }
+    #regForm :disabled { cursor: wait; opacity: .7 }
+    @media(max-width:639px){
+      #mainHeader .nav-inner { padding-inline: 10px; gap: 4px }
+      #mainHeader .nav-inner > div { gap: 2px }
+      #mainHeader a[href="classroom.html"] { padding: 8px; gap: 4px }
+      #mainHeader a[href="#hero"] > div:first-child { display:none }
+      #mainHeader a[href="#hero"] span:first-child { font-size: 15px }
+      #hero { padding-block: 1.5rem 3rem }
+      #hero .intro > * + * { margin-top: 1rem }
+      #hero .portrait { max-width: 310px }
+      #backToTopBtn { display:none }
+      section:not(#hero) { padding-block: 2.5rem }
+    }
+    @media(prefers-reduced-motion:reduce){
+      *,html { animation:none!important; transition:none!important; scroll-behavior:auto!important }
     }
   </style>
+  <link rel="stylesheet" href="assets/theme.css">
 </head>
 <body class="bg-brand-cream text-brand-brown font-sans antialiased selection:bg-brand-pink selection:text-brand-brownDark">
 
@@ -125,7 +117,7 @@
   <header class="fixed top-2.5 sm:top-3.5 left-0 right-0 z-50 px-3 sm:px-6 transition-all" id="mainHeaderWrap">
     <div class="max-w-6xl mx-auto glass-nav border border-brand-pink/45 rounded-2xl shadow-soft transition-all" id="mainHeader">
       <div class="px-4 sm:px-6 h-16 sm:h-[72px] nav-inner flex items-center justify-between gap-4">
-      
+
       <!-- Logo (shrink-0 & whitespace-nowrap to never break line) -->
       <a href="#hero" class="flex items-center gap-2.5 sm:gap-3 group shrink-0">
         <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-brand-pinkSoft border-2 border-brand-pink flex items-center justify-center text-brand-accent shadow-sm group-hover:scale-105 transition-transform shrink-0">
@@ -144,10 +136,10 @@
       <!-- Desktop Nav Links (Visible on lg+ screens with whitespace-nowrap) -->
       <nav class="hidden lg:flex items-center gap-5 xl:gap-7 font-medium text-sm text-brand-brown whitespace-nowrap">
         <a href="#about" class="hover:text-brand-accent transition-colors">Giới thiệu</a>
-        <a href="#education" class="hover:text-brand-accent transition-colors">Học vấn & Bằng cấp</a>
+        <a href="#education" class="hover:text-brand-accent transition-colors">Học vấn</a>
         <a href="#courses" class="hover:text-brand-accent transition-colors">Môn học</a>
         <a href="#feedbacks" class="hover:text-brand-accent transition-colors flex items-center gap-1.5">
-          <span>Feedback</span> 
+          <span>Đánh giá</span>
           <span class="px-1.5 py-0.5 text-[10px] bg-brand-pink text-brand-brownDark font-bold rounded-full">5.0 ★</span>
         </a>
       </nav>
@@ -157,7 +149,7 @@
         <!-- Classroom LMS Portal Button -->
         <a href="classroom.html" class="flex items-center gap-2 px-3.5 py-2 rounded-full bg-brand-pinkSoft border border-brand-pink text-brand-brownDark font-bold text-xs hover:bg-brand-pink transition-all whitespace-nowrap shadow-sm">
           <i data-lucide="graduation-cap" class="w-4 h-4 text-brand-accent"></i>
-          <span>Vào Lớp Học</span>
+          <span>Vào lớp</span>
         </a>
 
         <!-- Phone button (visible on xl+, icon-only on lg) -->
@@ -167,13 +159,13 @@
         </a>
 
         <!-- Register button (always cleanly displayed) -->
-        <a href="#contact" class="hidden sm:inline-flex items-center gap-2 px-4 sm:px-5 py-2 sm:py-2.5 rounded-full bg-brand-accent text-white font-semibold text-xs sm:text-sm shadow-md hover:bg-brand-pinkDark hover:shadow-lg transition-all transform hover:-translate-y-0.5 whitespace-nowrap">
+        <a href="#regForm" class="hidden sm:inline-flex items-center gap-2 px-4 sm:px-5 py-2 sm:py-2.5 rounded-full bg-brand-accent text-white font-semibold text-xs sm:text-sm shadow-md hover:bg-brand-pinkDark hover:shadow-lg transition-all transform hover:-translate-y-0.5 whitespace-nowrap">
           <span>Đăng ký học</span>
           <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
         </a>
 
         <!-- Mobile / Tablet Menu Toggle Button (shown below lg) -->
-        <button id="mobileMenuBtn" class="lg:hidden p-2 rounded-xl text-brand-brown hover:bg-brand-pinkSoft transition-colors shrink-0" aria-label="Toggle menu">
+        <button id="mobileMenuBtn" class="lg:hidden p-2 rounded-xl text-brand-brown hover:bg-brand-pinkSoft transition-colors shrink-0" aria-label="Menu chính" aria-controls="mobileMenu" aria-expanded="false">
           <i data-lucide="menu" class="w-6 h-6"></i>
         </button>
       </div>
@@ -187,7 +179,7 @@
       <a href="#education" class="block py-2 text-brand-brown font-medium hover:text-brand-accent transition-colors">Học vấn & Bằng cấp</a>
       <a href="#courses" class="block py-2 text-brand-brown font-medium hover:text-brand-accent transition-colors">Môn học & Hình thức</a>
       <a href="#feedbacks" class="block py-2 text-brand-brown font-medium hover:text-brand-accent transition-colors flex items-center justify-between">
-        <span>Phản hồi của phụ huynh (Feedback)</span>
+        <span>Đánh giá của phụ huynh</span>
         <span class="px-2 py-0.5 text-xs bg-brand-pink text-brand-brownDark font-bold rounded-full">5.0 ★</span>
       </a>
       <div class="pt-4 border-t border-brand-pink/30 flex flex-col gap-2.5">
@@ -199,7 +191,7 @@
           <i data-lucide="phone-call" class="w-4 h-4"></i>
           <span>Gọi ngay: 0702.498.036</span>
         </a>
-        <a href="https://zalo.me/0702498036" target="_blank" class="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-[#0068FF] text-white font-semibold text-center shadow-md">
+        <a href="https://zalo.me/0702498036" target="_blank" class="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-brand-accent text-white font-semibold text-center shadow-md">
           <i data-lucide="message-circle" class="w-4 h-4"></i>
           <span>Nhắn Zalo Cô Trinh</span>
         </a>
@@ -216,171 +208,71 @@
 
       <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-          
+
           <!-- Left Column: Content -->
-          <div class="lg:col-span-7 space-y-6 text-center lg:text-left">
-            
+          <div class="intro lg:col-span-7 space-y-6 text-center lg:text-left">
+
             <!-- Badge -->
             <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-brand-pinkSoft border border-brand-pink text-brand-brownDark text-xs sm:text-sm font-semibold shadow-sm">
-              <span class="w-2.5 h-2.5 rounded-full bg-brand-accent animate-ping"></span>
-              <span>Đang mở tuyển sinh năm học mới</span>
+              <span class="w-2.5 h-2.5 rounded-full bg-brand-accent "></span>
+              <span>Gia sư THCS · Hòa Tiến, Đà Nẵng</span>
             </div>
 
-            <!-- Title -->
-            <h1 class="font-display font-extrabold text-3xl sm:text-4xl md:text-5xl text-brand-brownDark leading-tight tracking-tight">
-              Khơi dậy niềm yêu thích <br class="hidden sm:inline">
-              <span class="relative inline-block text-brand-accent">
-                <span class="relative z-10">Toán & Khoa Học Tự Nhiên</span>
-                <svg class="absolute -bottom-[20px] sm:-bottom-[25px] left-0 w-full z-0 pointer-events-none" viewBox="0 0 300 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-                  <path d="M5 16C70 8 190 6 295 14" stroke="#E7786B" stroke-width="4" stroke-linecap="round" opacity="0.85"/>
-                </svg>
-              </span>
+            <h1 class="font-display font-bold text-brand-brownDark">
+              Học cùng cô Trinh<br>
+              <span>Toán &amp; Khoa học<br>tự nhiên</span>
             </h1>
-
-            <p class="text-base sm:text-lg text-brand-brownLight leading-relaxed max-w-2xl mx-auto lg:mx-0">
-              Chào ba mẹ và các em học sinh! Mình là <strong>Cô Trinh</strong> – Cử nhân Sư phạm Khoa học tự nhiên. Với phương pháp giảng dạy trực quan, kiên nhẫn và thấu hiểu tâm lý lứa tuổi cấp 2, lớp học sẽ giúp học sinh lấy lại căn bản vững chắc, tự tin phát huy tư duy logic.
+            <p class="text-base sm:text-lg leading-relaxed max-w-lg mx-auto lg:mx-0">
+              Cô dạy <strong>Toán lớp 6–8</strong> và <strong>Khoa học tự nhiên lớp 6–9</strong>.
+              Học riêng hoặc theo nhóm tối đa 5 bạn, tại nhà cô hoặc nhà học sinh.
             </p>
-
-            <!-- Key Points Badges -->
-            <div class="flex flex-wrap gap-2.5 justify-center lg:justify-start pt-2">
-              <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-white/80 border border-brand-pink/50 text-xs sm:text-sm font-medium text-brand-brown shadow-sm">
-                <i data-lucide="check-circle" class="w-4 h-4 text-emerald-600"></i> Dạy kèm 1:1, 1:2
-              </span>
-              <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-white/80 border border-brand-sage text-xs sm:text-sm font-medium text-brand-brown shadow-sm">
-                <i data-lucide="check-circle" class="w-4 h-4 text-emerald-600"></i> Nhóm nhỏ 3 - 5 bạn
-              </span>
-              <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-white/80 border border-brand-pink/50 text-xs sm:text-sm font-medium text-brand-brown shadow-sm">
-                <i data-lucide="check-circle" class="w-4 h-4 text-emerald-600"></i> Tại nhà GV hoặc nhà HS
-              </span>
-            </div>
-
-            <!-- Call to Actions -->
-            <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 pt-4">
-              <a href="https://zalo.me/0702498036" target="_blank" class="w-full sm:w-auto flex items-center justify-center gap-3 px-7 py-3.5 rounded-full bg-[#0068FF] text-white font-bold shadow-lg hover:shadow-xl hover:bg-[#0052cc] transition-all transform hover:-translate-y-0.5">
-                <i data-lucide="message-square" class="w-5 h-5"></i>
-                <span>Nhắn Zalo Tư Vấn Ngay</span>
+            <div class="flex flex-wrap gap-3 justify-center lg:justify-start">
+              <a href="#regForm" class="inline-flex items-center justify-center gap-2 rounded-full px-6 py-4 bg-brand-accent text-white font-bold shadow-md hover:bg-brand-brownDark">
+                Đăng ký học thử <i data-lucide="arrow-right" class="w-5 h-5"></i>
               </a>
-              <a href="tel:0702498036" class="w-full sm:w-auto flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-full bg-white border border-brand-pink text-brand-brown font-bold shadow-sm hover:bg-brand-pinkSoft hover:text-brand-brownDark transition-all">
-                <i data-lucide="phone" class="w-4 h-4 text-brand-accent"></i>
-                <span>Hotline: 0702.498.036</span>
-              </a>
+              <a href="#courses" class="inline-flex items-center justify-center rounded-full px-5 py-3 border border-brand-brownLight font-bold hover:bg-white">Xem môn học</a>
             </div>
-
-            <!-- Trust Micro-bar -->
-            <div class="pt-6 border-t border-brand-pink/30 flex flex-wrap items-center justify-center lg:justify-start gap-6 text-xs text-brand-brownLight">
-              <a href="https://www.google.com/maps/place/15%C2%B057'04.6%22N+108%C2%B008'03.7%22E/@15.9512692,108.1317826,17z" target="_blank" class="flex items-center gap-2 hover:text-brand-accent transition-colors" title="Xem vị trí trên Google Maps">
-                <i data-lucide="map-pin" class="w-4 h-4 text-brand-accent"></i>
-                <span>Hòa Tiến / Hòa Vang, Đà Nẵng</span>
-              </a>
-              <div class="flex items-center gap-2">
-                <i data-lucide="award" class="w-4 h-4 text-amber-600"></i>
-                <span>Tốt nghiệp ĐH Sư Phạm</span>
-              </div>
-              <div class="flex items-center gap-2">
-                <i data-lucide="shield-check" class="w-4 h-4 text-emerald-600"></i>
-                <span>Theo dõi học phí & bài tập online</span>
-              </div>
-            </div>
-
+            <a href="https://zalo.me/0702498036" target="_blank" class="inline-flex items-center gap-2 py-2 text-brand-sageDark font-bold hover:underline">
+              <i data-lucide="message-circle" class="w-5 h-5"></i> Hỏi cô qua Zalo · 0702 498 036
+            </a>
           </div>
 
           <!-- Right Column: Teacher Portrait Card -->
           <div class="lg:col-span-5 flex justify-center">
             <div class="relative w-full max-w-sm">
-              
+
               <!-- Decorative Backdrop -->
               <div class="absolute inset-0 bg-brand-pink rounded-3xl rotate-3 scale-95 opacity-60"></div>
               <div class="absolute inset-0 bg-brand-sage rounded-3xl -rotate-2 scale-98 opacity-70"></div>
 
               <!-- Main Card -->
-              <div class="relative bg-white p-4 sm:p-5 rounded-3xl shadow-soft border border-brand-pink/40 space-y-4">
-                
+              <div class="portrait relative bg-white p-3 rounded-3xl shadow-soft border border-brand-pink/40 space-y-4">
+
                 <!-- Image Wrapper with fallback and easy link instructions -->
                 <div class="relative w-full aspect-[4/5] rounded-2xl overflow-hidden bg-brand-cream border border-brand-pink/30 shadow-inner group">
-                  <!-- 
+                  <!--
                     HƯỚNG DẪN THAY ẢNH:
                     Bạn chỉ cần thay đường dẫn trong src bên dưới bằng link ảnh chân dung của cô Trinh
                     Ví dụ: src="assets/co_trinh.jpg" hoặc link ảnh online https://...
                   -->
-                  <img 
-                    id="teacherAvatar" 
-                    src="assets/co_trinh.jpg" 
-                    alt="Cô Trinh - Giáo viên Toán và Khoa Học Tự Nhiên" 
+                  <img
+                    id="teacherAvatar"
+                    src="assets/co_trinh.jpg"
+                    alt="Cô Trinh - Giáo viên Toán và Khoa Học Tự Nhiên"
                     class="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500"
                     onerror="this.src='assets/poster.jpg'"
                   />
-                  
+
                   <div class="absolute bottom-3 left-3 right-3 p-3 rounded-xl bg-white/90 backdrop-blur-md border border-white/40 shadow-sm">
                     <p class="font-display font-bold text-sm text-brand-brownDark">Cô Trinh</p>
                     <p class="text-[11px] text-brand-brownLight">Cử nhân Sư phạm Khoa học tự nhiên</p>
                   </div>
                 </div>
 
-                <!-- Card Highlights below image -->
-                <div class="grid grid-cols-2 gap-2 text-center">
-                  <div class="p-2.5 rounded-xl bg-brand-pinkSoft border border-brand-pink/50">
-                    <p class="text-xs text-brand-brownLight">Khối lớp dạy</p>
-                    <p class="font-bold text-sm text-brand-brownDark">Lớp 6, 7, 8, 9</p>
-                  </div>
-                  <div class="p-2.5 rounded-xl bg-brand-sageSoft border border-brand-sage">
-                    <p class="text-xs text-brand-brownLight">Hình thức</p>
-                    <p class="font-bold text-sm text-brand-brownDark">1:1 & Nhóm 3-5</p>
-                  </div>
                 </div>
-
-              </div>
-
-              <!-- Floating badge top right -->
-              <div class="absolute -top-3 -right-3 bg-brand-accent text-white px-3.5 py-1.5 rounded-full font-bold text-xs shadow-md flex items-center gap-1.5 pulse-subtle">
-                <i data-lucide="heart" class="w-3.5 h-3.5 fill-current"></i>
-                <span>Tận tâm & Kiên nhẫn</span>
-              </div>
-
-            </div>
-          </div>
-
-        </div>
-
-        <!-- Bento Highlight Strip -->
-        <div class="mt-12 grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-          <div class="bg-white/90 backdrop-blur rounded-2xl p-4 border border-brand-pink/45 shadow-sm card-lift flex items-center gap-3">
-            <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-brand-pinkSoft to-brand-pink/50 text-brand-accent flex items-center justify-center shrink-0">
-              <i data-lucide="users" class="w-5 h-5"></i>
-            </div>
-            <div>
-              <p class="font-display font-extrabold text-lg text-brand-brownDark leading-tight">1:1 – 5 bạn</p>
-              <p class="text-[11px] text-brand-brownLight font-medium">Sĩ số nhỏ kèm sát sao</p>
-            </div>
-          </div>
-          <div class="bg-white/90 backdrop-blur rounded-2xl p-4 border border-brand-sage/60 shadow-sm card-lift flex items-center gap-3">
-            <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-brand-sageSoft to-brand-sage/60 text-brand-sageDark flex items-center justify-center shrink-0">
-              <i data-lucide="calendar-clock" class="w-5 h-5"></i>
-            </div>
-            <div>
-              <p class="font-display font-extrabold text-lg text-brand-brownDark leading-tight">Linh hoạt</p>
-              <p class="text-[11px] text-brand-brownLight font-medium">Sắp lịch Sáng / Chiều / Tối</p>
-            </div>
-          </div>
-          <div class="bg-white/90 backdrop-blur rounded-2xl p-4 border border-amber-200 shadow-sm card-lift flex items-center gap-3">
-            <div class="w-11 h-11 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
-              <i data-lucide="star" class="w-5 h-5 fill-amber-400"></i>
-            </div>
-            <div>
-              <p class="font-display font-extrabold text-lg text-brand-brownDark leading-tight">5.0 ★</p>
-              <p class="text-[11px] text-brand-brownLight font-medium">Phụ huynh hài lòng</p>
-            </div>
-          </div>
-          <div class="bg-white/90 backdrop-blur rounded-2xl p-4 border border-indigo-200/80 shadow-sm card-lift flex items-center gap-3">
-            <div class="w-11 h-11 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
-              <i data-lucide="laptop" class="w-5 h-5"></i>
-            </div>
-            <div>
-              <p class="font-display font-extrabold text-lg text-brand-brownDark leading-tight">LMS Riêng</p>
-              <p class="text-[11px] text-brand-brownLight font-medium">Bài tập & Học phí online</p>
             </div>
           </div>
         </div>
-
       </div>
     </section>
 
@@ -388,7 +280,7 @@
     <!-- ==================== GIỚI THIỆU & TRIẾT LÝ GIẢNG DẠY ==================== -->
     <section id="about" class="py-16 bg-white border-y border-brand-pink/30">
       <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-        
+
         <div class="text-center max-w-2xl mx-auto space-y-3 mb-12">
           <span class="text-brand-accent font-semibold text-xs tracking-wider uppercase bg-brand-pinkSoft px-3 py-1 rounded-full">
             Tâm huyết với nghề giáo
@@ -402,7 +294,7 @@
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8">
-          
+
           <!-- Card 1 -->
           <div class="p-6 rounded-2xl bg-brand-cream border border-brand-pink/40 hover:shadow-hover transition-all duration-300 space-y-4">
             <div class="w-12 h-12 rounded-xl bg-brand-pink text-brand-brownDark flex items-center justify-center font-bold">
@@ -445,9 +337,9 @@
     <!-- ==================== HỌC VẤN & BẰNG CẤP (EDUCATION) ==================== -->
     <section id="education" class="py-16 bg-brand-cream relative">
       <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-        
+
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-          
+
           <!-- Left: Text & Timeline -->
           <div class="lg:col-span-7 space-y-6">
             <div class="space-y-2">
@@ -464,7 +356,7 @@
 
             <!-- Timeline Items -->
             <div class="space-y-4 pt-2">
-              
+
               <!-- Item 1 -->
               <div class="flex gap-4 p-4 rounded-2xl bg-white border border-brand-pink/40 shadow-sm hover:border-brand-accent transition-colors">
                 <div class="flex-shrink-0 w-11 h-11 rounded-xl bg-brand-pinkSoft text-brand-accent flex items-center justify-center">
@@ -521,15 +413,15 @@
                 <span class="text-xs text-brand-brownLight font-medium">Xác thực chính quy</span>
               </div>
 
-              <!-- 
+              <!--
                 CHỖ NÀY DÀNH ĐỂ LINK ẢNH BẰNG TỐT NGHIỆP / CHỨNG CHỈ (NẾU CÓ):
                 Thay src="assets/bang_cap.jpg"
               -->
               <div class="relative aspect-[4/3] rounded-2xl overflow-hidden bg-brand-cream border-2 border-dashed border-brand-pink flex flex-col items-center justify-center p-4 text-center group cursor-pointer hover:bg-brand-pinkSoft/40 transition-colors">
-                <img 
-                  id="certImage" 
-                  src="assets/poster.jpg" 
-                  alt="Thông tin tuyển sinh và bằng cấp Cô Trinh" 
+                <img
+                  id="certImage"
+                  src="assets/poster.jpg"
+                  alt="Thông tin tuyển sinh và bằng cấp Cô Trinh"
                   class="w-full h-full object-contain rounded-xl"
                 />
               </div>
@@ -549,7 +441,7 @@
     <!-- ==================== CÁC MÔN GIẢNG DẠY & HÌNH THỨC ==================== -->
     <section id="courses" class="py-16 bg-brand-cream">
       <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-        
+
         <div class="text-center max-w-2xl mx-auto space-y-3 mb-12">
           <span class="text-brand-accent font-semibold text-xs tracking-wider uppercase bg-brand-pinkSoft px-3 py-1 rounded-full">
             Chương trình đào tạo
@@ -564,7 +456,7 @@
 
         <!-- Môn học Cards -->
         <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-12">
-          
+
           <!-- Box Toán -->
           <div class="bg-white rounded-3xl p-6 sm:p-8 border-2 border-brand-pink/50 shadow-soft hover:shadow-hover transition-all space-y-5">
             <div class="flex items-center justify-between">
@@ -598,7 +490,7 @@
 
             <div class="pt-4 border-t border-brand-pink/30 flex items-center justify-between">
               <span class="text-xs text-brand-brownLight">Sĩ số: 1:1 hoặc nhóm 3-5 bạn</span>
-              <a href="#contact" class="text-xs sm:text-sm font-bold text-brand-accent hover:underline flex items-center gap-1">
+              <a data-subject="Toán" href="#regForm" class="text-xs sm:text-sm font-bold text-brand-accent hover:underline flex items-center gap-1">
                 Đăng ký học thử <i data-lucide="chevron-right" class="w-4 h-4"></i>
               </a>
             </div>
@@ -637,7 +529,7 @@
 
             <div class="pt-4 border-t border-brand-sage/40 flex items-center justify-between">
               <span class="text-xs text-brand-brownLight">Trực quan hóa thí nghiệm</span>
-              <a href="#contact" class="text-xs sm:text-sm font-bold text-brand-sageDark hover:underline flex items-center gap-1">
+              <a data-subject="KHTN" href="#regForm" class="text-xs sm:text-sm font-bold text-brand-sageDark hover:underline flex items-center gap-1">
                 Đăng ký học thử <i data-lucide="chevron-right" class="w-4 h-4"></i>
               </a>
             </div>
@@ -651,7 +543,7 @@
             3 Hình Thức Học Tập Linh Hoạt
           </h3>
           <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-center">
-            
+
             <div class="p-5 rounded-2xl bg-brand-pinkSoft/60 border border-brand-pink/50 space-y-2">
               <div class="w-10 h-10 mx-auto rounded-full bg-brand-pink flex items-center justify-center text-brand-brownDark font-bold">1</div>
               <h4 class="font-bold text-brand-brownDark">Dạy Kèm 1:1 Hoặc 1:2</h4>
@@ -686,7 +578,7 @@
     <!-- ==================== FEEDBACK & ĐÁNH GIÁ (TESTIMONIALS) ==================== -->
     <section id="feedbacks" class="py-16 bg-white border-y border-brand-pink/30">
       <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-        
+
         <div class="text-center max-w-2xl mx-auto space-y-3 mb-12">
           <div class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold">
             <span class="flex text-amber-500">★★★★★</span>
@@ -702,7 +594,7 @@
 
         <!-- Feedback Cards Grid -->
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
-          
+
           <!-- Review 1 -->
           <div class="p-6 rounded-2xl bg-brand-cream border border-brand-pink/40 shadow-sm hover:shadow-md transition-shadow space-y-4 flex flex-col justify-between">
             <div class="space-y-3">
@@ -720,7 +612,7 @@
                 “Bé nhà mình trước đây rất sợ học hình học, cứ tới giờ kiểm tra là lo lắng. Nhờ cô Trinh kiên nhẫn giảng từng bài, vẽ hình hướng dẫn chi tiết mà đợt thi giữa kỳ vừa rồi con được 8.5 điểm. Cảm ơn cô nhiều lắm ạ!”
               </p>
             </div>
-            
+
             <div class="pt-3 border-t border-brand-pink/30 flex items-center gap-3">
               <div class="w-10 h-10 rounded-full bg-brand-pinkSoft border border-brand-pink flex items-center justify-center font-bold text-brand-accent text-sm">
                 MH
@@ -749,7 +641,7 @@
                 “Cô Trinh dạy phần Hóa và Lý lớp 8 rất dễ hiểu. Cô cho xem video thí nghiệm nên em nhớ công thức nhanh chứ không phải học vẹt. Điểm kiểm tra 1 tiết của em tăng từ 6 lên 9 điểm luôn.”
               </p>
             </div>
-            
+
             <div class="pt-3 border-t border-brand-sage/40 flex items-center gap-3">
               <div class="w-10 h-10 rounded-full bg-brand-sageSoft border border-brand-sage flex items-center justify-center font-bold text-brand-sageDark text-sm">
                 ĐK
@@ -778,7 +670,7 @@
                 “Bé nhà tôi từ cấp 1 lên cấp 2 bị hụt hẫng cách học mới. May nhờ tìm được cô Trinh dạy kèm tại nhà, cô rất dịu dàng nhưng cũng rèn nếp tự giác làm bài tập cẩn thận. Rất yên tâm khi gửi gắm con cho cô.”
               </p>
             </div>
-            
+
             <div class="pt-3 border-t border-brand-pink/30 flex items-center gap-3">
               <div class="w-10 h-10 rounded-full bg-brand-pinkSoft border border-brand-pink flex items-center justify-center font-bold text-brand-accent text-sm">
                 TT
@@ -793,10 +685,7 @@
         </div>
 
         <div class="text-center pt-4">
-          <button onclick="document.getElementById('feedbackModal').classList.remove('hidden')" class="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-brand-accent hover:text-brand-brownDark transition-colors bg-brand-pinkSoft/60 hover:bg-brand-pinkSoft px-4 py-2.5 rounded-full border border-brand-pink/50 shadow-xs">
-            <i data-lucide="edit-3" class="w-4 h-4"></i>
-            <span>Ba mẹ hoặc học sinh muốn gửi thêm đánh giá cho cô Trinh? Bấm vào đây</span>
-          </button>
+          <a href="https://zalo.me/0702498036" target="_blank" class="inline-flex items-center gap-2 font-bold text-brand-accent underline py-3">Gửi nhận xét cho cô qua Zalo</a>
         </div>
 
       </div>
@@ -806,9 +695,9 @@
     <!-- ==================== FORM LIÊN HỆ & ĐĂNG KÝ HỌC THỬ ==================== -->
     <section id="contact" class="py-16 bg-brand-cream relative">
       <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
-        
+
         <div class="bg-white rounded-3xl p-6 sm:p-10 border-2 border-brand-pink shadow-soft space-y-8">
-          
+
           <div class="text-center space-y-2">
             <span class="text-brand-accent font-semibold text-xs tracking-wider uppercase bg-brand-pinkSoft px-3 py-1 rounded-full">
               Tư vấn miễn phí
@@ -823,7 +712,7 @@
 
           <!-- Quick Action Buttons -->
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <a href="https://zalo.me/0702498036" target="_blank" class="flex items-center justify-center gap-3 p-4 rounded-2xl bg-[#0068FF] text-white font-bold text-center shadow-md hover:bg-blue-600 transition-all">
+            <a href="https://zalo.me/0702498036" target="_blank" class="flex items-center justify-center gap-3 p-4 rounded-2xl bg-brand-accent text-white font-bold text-center shadow-md hover:bg-brand-pinkDark transition-all">
               <i data-lucide="message-circle" class="w-5 h-5"></i>
               <span>Chat Zalo Trực Tiếp: 0702.498.036</span>
             </a>
@@ -844,18 +733,19 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label class="block text-xs font-bold text-brand-brownDark mb-1.5" for="parentName">Họ và tên Phụ huynh / Học sinh *</label>
-                <input type="text" id="parentName" required placeholder="Ví dụ: Chị Lan hoặc Em Nam" class="w-full px-4 py-3 rounded-xl bg-brand-cream border border-brand-pink/60 focus:outline-none focus:ring-2 focus:ring-brand-accent text-sm text-brand-brownDark">
+                <input type="text" id="parentName" autocomplete="name" pattern=".*\S.*" required placeholder="Ví dụ: Chị Lan hoặc Em Nam" class="w-full px-4 py-3 rounded-xl bg-brand-cream border border-brand-pink/60 focus:outline-none focus:ring-2 focus:ring-brand-accent text-sm text-brand-brownDark">
               </div>
               <div>
                 <label class="block text-xs font-bold text-brand-brownDark mb-1.5" for="parentPhone">Số điện thoại / Zalo liên hệ *</label>
-                <input type="tel" id="parentPhone" required placeholder="Ví dụ: 0905 xxx xxx" class="w-full px-4 py-3 rounded-xl bg-brand-cream border border-brand-pink/60 focus:outline-none focus:ring-2 focus:ring-brand-accent text-sm text-brand-brownDark">
+                <input type="tel" id="parentPhone" autocomplete="tel" inputmode="tel" required placeholder="Ví dụ: 0905 xxx xxx" class="w-full px-4 py-3 rounded-xl bg-brand-cream border border-brand-pink/60 focus:outline-none focus:ring-2 focus:ring-brand-accent text-sm text-brand-brownDark">
               </div>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label class="block text-xs font-bold text-brand-brownDark mb-1.5" for="grade">Lớp học của con</label>
-                <select id="grade" class="w-full px-4 py-3 rounded-xl bg-brand-cream border border-brand-pink/60 focus:outline-none focus:ring-2 focus:ring-brand-accent text-sm text-brand-brownDark">
+                <label class="block text-xs font-bold text-brand-brownDark mb-1.5" for="grade">Lớp của học sinh *</label>
+                <select id="grade" required class="w-full px-4 py-3 rounded-xl bg-brand-cream border border-brand-pink/60 focus:outline-none focus:ring-2 focus:ring-brand-accent text-sm text-brand-brownDark">
+                  <option value="">Chọn lớp</option>
                   <option value="Lớp 6">Lớp 6 THCS</option>
                   <option value="Lớp 7">Lớp 7 THCS</option>
                   <option value="Lớp 8">Lớp 8 THCS</option>
@@ -865,6 +755,7 @@
               <div>
                 <label class="block text-xs font-bold text-brand-brownDark mb-1.5" for="studyFormat">Hình thức học mong muốn</label>
                 <select id="studyFormat" class="w-full px-4 py-3 rounded-xl bg-brand-cream border border-brand-pink/60 focus:outline-none focus:ring-2 focus:ring-brand-accent text-sm text-brand-brownDark">
+                  <option value="">Cần cô tư vấn</option>
                   <option value="Dạy kèm 1:1">Dạy kèm cá nhân 1:1</option>
                   <option value="Dạy kèm 1:2">Dạy kèm 1:2</option>
                   <option value="Nhóm nhỏ 3-5 bạn">Học nhóm nhỏ (3-5 bạn)</option>
@@ -875,18 +766,28 @@
             </div>
 
             <div>
+              <label class="block font-bold mb-1.5" for="subject">Môn muốn học</label>
+              <select id="subject" class="w-full px-4 py-3 rounded-xl bg-brand-cream border">
+                <option value="">Cần cô tư vấn</option>
+                <option>Toán</option>
+                <option value="KHTN">Khoa học tự nhiên</option>
+                <option>Toán và KHTN</option>
+              </select>
+            </div>
+            <div>
               <label class="block text-xs font-bold text-brand-brownDark mb-1.5" for="note">Tình hình học tập hiện tại hoặc lời nhắn cho cô</label>
               <textarea id="note" rows="3" placeholder="Ví dụ: Cháu bị hổng kiến thức phân số, muốn cô kèm lại căn bản và rèn thêm tính cẩn thận..." class="w-full px-4 py-3 rounded-xl bg-brand-cream border border-brand-pink/60 focus:outline-none focus:ring-2 focus:ring-brand-accent text-sm text-brand-brownDark"></textarea>
             </div>
 
             <button type="submit" class="w-full py-4 rounded-xl bg-brand-accent text-white font-bold text-base shadow-md hover:bg-brand-pinkDark transition-all flex items-center justify-center gap-2">
               <i data-lucide="send" class="w-4 h-4"></i>
-              <span>Gửi Đăng Ký Xếp Lớp</span>
+              <span>Gửi đăng ký</span>
             </button>
+            <p role="alert" id="formError" class="text-red-800 font-semibold"></p>
           </form>
 
           <!-- Success Alert Box (hidden initially) -->
-          <div id="successAlert" class="hidden p-4 rounded-2xl bg-emerald-50 border border-emerald-300 text-emerald-900 text-center space-y-2">
+          <div id="successAlert" role="status" tabindex="-1" class="hidden p-4 rounded-2xl bg-emerald-50 border border-emerald-300 text-emerald-900 text-center space-y-2">
             <div class="flex items-center justify-center gap-2 font-bold text-sm">
               <i data-lucide="check-circle" class="w-5 h-5 text-emerald-600"></i>
               <span>Đăng ký thành công!</span>
@@ -910,8 +811,8 @@
                 Thôn Phú Sơn 2, xã Hòa Tiến, TP. Đà Nẵng (15°57'04.6"N 108°08'03.7"E)
               </p>
             </div>
-            <a href="https://www.google.com/maps/place/15%C2%B057'04.6%22N+108%C2%B008'03.7%22E/@15.9512692,108.1317826,17z/data=!3m1!4b1!4m4!3m3!8m2!3d15.9512692!4d108.1343575?entry=ttu" 
-               target="_blank" 
+            <a href="https://www.google.com/maps/place/15%C2%B057'04.6%22N+108%C2%B008'03.7%22E/@15.9512692,108.1317826,17z/data=!3m1!4b1!4m4!3m3!8m2!3d15.9512692!4d108.1343575?entry=ttu"
+               target="_blank"
                class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-brand-cream border border-brand-pink/60 text-xs font-bold text-brand-brownDark hover:bg-brand-pinkSoft hover:text-brand-accent transition-all shrink-0">
               <i data-lucide="navigation" class="w-3.5 h-3.5 text-brand-accent"></i>
               <span>Mở Chỉ Đường</span>
@@ -921,13 +822,13 @@
 
           <!-- Compact Map Frame -->
           <div class="w-full h-44 sm:h-52 rounded-xl overflow-hidden border border-brand-pink/40 shadow-inner relative">
-            <iframe 
-              src="https://maps.google.com/maps?q=15.9512692,108.1343575&hl=vi&z=17&output=embed" 
-              width="100%" 
-              height="100%" 
-              style="border:0;" 
-              allowfullscreen="" 
-              loading="lazy" 
+            <iframe
+              src="https://maps.google.com/maps?q=15.9512692,108.1343575&hl=vi&z=17&output=embed"
+              width="100%"
+              height="100%"
+              style="border:0;"
+              allowfullscreen=""
+              loading="lazy"
               referrerpolicy="no-referrer-when-downgrade"
               class="w-full h-full"
               title="Vị trí Lớp Học Cô Trinh trên Google Maps">
@@ -944,9 +845,9 @@
   <!-- ==================== FOOTER ==================== -->
   <footer class="bg-brand-brownDark text-brand-cream py-12 border-t border-brand-pink/20">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-      
+
       <div class="grid grid-cols-1 md:grid-cols-12 gap-8 pb-10 border-b border-white/10">
-        
+
         <!-- Col 1: Brand Info -->
         <div class="md:col-span-5 space-y-3">
           <div class="flex items-center gap-2.5">
@@ -1002,74 +903,41 @@
 
 
   <!-- ==================== FLOATING CONTACT BUTTONS (MOBILE & DESKTOP) ==================== -->
-  <div class="fixed bottom-6 right-6 z-40 flex flex-col gap-3">
-    <!-- Zalo Floating Button -->
-    <a href="https://zalo.me/0702498036" target="_blank" class="w-13 h-13 sm:w-14 sm:h-14 bg-[#0068FF] text-white rounded-full flex items-center justify-center shadow-lg hover:scale-110 transition-transform pulse-subtle p-3" title="Chat Zalo cùng Cô Trinh">
-      <i data-lucide="message-circle" class="w-6 h-6"></i>
-    </a>
-    <!-- Phone Floating Button -->
-    <a href="tel:0702498036" class="w-13 h-13 sm:w-14 sm:h-14 bg-brand-accent text-white rounded-full flex items-center justify-center shadow-lg hover:scale-110 transition-transform p-3" title="Gọi ngay cho Cô Trinh">
-      <i data-lucide="phone-call" class="w-6 h-6"></i>
-    </a>
-  </div>
-
-
-  <!-- ==================== MODAL ĐÁNH GIÁ (FEEDBACK POPUP) ==================== -->
-  <div id="feedbackModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 space-y-4 shadow-2xl relative">
-      <button onclick="document.getElementById('feedbackModal').classList.add('hidden')" class="absolute top-4 right-4 p-2 text-gray-400 hover:text-gray-600 rounded-full hover:bg-gray-100">
-        <i data-lucide="x" class="w-5 h-5"></i>
-      </button>
-
-      <div class="text-center space-y-1">
-        <h3 class="font-display font-bold text-xl text-brand-brownDark">Gửi Đánh Giá Cho Cô Trinh</h3>
-        <p class="text-xs text-brand-brownLight">Ý kiến đóng góp quý báu của ba mẹ và các em học sinh</p>
-      </div>
-
-      <form id="feedbackForm" onsubmit="handleFeedbackSubmit(event)" class="space-y-3">
-        <div>
-          <label class="block text-xs font-bold text-brand-brownDark mb-1">Tên của bạn *</label>
-          <input type="text" id="fbName" required placeholder="Ví dụ: Phụ huynh em Tuấn" class="w-full px-3.5 py-2.5 rounded-xl bg-brand-cream border border-brand-pink/50 text-xs">
-        </div>
-        <div>
-          <label class="block text-xs font-bold text-brand-brownDark mb-1">Môn học & Khối lớp</label>
-          <input type="text" id="fbClass" placeholder="Ví dụ: Toán lớp 7 hoặc KHTN lớp 8" class="w-full px-3.5 py-2.5 rounded-xl bg-brand-cream border border-brand-pink/50 text-xs">
-        </div>
-        <div>
-          <label class="block text-xs font-bold text-brand-brownDark mb-1">Đánh giá số sao</label>
-          <div class="flex gap-2 text-amber-400 cursor-pointer text-lg">
-            <span>★</span><span>★</span><span>★</span><span>★</span><span>★</span>
-          </div>
-        </div>
-        <div>
-          <label class="block text-xs font-bold text-brand-brownDark mb-1">Nhận xét của bạn *</label>
-          <textarea id="fbContent" rows="3" required placeholder="Cảm nhận về phương pháp dạy của cô Trinh, sự tiến bộ của con..." class="w-full px-3.5 py-2.5 rounded-xl bg-brand-cream border border-brand-pink/50 text-xs"></textarea>
-        </div>
-        <button type="submit" class="w-full py-3 rounded-xl bg-brand-accent text-white font-bold text-sm shadow hover:bg-brand-pinkDark transition-all">
-          Gửi Nhận Xét
-        </button>
-      </form>
-    </div>
-  </div>
-
-
-  <!-- ==================== JAVASCRIPT ==================== -->
   <script>
-    // Initialize Lucide icons
-    lucide.createIcons();
-
-    // Mobile menu toggle
-    const mobileMenuBtn = document.getElementById('mobileMenuBtn');
-    const mobileMenu = document.getElementById('mobileMenu');
-    mobileMenuBtn.addEventListener('click', () => {
-      mobileMenu.classList.toggle('hidden');
+    window.addEventListener('DOMContentLoaded', () => window.lucide?.createIcons());
+    const menuButton = document.getElementById('mobileMenuBtn');
+    const menu = document.getElementById('mobileMenu');
+    function showMenu(open) {
+      menu.classList.toggle('hidden', !open);
+      menuButton.setAttribute('aria-expanded', String(open));
+    }
+    menuButton.onclick = () => showMenu(menu.classList.contains('hidden'));
+    document.addEventListener('click', event => {
+      if (!menuButton.contains(event.target)) showMenu(false);
     });
-
-    // Close mobile menu when clicking nav links
-    document.querySelectorAll('#mobileMenu a').forEach(link => {
-      link.addEventListener('click', () => {
-        mobileMenu.classList.add('hidden');
-      });
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && !menu.classList.contains('hidden')) {
+        showMenu(false);
+        menuButton.focus();
+      }
+    });
+    const form = document.getElementById('regForm');
+    const subject = form.querySelector('#subject');
+    const gradeField = form.querySelector('#grade');
+    function syncSubjects() {
+      const ninth = gradeField.value === 'Lớp 9';
+      subject.options[1].disabled = ninth;
+      subject.options[3].disabled = ninth;
+      if (ninth) subject.value = 'KHTN';
+    }
+    gradeField.onchange = syncSubjects;
+    syncSubjects();
+    document.querySelectorAll('[data-subject]').forEach(link => {
+      link.onclick = () => {
+        if (link.dataset.subject === 'Toán' && gradeField.value === 'Lớp 9') gradeField.value = '';
+        syncSubjects();
+        subject.value = link.dataset.subject;
+      };
     });
 
     // Form submit handler - Save to MySQL Database
@@ -1081,46 +949,51 @@
       const phone = document.getElementById('parentPhone').value.trim();
       const grade = document.getElementById('grade').value;
       const format = document.getElementById('studyFormat').value;
-      const note = document.getElementById('note').value.trim();
-
+      const note = [subject.value && 'Môn: ' + subject.value, form.querySelector('#note').value.trim()].filter(Boolean).join(' — ');
       const alertBox = document.getElementById('successAlert');
-
+      const error = document.getElementById('formError');
+      const button = form.querySelector('button');
+      if (button.disabled) return;
+      alertBox.classList.add('hidden');
+      error.textContent = '';
+      if (!/^(?:0|[+]84)\d{9,10}$/.test(phone.replace(/[ .()-]/g, ''))) {
+        error.textContent = 'Kiểm tra số điện thoại, ví dụ 0905 123 456.';
+        form.querySelector('#parentPhone').focus();
+        return;
+      }
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 15000);
+      for (const field of form.elements) field.disabled = true;
+      button.querySelector('span').textContent = 'Đang gửi…';
       try {
         const res = await fetch(API_BASE + '/api/leads', {
-          method: 'POST',
+          method: 'POST', signal: controller.signal,
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ name, phone, grade, format, note })
         });
-        const data = await res.json();
-
-        // Show success alert
+        if (!res.ok || (await res.json()).success !== true) throw Error();
+        form.reset();
+        syncSubjects();
         alertBox.classList.remove('hidden');
-        alertBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-
-        // Reset form
-        document.getElementById('regForm').reset();
-      } catch (err) {
-        // Fallback UI if offline
-        alertBox.classList.remove('hidden');
-        document.getElementById('regForm').reset();
+        alertBox.focus();
+      } catch {
+        error.textContent = 'Chưa xác nhận được đăng ký. Thông tin vẫn còn trong biểu mẫu. Vui lòng thử lại hoặc gọi cô theo số 0702 498 036.';
+      } finally {
+        clearTimeout(timer);
+        for (const field of form.elements) field.disabled = false;
+        button.querySelector('span').textContent = 'Gửi đăng ký';
       }
-    }
-
-    // Feedback modal submit handler
-    function handleFeedbackSubmit(e) {
-      e.preventDefault();
-      alert('Cảm ơn quý phụ huynh và học sinh đã gửi lời nhận xét quý báu!');
-      document.getElementById('feedbackModal').classList.add('hidden');
-      document.getElementById('feedbackForm').reset();
     }
 
     // Shrinking header on scroll & Back-to-top button
     const mainHeader = document.getElementById('mainHeader');
-    const backToTopBtn = document.getElementById('backToTopBtn');
+
     window.addEventListener('scroll', () => {
       const y = window.scrollY || 0;
       if (mainHeader) mainHeader.classList.toggle('is-scrolled', y > 30);
+      const backToTopBtn = document.getElementById('backToTopBtn');
       if (backToTopBtn) {
+        backToTopBtn.tabIndex = y > 400 ? 0 : -1;
         backToTopBtn.classList.toggle('opacity-0', y <= 400);
         backToTopBtn.classList.toggle('pointer-events-none', y <= 400);
       }
@@ -1146,18 +1019,10 @@
       });
     }
 
-    // Close modal/menu on Escape key
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') {
-        const fbModal = document.getElementById('feedbackModal');
-        if (fbModal && !fbModal.classList.contains('hidden')) fbModal.classList.add('hidden');
-        if (mobileMenu && !mobileMenu.classList.contains('hidden')) mobileMenu.classList.add('hidden');
-      }
-    });
   </script>
 
   <!-- Back to top floating button -->
-  <button id="backToTopBtn" onclick="window.scrollTo({ top: 0, behavior: 'smooth' })" aria-label="Lên đầu trang"
+  <button id="backToTopBtn" tabindex="-1" onclick="window.scrollTo({ top: 0, behavior: 'smooth' })" aria-label="Lên đầu trang"
     class="fixed bottom-6 right-6 z-40 w-11 h-11 rounded-full bg-white/95 border border-brand-pink text-brand-accent shadow-soft hover:bg-brand-pinkSoft flex items-center justify-center transition-all duration-300 opacity-0 pointer-events-none">
     <i data-lucide="arrow-up" class="w-5 h-5"></i>
   </button>
