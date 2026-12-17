@@ -17,8 +17,6 @@
     /* Custom animations and styling */
     .glass-nav {
       background: rgba(249, 251, 247, 0.88);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
       transition: box-shadow 220ms ease, background-color 220ms ease, border-color 220ms ease;
     }
     .glass-nav.is-scrolled {
@@ -51,13 +49,6 @@
 
     /* Accessible scroll reveal respecting reduced motion */
     @media (prefers-reduced-motion: no-preference) {
-      .pulse-subtle {
-        animation: pulseSubtle 2.5s infinite;
-      }
-      @keyframes pulseSubtle {
-        0%, 100% { transform: scale(1); }
-        50% { transform: scale(1.04); }
-      }
       .reveal-ready .reveal-up {
         opacity: 0;
         transform: translateY(18px);

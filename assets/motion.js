@@ -38,21 +38,5 @@
     if (hero) hero.append(toggle);
     else document.getElementById('userHeaderArea')?.before(toggle);
     sync();
-
-    const photo = document.querySelector('.teacher-photo');
-    if (!photo) return;
-    const fine = matchMedia('(hover:hover) and (pointer:fine)');
-    photo.addEventListener('pointermove', event => {
-      if (paused || reduced.matches || !fine.matches) return;
-      const rect = photo.getBoundingClientRect();
-      const x = (event.clientX - rect.left) / rect.width;
-      const y = (event.clientY - rect.top) / rect.height;
-      photo.style.setProperty('--tilt-x', (0.5 - y) * 9 + 'deg');
-      photo.style.setProperty('--tilt-y', (x - 0.5) * 11 + 'deg');
-      photo.style.setProperty('--shine', x * 100 + '%');
-    });
-    photo.addEventListener('pointerleave', () => {
-      for (const prop of ['--tilt-x','--tilt-y','--shine']) photo.style.removeProperty(prop);
-    });
   });
 })();

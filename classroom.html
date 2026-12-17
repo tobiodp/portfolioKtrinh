@@ -112,7 +112,7 @@
 <body class="app-bg-mesh text-brand-brown font-sans antialiased min-h-screen flex flex-col selection:bg-brand-pink selection:text-brand-brownDark">
 
   <!-- ==================== HEADER ==================== -->
-  <header class="bg-white/85 backdrop-blur-lg border-b border-brand-pink/35 sticky top-0 z-40 shadow-[0_4px_20px_-10px_rgba(83,62,45,0.14)]">
+  <header class="bg-white/85 border-b border-brand-pink/35 sticky top-0 z-40 shadow-[0_4px_20px_-10px_rgba(83,62,45,0.14)]">
     <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
       
       <!-- Brand & Home Button -->
@@ -151,7 +151,7 @@
 
     <!-- ==================== 1. LOGIN SCREEN ==================== -->
     <section id="loginSection" class="max-w-3xl mx-auto my-6 sm:my-10">
-      <div class="bg-white/95 backdrop-blur rounded-3xl overflow-hidden border border-brand-pink/60 card-elevated grid grid-cols-1 md:grid-cols-12">
+      <div class="bg-white/95 rounded-3xl overflow-hidden border border-brand-pink/60 card-elevated grid grid-cols-1 md:grid-cols-12">
         <!-- Illustrated welcome panel -->
         <div class="hidden md:flex md:col-span-5 flex-col justify-between p-7 bg-gradient-to-br from-brand-pinkSoft via-brand-cream to-brand-sageSoft border-r border-brand-pink/35">
           <div class="space-y-4">
@@ -236,7 +236,7 @@
 
         <!-- Left Vertical Admin Sidebar -->
         <aside id="adminSidebar" class="hidden fixed inset-y-0 left-0 z-50 w-72 p-3 lg:p-0 bg-brand-cream lg:bg-transparent lg:block lg:sticky lg:top-24 lg:w-64 xl:w-[272px] shrink-0 overflow-y-auto lg:overflow-visible max-h-screen lg:max-h-none">
-          <div class="bg-white/95 backdrop-blur rounded-3xl border border-brand-pink/45 card-elevated overflow-hidden">
+          <div class="bg-white/95 rounded-3xl border border-brand-pink/45 card-elevated overflow-hidden">
             <!-- Sidebar Header -->
             <div class="px-4 py-3.5 bg-gradient-to-r from-brand-pinkSoft/90 via-brand-cream/80 to-brand-sageSoft/70 border-b border-brand-pink/30 flex items-center justify-between">
               <div class="flex items-center gap-2.5">
@@ -1101,7 +1101,7 @@
   <!-- ==================== MODALS ==================== -->
 
   <!-- Modal: Create Class -->
-  <div id="createClassModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="createClassModal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 space-y-4 shadow-2xl relative">
       <button onclick="closeModal('createClassModal')" class="absolute top-4 right-4 p-2 text-gray-400 hover:text-gray-600 rounded-full">
         <i data-lucide="x" class="w-5 h-5"></i>
@@ -1160,7 +1160,7 @@
   </div>
 
   <!-- Modal: Add Student to Class -->
-  <div id="addStudentModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="addStudentModal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 space-y-4 shadow-2xl relative">
       <button onclick="closeModal('addStudentModal')" class="absolute top-4 right-4 p-2 text-gray-400 hover:text-gray-600 rounded-full">
         <i data-lucide="x" class="w-5 h-5"></i>
@@ -1193,7 +1193,7 @@
   </div>
 
   <!-- Modal: Show Student List of a Class -->
-  <div id="classStudentsModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="classStudentsModal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 space-y-4 shadow-2xl relative max-h-[85vh] flex flex-col">
       <button onclick="closeModal('classStudentsModal')" class="absolute top-4 right-4 p-2 text-gray-400 hover:text-gray-600 rounded-full">
         <i data-lucide="x" class="w-5 h-5"></i>
@@ -1207,7 +1207,7 @@
   </div>
 
   <!-- Modal: Create Assignment with File Upload -->
-  <div id="createAssignmentModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="createAssignmentModal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 space-y-4 shadow-2xl relative">
       <button onclick="closeModal('createAssignmentModal')" class="absolute top-4 right-4 p-2 text-gray-400 hover:text-gray-600 rounded-full">
         <i data-lucide="x" class="w-5 h-5"></i>
@@ -1246,7 +1246,7 @@
   </div>
 
   <!-- Modal: View Submissions (Teacher) -->
-  <div id="viewSubmissionsModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="viewSubmissionsModal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-2xl w-full p-6 sm:p-8 space-y-4 shadow-2xl relative max-h-[90vh] flex flex-col">
       <button onclick="closeModal('viewSubmissionsModal')" class="absolute top-4 right-4 p-2 text-gray-400 hover:text-gray-600 rounded-full">
         <i data-lucide="x" class="w-5 h-5"></i>
@@ -1260,7 +1260,7 @@
   </div>
 
   <!-- Modal: Submit Assignment (Student) -->
-  <div id="studentSubmitModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="studentSubmitModal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 space-y-4 shadow-2xl relative">
       <button onclick="closeModal('studentSubmitModal')" class="absolute top-4 right-4 p-2 text-gray-400 hover:text-gray-600 rounded-full">
         <i data-lucide="x" class="w-5 h-5"></i>
@@ -1288,7 +1288,7 @@
   </div>
 
   <!-- Modal: Add / Edit Schedule (Teacher) -->
-  <div id="addScheduleModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="addScheduleModal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 space-y-4 shadow-2xl relative">
       <button onclick="closeModal('addScheduleModal')" class="absolute top-4 right-4 p-2 text-gray-400 hover:text-gray-600 rounded-full">
         <i data-lucide="x" class="w-5 h-5"></i>
@@ -1345,7 +1345,7 @@
 
 
   <!-- Modal: Interactive Monthly Attendance Calendar & Tuition Receipt -->
-  <div id="studentCalendarModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+  <div id="studentCalendarModal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-3 sm:p-4">
     <div class="bg-white rounded-3xl max-w-2xl w-full p-5 sm:p-7 space-y-4 shadow-2xl relative max-h-[92vh] overflow-y-auto modal-card border border-brand-pink/40">
       <button onclick="closeModal('studentCalendarModal')" class="absolute top-4 right-4 p-2 text-gray-400 hover:text-brand-brownDark hover:bg-brand-cream rounded-full transition-colors">
         <i data-lucide="x" class="w-5 h-5"></i>
@@ -1442,7 +1442,7 @@
   </div>
 
   <!-- Modal: Bulk Attendance by Date (1-Tap Fast Mode) -->
-  <div id="bulkAttendanceModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="bulkAttendanceModal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-xl w-full p-5 sm:p-6 space-y-4 shadow-2xl relative max-h-[90vh] flex flex-col modal-card border border-brand-pink/40">
       <button onclick="closeModal('bulkAttendanceModal')" class="absolute top-4 right-4 p-2 text-gray-400 hover:text-gray-600 hover:bg-brand-cream rounded-full transition-colors">
         <i data-lucide="x" class="w-5 h-5"></i>
@@ -1475,7 +1475,7 @@
   </div>
 
   <!-- Modal: QR & Zalo Share Link -->
-  <div id="qrShareModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="qrShareModal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl relative text-center modal-card border border-brand-sage">
       <button onclick="closeModal('qrShareModal')" class="absolute top-4 right-4 p-2 text-gray-400 hover:text-gray-600 hover:bg-brand-cream rounded-full transition-colors">
         <i data-lucide="x" class="w-5 h-5"></i>
@@ -1504,7 +1504,7 @@
   </div>
 
   <!-- Modal: Student Quick Payment Modal (SePay VietQR + Auto Verify) -->
-  <div id="studentPayModal" class="hidden fixed inset-0 z-50 bg-black/55 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="studentPayModal" class="hidden fixed inset-0 z-50 bg-black/55 flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl relative text-center modal-card border border-brand-sage max-h-[92vh] overflow-y-auto">
       <button onclick="closeStudentPayModal()" class="absolute top-4 right-4 p-2 text-gray-400 hover:text-brand-brownDark hover:bg-brand-cream rounded-full transition-colors">
         <i data-lucide="x" class="w-5 h-5"></i>
@@ -1583,7 +1583,7 @@
   </div>
 
   <!-- Modal: Create / Edit Student Account (Teacher) -->
-  <div id="studentAccountModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="studentAccountModal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-lg w-full p-6 space-y-4 shadow-2xl relative max-h-[92vh] overflow-y-auto modal-card border border-brand-pink/40">
       <button onclick="closeModal('studentAccountModal')" class="absolute top-4 right-4 p-2 text-gray-400 hover:text-brand-brownDark hover:bg-brand-cream rounded-full transition-colors">
         <i data-lucide="x" class="w-5 h-5"></i>
@@ -1652,7 +1652,7 @@
   </div>
 
   <!-- Modal: Reset Student Password -->
-  <div id="resetStudentPwdModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="resetStudentPwdModal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl relative modal-card border border-brand-pink/40">
       <button onclick="closeModal('resetStudentPwdModal')" class="absolute top-4 right-4 p-2 text-gray-400 hover:text-brand-brownDark hover:bg-brand-cream rounded-full transition-colors">
         <i data-lucide="x" class="w-5 h-5"></i>
@@ -1697,6 +1697,13 @@
     let classesCache = [];
 
     // Toast helper
+    // Populate new or changed icons only. Lucide otherwise replaces every rendered SVG.
+    function renderNewIcons() {
+      if (!document.querySelector('[data-lucide]')) return;
+      lucide.createIcons();
+      document.querySelectorAll('svg[data-lucide]').forEach(svg => svg.removeAttribute('data-lucide'));
+    }
+
     function showToast(message, type = 'success') {
       const container = document.getElementById('toastContainer');
       const toast = document.createElement('div');
@@ -1721,7 +1728,7 @@
 
     // Init App
     document.addEventListener('DOMContentLoaded', async () => {
-      lucide.createIcons();
+      renderNewIcons();
       if (token) {
         await fetchCurrentUser();
       } else {
@@ -1754,7 +1761,7 @@
         pwdInput.type = 'password';
         icon.setAttribute('data-lucide', 'eye');
       }
-      lucide.createIcons();
+      renderNewIcons();
     }
 
     async function handleLogin(e) {
@@ -1820,7 +1827,7 @@
       document.getElementById('userHeaderArea').innerHTML = `
         <span class="text-xs font-semibold text-brand-brownLight">Chưa đăng nhập</span>
       `;
-      lucide.createIcons();
+      renderNewIcons();
     }
 
     function renderLoggedIn() {
@@ -1853,7 +1860,7 @@
         loadStudentData();
       }
 
-      lucide.createIcons();
+      renderNewIcons();
     }
 
     // ==================== TEACHER FUNCTIONS ====================
@@ -1945,7 +1952,7 @@
         initSalaryFilters();
         loadTeacherSalaryStats();
       }
-      lucide.createIcons();
+      renderNewIcons();
     }
 
     async function loadTeacherData() {
@@ -2087,7 +2094,7 @@
         `).join('');
 
         filterClassCards();
-        lucide.createIcons();
+        renderNewIcons();
       } catch (e) {
         console.error(e);
       }
@@ -2197,7 +2204,7 @@
         </div>
       `).join('');
 
-      lucide.createIcons();
+      renderNewIcons();
     }
 
     async function removeStudentFromClass(classId, studentId) {
@@ -2220,7 +2227,7 @@
           <div class="mt-3">
             <a href="${url}" target="_blank" class="block max-w-sm rounded-2xl overflow-hidden border-2 border-brand-pink/50 bg-brand-cream shadow-sm hover:shadow-md transition-all group relative">
               <img src="${url}" alt="Ảnh bài tập" class="w-full max-h-60 object-contain rounded-xl bg-white group-hover:scale-102 transition-transform" />
-              <div class="absolute bottom-2 right-2 px-2.5 py-1 rounded-lg bg-black/70 backdrop-blur-sm text-white text-[10px] font-bold flex items-center gap-1">
+              <div class="absolute bottom-2 right-2 px-2.5 py-1 rounded-lg bg-black/70 text-white text-[10px] font-bold flex items-center gap-1">
                 <i data-lucide="zoom-in" class="w-3 h-3"></i> Xem ảnh gốc
               </div>
             </a>
@@ -2366,7 +2373,7 @@
         </div>
       `).join('');
 
-      lucide.createIcons();
+      renderNewIcons();
     }
 
     async function handleCreateAssignment(e) {
@@ -2515,7 +2522,7 @@
       const gridEl = document.getElementById('teacherScheduleGrid');
       if (gridEl) {
         gridEl.innerHTML = renderWeeklySessionTimetable(teacherSchedulesCache, { isTeacher: true });
-        lucide.createIcons();
+        renderNewIcons();
       }
     }
 
@@ -2568,7 +2575,7 @@
         <div class="flex flex-wrap gap-2">${classPillsHtml}</div>
         ${statusBanner}
       `;
-      lucide.createIcons();
+      renderNewIcons();
     }
 
     function openNewScheduleModal(day = null, shiftKey = null) {
@@ -2735,7 +2742,7 @@
       if (!hub.dataset.date || document.hidden || !hub.getClientRects().length) return;
       if (hub.dataset.date !== now.toDateString()) {
         renderTeacherTodayHub(teacherSchedulesCache);
-        lucide.createIcons();
+        renderNewIcons();
         return;
       }
       const hour = now.getHours();
@@ -2816,7 +2823,7 @@
         const gridEl = document.getElementById('teacherScheduleGrid');
         if (!gridEl) return;
         gridEl.innerHTML = renderWeeklySessionTimetable(schedules, { isTeacher: true });
-        lucide.createIcons();
+        renderNewIcons();
       } catch (e) {
         console.error(e);
       }
@@ -2918,7 +2925,7 @@
             </table>
           </div>
         `;
-        lucide.createIcons();
+        renderNewIcons();
       } catch (e) {
         console.error(e);
       }
@@ -3012,7 +3019,7 @@
             `).join('')}
           </div>
         `;
-        lucide.createIcons();
+        renderNewIcons();
       } catch (err) {
         console.error('Error loading today classes:', err);
       }
@@ -3031,7 +3038,7 @@
       if (btn) {
         btn.disabled = true;
         btn.innerHTML = `<i data-lucide="loader" class="w-4 h-4 animate-spin"></i><span>Đang gửi thông báo...</span>`;
-        lucide.createIcons();
+        renderNewIcons();
       }
       try {
         const res = await fetch(API_BASE + '/api/teacher/send-today-reminders', {
@@ -3055,7 +3062,7 @@
         if (btn) {
           btn.disabled = false;
           btn.innerHTML = `<i data-lucide="send" class="w-4 h-4"></i><span>Gửi Mail Nhắc Lịch Học Hôm Nay</span>`;
-          lucide.createIcons();
+          renderNewIcons();
         }
       }
     }
@@ -3103,7 +3110,7 @@
       if (btn) {
         btn.disabled = true;
         btn.innerHTML = `<i data-lucide="loader" class="w-4 h-4 animate-spin"></i><span>Đang gửi email nhắc nhở...</span>`;
-        lucide.createIcons();
+        renderNewIcons();
       }
 
       try {
@@ -3128,7 +3135,7 @@
         if (btn) {
           btn.disabled = false;
           btn.innerHTML = `<i data-lucide="send" class="w-4 h-4"></i><span>Gửi Mail Nhắc Nhở Cho Học Sinh Trong Lớp Này</span>`;
-          lucide.createIcons();
+          renderNewIcons();
         }
       }
     }
@@ -3166,7 +3173,7 @@
       if (btn) {
         btn.disabled = true;
         btn.innerHTML = `<i data-lucide="loader" class="w-3.5 h-3.5 animate-spin"></i><span>Đang gửi mail thử...</span>`;
-        lucide.createIcons();
+        renderNewIcons();
       }
       if (box) {
         box.className = 'text-xs p-3 rounded-xl border bg-amber-50 border-amber-200 text-amber-800';
@@ -3205,7 +3212,7 @@
         if (btn) {
           btn.disabled = false;
           btn.innerHTML = `<i data-lucide="mail-check" class="w-3.5 h-3.5"></i><span>Kiểm Tra & Gửi Mail Thử</span>`;
-          lucide.createIcons();
+          renderNewIcons();
         }
       }
     }
@@ -3277,7 +3284,7 @@
         activeBtn.classList.add('bg-gradient-to-r', 'from-brand-accent', 'to-brand-pinkDark', 'text-white', 'shadow-sm');
       }
       if (tab === 'tuition') loadStudentTuition();
-      lucide.createIcons();
+      renderNewIcons();
     }
 
     async function loadStudentData() {
@@ -3343,7 +3350,7 @@
         `;
       }).join('');
 
-      lucide.createIcons();
+      renderNewIcons();
     }
 
     function openSubmitModal(assignmentId) {
@@ -3425,7 +3432,7 @@
       const listEl = document.getElementById('studentScheduleList');
       if (!listEl) return;
       listEl.innerHTML = renderWeeklySessionTimetable(schedules, { isTeacher: false });
-      lucide.createIcons();
+      renderNewIcons();
     }
 
     async function loadStudentClasses() {
@@ -3705,7 +3712,7 @@
         }
         tuitionCache = data;
         renderTuitionFromCache();
-        lucide.createIcons();
+        renderNewIcons();
       } catch (e) {
         console.error(e);
       }
@@ -3828,7 +3835,7 @@
       if (!item) return;
       populateCalModalForItem(item);
       openModal('studentCalendarModal');
-      lucide.createIcons();
+      renderNewIcons();
     }
 
     function switchCalStudent(delta) {
@@ -4322,7 +4329,7 @@
         noBank.classList.remove('hidden');
       }
       openModal('qrShareModal');
-      lucide.createIcons();
+      renderNewIcons();
     }
 
     function copyInputValue(id) {
@@ -4473,7 +4480,7 @@
       if (btn) {
         btn.disabled = true;
         btn.innerHTML = `<i data-lucide="loader" class="w-3.5 h-3.5 animate-spin"></i><span>Đang gửi thông báo...</span>`;
-        lucide.createIcons();
+        renderNewIcons();
       }
       try {
         const res = await fetch(API_BASE + '/api/tuition/notify', {
@@ -4502,7 +4509,7 @@
         if (btn) {
           btn.disabled = false;
           btn.innerHTML = `<i data-lucide="bell-ring" class="w-3.5 h-3.5"></i><span>Báo Học Phí Cả Lớp</span>`;
-          lucide.createIcons();
+          renderNewIcons();
         }
       }
     }
@@ -4579,7 +4586,7 @@
           if (dl) dl.classList.add('hidden');
         }
       }
-      lucide.createIcons();
+      renderNewIcons();
     }
 
     function openStudentPayModal(invoiceCode) {
@@ -4659,7 +4666,7 @@
             document.getElementById('stTuitionAlertSub').innerText =
               `${firstInv.class_name} (${firstInv.session_count} buổi) • Tổng cần đóng: ${fmtVnd(totalRemain)}đ`;
             alertBanner.classList.remove('hidden');
-            lucide.createIcons();
+            renderNewIcons();
           } else {
             alertBanner.classList.add('hidden');
           }
@@ -4956,7 +4963,7 @@
           }).join('');
         }
       }
-      lucide.createIcons();
+      renderNewIcons();
     }
 
     function exportYearlySalaryExcel() {
@@ -5104,7 +5111,7 @@
           </tr>
         `;
       }).join('');
-      lucide.createIcons();
+      renderNewIcons();
     }
 
     function renderSaClassesCheckboxes(selectedIds = []) {
@@ -5142,7 +5149,7 @@
       document.getElementById('saSubmitBtn').innerText = 'Cấp Tài Khoản Học Sinh';
       renderSaClassesCheckboxes([]);
       openModal('studentAccountModal');
-      lucide.createIcons();
+      renderNewIcons();
     }
 
     function openEditStudentAccountModal(studentId) {
@@ -5163,7 +5170,7 @@
       document.getElementById('saSubmitBtn').innerText = 'Lưu Thay Đổi';
       renderSaClassesCheckboxes((st.classes || []).map(c => c.id));
       openModal('studentAccountModal');
-      lucide.createIcons();
+      renderNewIcons();
     }
 
     async function handleSaveStudentAccount(e) {
@@ -5229,7 +5236,7 @@
         await Promise.all([loadTeacherStudentAccounts(), loadTeacherClasses(), loadTeacherStats()]);
       } finally {
         if (btn) btn.disabled = false;
-        lucide.createIcons();
+        renderNewIcons();
       }
     }
 
@@ -5271,7 +5278,7 @@
       document.getElementById('rpSendEmail').checked = false;
       document.getElementById('rpSuccessBox').classList.add('hidden');
       openModal('resetStudentPwdModal');
-      lucide.createIcons();
+      renderNewIcons();
     }
 
     async function handleResetStudentPwd(e) {
@@ -5300,7 +5307,7 @@
       document.getElementById('rpSuccessPassword').innerText = data.new_password;
       document.getElementById('rpSuccessBox').classList.remove('hidden');
       showToast(data.message || 'Đã đặt lại mật khẩu!');
-      lucide.createIcons();
+      renderNewIcons();
     }
 
     function copyLastResetPwdZalo() {
