@@ -32,41 +32,6 @@
   border:0;
 }
 #adminSidebar svg { width:18px; height:18px }
-#teacherTodayHub {
-  display:grid;
-  grid-template-columns:minmax(0, 1fr);
-  background:var(--deep) url("teacher-desk.svg") no-repeat right 4% center / min(40%,380px) auto;
-  padding:28px 42% 28px 32px;
-  min-height:222px;
-  align-content:center;
-  border:0;
-  color:white;
-}
-#teacherTodayHub:empty { display:none }
-#teacherTodayHub > div:first-child > span {
-  color:#bde7d7; background:none; border:0; font-size:14px; padding:0;
-}
-#teacherPortal #teacherTodayHub h2 {
-  color:#fffdf1; font: bold clamp(27px,2.4vw,38px)/1.28 var(--title);
-  letter-spacing:-.015em; margin:6px 0; text-wrap:balance;
-}
-#teacherTodayHub > div:first-child p { color:#e3f5ed; font-size:14px; line-height:1.6 }
-#teacherPortal #teacherTodayHub strong { color:#ffdb9b }
-#teacherTodayHub button { min-height:44px; border-radius:12px; color:var(--forest) }
-#teacherTodayHub button:hover { background:#fff3ce }
-#teacherTodayHub button:focus-visible { outline-color:#ffe4ac }
-@media(max-width:740px) {
-  #teacherTodayHub {
-    padding:20px; min-height:180px;
-    background-size:115px auto; background-position:right 8px bottom 12px;
-  }
-  #teacherTodayHub > div:last-child { margin-right:100px }
-  #teacherTodayHub > div:last-child:has(button[onclick^="quickAttend"]) { margin:0 }
-  #teacherTodayHub:has(button[onclick^="quickAttend"]) {
-    background-position:right 10px top 12px; background-size:88px auto;
-  }
-  #teacherTodayHub:has(button[onclick^="quickAttend"]) h2 { padding-right:66px }
-}
 #teacherStatsCards { gap:0; background:white; border:1px solid var(--edge); border-radius:18px; padding:8px }
 #teacherStatsCards button.card-elevated { border:none; box-shadow:none; border-radius:12px }
 #teacherStatsCards button.card-elevated:hover { background:#edf6f3 }
@@ -74,7 +39,7 @@
 #teacherStatsCards button > div:first-child { display:flex; flex-direction:column-reverse; gap:3px }
 #teacherStatsCards button p { margin:0 }
 #teacherStatsCards button { text-align:left; padding:16px; gap:6px }
-#teacherStatsCards button:hover { border-color:#76ab98; box-shadow:0 5px 18px var(--pine)12 }
+#teacherStatsCards button:hover { border-color:#76ab98; box-shadow:0 5px 18px #38685912 }
 #teacherStatsCards button > div:last-child { height:36px; width:36px; border-radius:12px }
 #teacherStatsCards #statLeads { color:#975408 }
 .class-tools { display:flex; align-items:center; flex-wrap:wrap; gap:12px }

@@ -72,12 +72,7 @@ body > header { background:#fffffff5; border-color:var(--edge); box-shadow:none 
 body > header h1, #hero h1, main > section > div h2.font-display, #rcptTitle {
   font-family:var(--title); font-weight:650; letter-spacing:-.025em; text-wrap:balance;
 }
-#hero h1 { line-height:1.23; font-size:clamp(1.9rem,3.8vw,3.35rem) }
-#hero h1 span { color:var(--pine) }
 #hero .intro > p { line-height:1.75 }
-#hero .portrait { box-shadow:0 20px 55px -16px #234c3c36 }
-#hero .pulse-subtle { animation:none }
-#hero .intro > div:first-child { background:#ffffffa6; border-color:#c9ddd1 }
 #mainHeader { border-color:#d9e4dc; background:#fffffff2 }
 #mainHeader a[href="#hero"] > div:first-child { background:var(--pine); color:white; border:0 }
 #mainHeader a[href="#hero"] span:first-child { font-family:var(--title) }
@@ -87,23 +82,10 @@ body > header h1, #hero h1, main > section > div h2.font-display, #rcptTitle {
 input,select,textarea { accent-color:var(--pine) }
 :where(input,textarea)::placeholder { color:#657a71 }
 #loginSection > div { box-shadow:0 24px 64px -28px #2f504337 }
-#loginSection > div > div:first-child {
-  background:var(--deep); padding:36px 26px 24px; border:none;
-}
-#loginSection > div > div:first-child h2 { color:#fffef7; line-height:1.3; font-size:30px }
-#loginSection > div > div:first-child p { color:#e2eee8; font-size:15px }
-#loginSection > div > div:first-child img { margin:24px auto 0 }
 #loginBtn { background:var(--pine); box-shadow:0 6px 16px -7px #28594850 }
 #loginBtn:hover { background:#294f45 }
-#studentPortal > div:first-child {
-  background:var(--deep) url("teacher-desk.svg") no-repeat right 4% center / auto 92%;
-  padding-right:32%; min-height:178px; border:none;
-}
-#studentPortal > div:first-child h2,#studentWelcomeName { color:#fffef7 }
-#studentPortal > div:first-child p { color:#deede4; line-height:1.65 }
 #studentPortal > div:first-child span:first-child:not(#studentWelcomeName) { text-transform:none; letter-spacing:0 }
 #teacherPortal [id^="teacherTab-"] h2 { font:650 24px/1.35 var(--title) }
-#teacherPortal #teacherTodayHub h2 { font-weight:600 }
 #adminSidebar nav > div:last-child button { background:#edf3ee; border-color:var(--edge); color:#31594d }
 #teacherStatsCards button.card-elevated { position:relative }
 #teacherStatsCards button.card-elevated > div:last-child { background:#edf3ee; color:var(--pine); border:0 }
@@ -123,7 +105,7 @@ input,select,textarea { accent-color:var(--pine) }
 #invoiceContent .cal-day-attended { box-shadow:none }
 #invoiceContent .cal-day-cell { font-size:14px }
 @media(max-width:760px) {
-  #studentPortal > div:first-child { background-image:none; padding:22px; min-height:0 }
+
   #loginSection input, [id$="Modal"] :is(input,textarea,select) { font-size:16px }
   #teacherPortal [id^="teacherTab-"] h2 { font-size:21px }
 }
@@ -131,8 +113,8 @@ input,select,textarea { accent-color:var(--pine) }
   *,*::before,*::after { scroll-behavior:auto!important; transition:none!important; animation:none!important }
 }
 #mainHeaderWrap { background:transparent }
+#mainHeader nav a { display:inline-flex; align-items:center }
 #loginSection input::placeholder { color:#64776e }
-#teacherTodayHub h2 > span { white-space:nowrap }
 @media(max-width:639px) {
   body.app-bg-mesh > header :is(h1 + p,.w-11,.text-right) { display:none }
   body.app-bg-mesh > header h1 { font-size:15px }
@@ -140,10 +122,140 @@ input,select,textarea { accent-color:var(--pine) }
   #studentPortal > div:has(> #stTabBtn-assignments) { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px }
   #studentPortal [id^="stTabBtn-"] { padding:9px; gap:6px; min-height:48px; text-align:left }
   #studentPortal [id^="stTabBtn-"] svg { flex:none }
-  #teacherPortal #teacherTodayHub h2 { font-size:clamp(21px,6vw,26px) }
-  #teacherTodayHub:has(button[onclick^="quickAttend"]) h2 { padding-right:0 }
-  #teacherTodayHub:has(button[onclick^="quickAttend"]) { background-size:68px auto; background-position:right 8px top 1px }
 }
-@media(max-width:360px) {
-  #teacherTodayHub:has(button[onclick^="quickAttend"]) { background-size:50px auto }
+
+/* Illustrated covers and daily agenda */
+:root { --valley:url("valley.svg"); --ink:#193e35; --linen:#f8f7ef }
+body.app-bg-mesh,body:has(#teacherPortal:not(.hidden)) { background:#f3f5f1 }
+.app-bg-mesh > header > div { height:72px }
+.app-bg-mesh > header h1 { font-family:var(--title); letter-spacing:-.03em }
+#hero { isolation:isolate; background:linear-gradient(100deg,#faf9f3 12%,#f8f6eb99 48%,transparent 77%),var(--valley) right bottom / cover; padding-block:clamp(40px,6vw,96px) }
+#hero > .absolute { display:none }
+#hero h1 { font:600 clamp(40px,4.15vw,64px)/1.15 var(--title); color:var(--ink); letter-spacing:-.045em }
+#hero .intro > div:first-child { padding:0; background:none; border:none; box-shadow:none; color:#3f6858; font-weight:750 }
+#hero .intro > div:first-child > span:first-child { width:30px; height:2px }
+#hero .intro > p { font-size:17px; max-width:460px }
+#hero .intro > a { font-size:14px; color:#274f42 }
+#hero .intro > div a { min-height:50px; box-shadow:none }
+#hero .intro > div a[href="#courses"] { background:#fbfcf5ba }
+.teacher-photo {
+  position:relative; justify-self:center; width:min(95%,368px);
+  padding:9px; background:#fffef7; border-radius:52% 52% 18px 18px / 40% 40% 18px 18px;
+  box-shadow:0 25px 55px -15px #213f3845; transform:rotate(2deg);
+}
+.teacher-photo img { border-radius:inherit; width:100%; aspect-ratio:4/4.7; object-fit:cover; object-position:50% 38% }
+.teacher-photo figcaption { display:grid; gap:3px; font-size:13px; text-align:center; padding:11px 0 6px; color:#546a62 }
+.teacher-photo figcaption span { font:600 22px var(--title); color:#1e463b }
+#loginSection { max-width:970px }
+#loginSection > div { border-radius:24px; border:0 }
+#loginSection > div > div:first-child {
+  background:linear-gradient(#f5f4e9 4%,#f5f4e9d9 38%,#f5f4e900 63%), var(--valley) 82% bottom / auto 62% no-repeat,#f5f4e9;
+  padding:44px 35px; min-height:528px;
+}
+#loginSection > div > div:first-child h2 { color:var(--ink); font-size:clamp(32px,3.5vw,46px); line-height:1.13 }
+#loginSection > div > div:first-child p { color:#395e52; max-width:260px }
+#loginSection > div > div:last-child { align-self:center }
+#loginSection > div > div:last-child > div:last-child { max-width:470px; margin:auto }
+#loginSection label { font-size:14px }
+#studentPortal > div:first-child,.morning-view {
+  background:linear-gradient(90deg,#f6f4e9 0%,#f6f4e9e0 30%,transparent 65%),var(--valley) right center / cover;
+}
+#studentPortal > div:first-child { padding:32px 48% 32px 34px; min-height:220px }
+#studentPortal > div:first-child h2,#studentWelcomeName { color:var(--ink) }
+#studentPortal > div:first-child p { color:#35564b }
+#teacherTodayHub { overflow:hidden; background:#fff; border-radius:22px; border:1px solid var(--edge); box-shadow:var(--shadow) }
+#teacherTodayHub:empty { display:none }
+.morning-view { padding:27px 34px; min-height:250px; display:grid; align-content:center; justify-items:start; gap:15px }
+#teacherPortal .morning-view h2 { font:600 clamp(32px,3vw,46px)/1.12 var(--title); letter-spacing:-.035em; color:var(--ink) }
+.day-stamp,.morning-view button,.agenda li,.agenda h3,.check-in,.planner-tools summary { display:flex; align-items:center; gap:9px }
+.day-stamp { font-size:14px; color:#406459; font-weight:700 }
+.morning-view svg,.agenda svg,.planner-tools svg { width:17px; height:17px; flex:none }
+.morning-view button,.check-in { padding:10px 16px; min-height:42px; font-weight:700; font-size:13px; border-radius:12px }
+.morning-view button { background:#265043; color:white }
+.morning-view button:hover,.check-in:hover { background:#193e35; color:white }
+.agenda,.free-day { padding:20px 28px }
+.agenda h3 { font:600 20px var(--title); margin-bottom:6px }
+.agenda h3 span,.next-session { font:700 12px "Manrope Variable",sans-serif; border-radius:999px; background:#edf3ee; padding:5px 10px; color:#365f50 }
+.agenda li { gap:18px; padding:14px 0; font-size:14px }
+.agenda li:last-child { padding-bottom:0 }
+.agenda li + li { border-top:1px solid var(--edge) }
+.when { font-variant-numeric:tabular-nums; color:#526c62 }
+.when time { font-size:17px; font-weight:800; color:var(--ink) }
+.lesson-name { display:grid; gap:2px; flex:1; overflow-wrap:anywhere; padding-left:14px; border-left:3px solid var(--class-color) }
+.lesson-name small { color:#50695f; font-size:13px }
+.check-in { color:#285749; background:#e9f2ec }
+.next-session { background:#faf1dd; color:#805c2e }
+.free-day { font-size:14px; color:#536a60 }
+#teacherStatsCards { margin-top:15px }
+#teacherStatsCards button.card-elevated { flex-direction:row-reverse; justify-content:flex-end; gap:12px }
+#teacherStatsCards button.card-elevated > div:last-child { width:42px; height:42px }
+#teacherStatsCards button:nth-child(2) > div:last-child { color:#49687b; background:#e9f0f5 }
+#teacherStatsCards button:nth-child(3) > div:last-child { color:#8a6635; background:#f9f0df }
+#teacherStatsCards button:nth-child(4) > div:last-child { color:#865b56; background:#f7ece7 }
+#teacherStatsCards button p { font-size:24px; line-height:1.1 }
+#adminSidebar > div > div:first-child { background:#fafbf8 }
+#adminSidebar nav p { font-size:12px }
+#adminSidebar [id^="tabBtn-"] { font-weight:650 }
+#adminSidebar nav { padding:12px }
+#adminSidebar [aria-current="page"] { background:#dfece3; color:var(--ink) }
+#teacherPortal #teacherTab-schedules > div:first-child h2 { font-size:clamp(26px,2.5vw,36px); letter-spacing:-.025em }
+.planner-tools { border:1px solid var(--edge); border-radius:16px; background:white }
+.planner-tools summary { padding:14px 18px; cursor:pointer; font-size:14px; font-weight:700; list-style:none }
+.planner-tools summary::-webkit-details-marker { display:none }
+.planner-tools summary svg:last-child { margin-left:auto }
+.planner-tools[open] summary svg:last-child { transform:rotate(180deg) }
+.planner-tools #scheduleClassPickerBar { border:none; padding-top:6px }
+#teacherPortal .week-heading,.week-heading {
+  background:linear-gradient(90deg,#21493e 0%,#21493ef7 32%,#21493e20),var(--valley) 70% 63% / cover;
+  padding:20px 22px;
+}
+.week-heading > div { font:600 20px var(--title) }
+.week-heading > span { color:#264e41; background:#fafbf2ed; border-radius:30px; padding:6px 12px }
+#invoiceContent > div:first-child > div:first-child { height:84px; background:var(--valley) center 55% / cover }
+@media(min-width:1024px) {
+  #teacherPortal > div:last-child { margin-top:0 }
+  #adminSidebar { top:90px }
+}
+@media(max-width:1023px) {
+  #teacherPortal > div:first-child { top:73px }
+  #hero { background:linear-gradient(#f8f7ef 43%,transparent 83%),var(--valley) 75% bottom / auto 55% no-repeat,#f8f7ef }
+  .teacher-photo { width:min(74%,310px) }
+  #hero .intro > p { margin-inline:auto }
+}
+@media(max-width:760px) {
+  #hero { padding:20px 0 45px }
+  #hero h1 { font-size:clamp(29px,8vw,42px) }
+  #hero .intro > p { font-size:15px }
+  #hero > div > .grid { gap:26px }
+  .teacher-photo figcaption { font-size:11px }
+  .teacher-photo figcaption span { font-size:18px }
+  #studentPortal > div:first-child,.morning-view {
+    background:linear-gradient(#f6f4e9 0%,#f6f4e9ec 28%,transparent 65%),var(--valley) 72% bottom / auto 76% no-repeat,#f6f4e9;
+    padding:20px; min-height:240px;
+  }
+  #studentPortal > div:first-child { min-height:290px }
+  .morning-view { align-content:start; gap:10px; min-height:285px }
+  #teacherPortal .morning-view h2 { font-size:30px }
+  .morning-view button { padding:8px 12px; font-size:12px }
+  .agenda,.free-day { padding:16px }
+  .agenda li { display:grid; grid-template-columns:1fr auto; gap:8px }
+  .when { grid-column:1; font-size:13px }
+  .next-session { grid-area:1/2; justify-self:end }
+  .lesson-name { grid-area:2/1; padding-left:10px }
+  .check-in { grid-area:2/2; padding:10px; font-size:12px }
+  #teacherStatsCards button.card-elevated { align-items:center; gap:7px; padding:12px 8px }
+  #teacherStatsCards button.card-elevated > div:last-child { position:static; width:30px; height:30px }
+  #teacherStatsCards button p { font-size:20px }
+  #teacherStatsCards button span { font-size:11px }
+  #teacherPortal .week-heading,.week-heading { padding:13px 10px; gap:5px }
+  .week-heading > div { font-size:14px; gap:4px }
+  .week-heading > span { font-size:11px; padding:5px 7px }
+}
+@media(max-width:365px) {
+  .check-in svg { display:none }
+  #teacherStatsCards button.card-elevated > div:last-child { display:none }
+  .week-heading svg { display:none }
+}
+@media print {
+  #invoiceContent > div:first-child > div:first-child { display:none }
 }

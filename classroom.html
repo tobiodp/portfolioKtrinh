@@ -117,7 +117,7 @@
       <div class="flex items-center gap-3">
         <a href="index.html" class="flex items-center gap-1.5 text-xs font-bold text-brand-brownLight hover:text-brand-accent px-3 py-2 rounded-xl bg-brand-cream/70 hover:bg-brand-pinkSoft border border-brand-pink/30 transition-all" title="Trở về trang landing page">
           <i data-lucide="arrow-left" class="w-4 h-4"></i>
-          <span class="hidden sm:inline">Về Trang Chủ</span>
+          <span class="hidden sm:inline">Trang chủ</span>
         </a>
         <div class="h-6 w-px bg-brand-pink/40 hidden sm:block"></div>
         <div class="flex items-center gap-3">
@@ -150,7 +150,7 @@
     <!-- ==================== 1. LOGIN SCREEN ==================== -->
     <section id="loginSection" class="max-w-3xl mx-auto my-6 sm:my-10">
       <div class="bg-white/95 backdrop-blur rounded-3xl overflow-hidden border border-brand-pink/60 card-elevated grid grid-cols-1 md:grid-cols-12">
-        <!-- Left Welcome Panel (Desktop/Tablet) -->
+        <!-- Illustrated welcome panel -->
         <div class="hidden md:flex md:col-span-5 flex-col justify-between p-7 bg-gradient-to-br from-brand-pinkSoft via-brand-cream to-brand-sageSoft border-r border-brand-pink/35">
           <div class="space-y-4">
             <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/90 border border-brand-pink/50 text-[11px] font-extrabold text-brand-accent shadow-xs">
@@ -164,7 +164,7 @@
               Cùng học Toán và khám phá khoa học mỗi ngày.
             </p>
           </div>
-          <img src="assets/teacher-desk.svg" alt="" width="410" height="224">
+
         </div>
 
         <!-- Right Login Form -->
@@ -223,7 +223,7 @@
           <i data-lucide="menu" class="w-4 h-4"></i>
           <span>Menu</span>
         </button>
-        <span id="mobileActiveTabLabel" class="text-xs font-extrabold text-brand-brownDark truncate">Lớp Học</span>
+        <span id="mobileActiveTabLabel" class="text-xs font-extrabold text-brand-brownDark truncate">Lớp học</span>
       </div>
 
       <!-- Mobile Sidebar Drawer Backdrop -->
@@ -239,11 +239,11 @@
             <div class="px-4 py-3.5 bg-gradient-to-r from-brand-pinkSoft/90 via-brand-cream/80 to-brand-sageSoft/70 border-b border-brand-pink/30 flex items-center justify-between">
               <div class="flex items-center gap-2.5">
                 <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-brand-accent to-brand-pinkDark text-white flex items-center justify-center shadow-xs">
-                  <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+                  <i data-lucide="notebook-pen" class="w-4 h-4"></i>
                 </div>
                 <div>
-                  <p class="font-display font-extrabold text-sm text-brand-brownDark leading-tight">Quản lý lớp học</p>
-                  <p class="text-[10px] font-semibold text-brand-brownLight">Không gian giáo viên</p>
+                  <p class="font-display font-extrabold text-sm text-brand-brownDark leading-tight">Sổ giảng dạy</p>
+                  <p class="text-[10px] font-semibold text-brand-brownLight">Cô Trinh</p>
                 </div>
               </div>
               <button type="button" aria-label="Đóng menu" onclick="closeAdminSidebar()" class="lg:hidden p-1.5 rounded-lg text-brand-brownLight hover:bg-white">
@@ -258,32 +258,32 @@
                 <p class="px-3 text-[10px] font-extrabold uppercase tracking-wider text-brand-brownLight/80 pb-1">Giảng dạy</p>
                 <button onclick="switchTeacherTab('classes')" id="tabBtn-classes" aria-current="page" class="w-full px-3.5 py-2.5 rounded-xl text-xs sm:text-[13px] font-bold bg-gradient-to-r from-brand-accent to-brand-pinkDark text-white shadow-md shadow-brand-accent/25 flex items-center gap-2.5 transition-all text-left">
                   <i data-lucide="book-open" class="w-4 h-4 shrink-0"></i>
-                  <span>Lớp Học</span>
+                  <span>Lớp học</span>
                 </button>
                 <button onclick="switchTeacherTab('students')" id="tabBtn-students" class="w-full px-3.5 py-2.5 rounded-xl text-xs sm:text-[13px] font-bold text-brand-brown hover:bg-brand-pinkSoft/70 flex items-center gap-2.5 transition-all text-left">
                   <i data-lucide="users" class="w-4 h-4 shrink-0"></i>
-                  <span>Học Sinh</span>
+                  <span>Học sinh</span>
                 </button>
                 <button onclick="switchTeacherTab('assignments')" id="tabBtn-assignments" class="w-full px-3.5 py-2.5 rounded-xl text-xs sm:text-[13px] font-bold text-brand-brown hover:bg-brand-pinkSoft/70 flex items-center gap-2.5 transition-all text-left">
                   <i data-lucide="file-text" class="w-4 h-4 shrink-0"></i>
-                  <span>Bài Tập & Chấm Điểm</span>
+                  <span>Bài tập & chấm điểm</span>
                 </button>
                 <button onclick="switchTeacherTab('schedules')" id="tabBtn-schedules" class="w-full px-3.5 py-2.5 rounded-xl text-xs sm:text-[13px] font-bold text-brand-brown hover:bg-brand-pinkSoft/70 flex items-center gap-2.5 transition-all text-left">
                   <i data-lucide="calendar" class="w-4 h-4 shrink-0"></i>
-                  <span>Lịch Dạy Tuần</span>
+                  <span>Thời khóa biểu</span>
                 </button>
               </div>
 
               <!-- Group 2: Tài chính & Học phí -->
               <div class="space-y-1 pt-2 border-t border-brand-pink/25">
-                <p class="px-3 text-[10px] font-extrabold uppercase tracking-wider text-brand-brownLight/80 pb-1">Tài chính & Học phí</p>
+                <p class="px-3 text-[10px] font-extrabold uppercase tracking-wider text-brand-brownLight/80 pb-1">Tài chính</p>
                 <button onclick="switchTeacherTab('tuition')" id="tabBtn-tuition" class="w-full px-3.5 py-2.5 rounded-xl text-xs sm:text-[13px] font-bold text-brand-brown hover:bg-brand-pinkSoft/70 flex items-center gap-2.5 transition-all text-left">
                   <i data-lucide="calendar-check" class="w-4 h-4 shrink-0"></i>
-                  <span>Điểm Danh & Học Phí</span>
+                  <span>Điểm danh & học phí</span>
                 </button>
                 <button onclick="switchTeacherTab('salary')" id="tabBtn-salary" class="w-full px-3.5 py-2.5 rounded-xl text-xs sm:text-[13px] font-bold text-brand-brown hover:bg-brand-pinkSoft/70 flex items-center gap-2.5 transition-all text-left">
                   <i data-lucide="bar-chart-3" class="w-4 h-4 shrink-0"></i>
-                  <span>Thống Kê Lương</span>
+                  <span>Thống kê lương</span>
                 </button>
               </div>
 
@@ -293,7 +293,7 @@
                 <button onclick="switchTeacherTab('leads')" id="tabBtn-leads" class="w-full px-3.5 py-2.5 rounded-xl text-xs sm:text-[13px] font-bold text-brand-brown hover:bg-brand-pinkSoft/70 flex items-center justify-between gap-2 transition-all text-left">
                   <span class="flex items-center gap-2.5 min-w-0">
                     <i data-lucide="user-check" class="w-4 h-4 shrink-0"></i>
-                    <span class="truncate">Phụ Huynh Đăng Ký</span>
+                    <span class="truncate">Phụ huynh đăng ký</span>
                   </span>
                   <span id="leadBadgeCount" class="hidden px-1.5 py-0.5 rounded-full bg-amber-500 text-white text-[10px] font-extrabold leading-none shrink-0">0</span>
                 </button>
@@ -309,11 +309,11 @@
                 <div class="grid grid-cols-2 gap-2">
                   <button onclick="openModal('createClassModal'); closeAdminSidebar();" class="px-2.5 py-2 rounded-xl bg-brand-sageSoft text-brand-sageDark border border-brand-sage hover:bg-brand-sage font-bold text-[11px] flex items-center justify-center gap-1 transition-all">
                     <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i>
-                    <span>Tạo Lớp</span>
+                    <span>Tạo lớp</span>
                   </button>
                   <button onclick="openModal('createAssignmentModal'); closeAdminSidebar();" class="px-2.5 py-2 rounded-xl bg-brand-pinkSoft text-brand-accent border border-brand-pink hover:bg-brand-pink font-bold text-[11px] flex items-center justify-center gap-1 transition-all">
                     <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-                    <span>Giao Bài</span>
+                    <span>Giao bài</span>
                   </button>
                 </div>
                 <button onclick="openCreateStudentAccountModal(); closeAdminSidebar();" class="w-full px-3 py-2 rounded-xl bg-brand-cream hover:bg-brand-pinkSoft border border-brand-pink/40 text-brand-brownDark font-bold text-[11px] flex items-center justify-center gap-1.5 transition-all">
@@ -329,15 +329,13 @@
         <div class="flex-1 min-w-0 w-full space-y-6">
 
           <!-- Today's Quick Teaching Hub -->
-          <div id="teacherTodayHub" class="bg-gradient-to-r from-brand-pinkSoft/90 via-white to-brand-sageSoft/85 rounded-3xl p-4 sm:p-5 border border-brand-pink/50 card-elevated flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <!-- Rendered by JS -->
-          </div>
+          <div id="teacherTodayHub"></div>
 
           <!-- Teacher Stats Overview Cards -->
           <div class="grid grid-cols-2 lg:grid-cols-4 gap-4" id="teacherStatsCards">
             <button type="button" onclick="switchTeacherTab('classes')" class="bg-white/95 p-4 sm:p-5 rounded-2xl border border-brand-pink/40 card-elevated flex items-center justify-between gap-3 hover:-translate-y-0.5 transition-transform">
               <div class="space-y-1">
-                <span class="text-xs text-brand-brownLight font-semibold">Lớp giảng dạy</span>
+                <span class="text-xs text-brand-brownLight font-semibold">Lớp đang dạy</span>
                 <p class="font-display font-extrabold text-2xl sm:text-3xl text-brand-brownDark tabular-nums" id="statClasses">0</p>
               </div>
               <div class="w-11 h-11 rounded-2xl bg-brand-cream border border-brand-pink/40 text-brand-brownDark flex items-center justify-center shrink-0">
@@ -346,7 +344,7 @@
             </button>
             <button type="button" onclick="switchTeacherTab('students')" class="bg-white/95 p-4 sm:p-5 rounded-2xl border border-brand-sage card-elevated flex items-center justify-between gap-3 hover:-translate-y-0.5 transition-transform">
               <div class="space-y-1">
-                <span class="text-xs text-brand-brownLight font-semibold">Tổng số học sinh</span>
+                <span class="text-xs text-brand-brownLight font-semibold">Học sinh</span>
                 <p class="font-display font-extrabold text-2xl sm:text-3xl text-brand-sageDark tabular-nums" id="statStudents">0</p>
               </div>
               <div class="w-11 h-11 rounded-2xl bg-brand-sageSoft border border-brand-sage text-brand-sageDark flex items-center justify-center shrink-0">
@@ -355,7 +353,7 @@
             </button>
             <button type="button" onclick="switchTeacherTab('assignments')" class="bg-white/95 p-4 sm:p-5 rounded-2xl border border-brand-pink/50 card-elevated flex items-center justify-between gap-3 hover:-translate-y-0.5 transition-transform">
               <div class="space-y-1">
-                <span class="text-xs text-brand-brownLight font-semibold">Bài tập đang giao</span>
+                <span class="text-xs text-brand-brownLight font-semibold">Bài tập</span>
                 <p class="font-display font-extrabold text-2xl sm:text-3xl text-brand-accent tabular-nums" id="statAssignments">0</p>
               </div>
               <div class="w-11 h-11 rounded-2xl bg-brand-pinkSoft border border-brand-pink text-brand-accent flex items-center justify-center shrink-0">
@@ -364,7 +362,7 @@
             </button>
             <button type="button" onclick="switchTeacherTab('leads')" class="bg-white/95 p-4 sm:p-5 rounded-2xl border border-amber-200 card-elevated flex items-center justify-between gap-3 hover:-translate-y-0.5 transition-transform">
               <div class="space-y-1">
-                <span class="text-xs text-brand-brownLight font-semibold">Đăng ký mới từ web</span>
+                <span class="text-xs text-brand-brownLight font-semibold">Đăng ký mới</span>
                 <p class="font-display font-extrabold text-2xl sm:text-3xl text-amber-600 tabular-nums" id="statLeads">0</p>
               </div>
               <div class="w-11 h-11 rounded-2xl bg-amber-50 border border-amber-200 text-amber-600 flex items-center justify-center shrink-0">
@@ -482,8 +480,8 @@
       <div id="teacherTab-schedules" class="hidden space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 class="font-display font-bold text-xl text-brand-brownDark">Lịch dạy trong tuần</h2>
-            <p class="text-xs text-brand-brownLight">Lịch lặp lại hằng tuần. Chọn lớp rồi nhấn dấu + ở buổi muốn xếp.</p>
+            <h2 class="font-display font-bold text-xl text-brand-brownDark">Thời khóa biểu</h2>
+            <p class="text-xs text-brand-brownLight">Lịch lặp lại mỗi tuần. Chọn lớp rồi nhấn dấu + để xếp ca.</p>
           </div>
           <button onclick="openNewScheduleModal()" class="px-4 py-2 rounded-xl bg-brand-accent text-white font-bold text-xs flex items-center gap-1.5 shadow-sm hover:bg-brand-pinkDark">
             <i data-lucide="plus" class="w-4 h-4"></i>
@@ -492,10 +490,12 @@
         </div>
 
         <!-- Chọn Môn / Lớp để bấm xếp trực tiếp lên tuần -->
+        <details class="planner-tools"><summary><i data-lucide="layers"></i><span id="planLabel">Chọn lớp để xếp lịch nhanh</span><i data-lucide="chevron-down"></i></summary>
         <div id="scheduleClassPickerBar" class="bg-white/95 rounded-3xl p-4 border border-brand-pink/40 shadow-sm space-y-3">
           <!-- Rendered by JS -->
         </div>
 
+        </details>
         <div class="space-y-4" id="teacherScheduleGrid">
           <!-- Rendered by JS -->
         </div>
@@ -505,7 +505,7 @@
       <div id="teacherTab-leads" class="hidden space-y-4">
         <div class="flex items-center justify-between">
           <div>
-            <h2 class="font-display font-bold text-xl text-brand-brownDark">Phụ Huynh Đăng Ký Tư Vấn & Xếp Lớp</h2>
+            <h2 class="font-display font-bold text-xl text-brand-brownDark">Phụ huynh đăng ký Tư Vấn & Xếp Lớp</h2>
             <p class="text-xs text-brand-brownLight">Thông tin đăng ký gửi trực tiếp từ form trang chủ Landing Page</p>
           </div>
         </div>
@@ -1147,7 +1147,7 @@
 
         <div class="px-3.5 py-2.5 rounded-xl bg-brand-pinkSoft/45 border border-brand-pink/50 text-[11px] text-brand-brownDark flex items-center gap-2">
           <i data-lucide="calendar-days" class="w-4 h-4 text-brand-accent shrink-0"></i>
-          <span>Sau khi tạo lớp, cô vào mục <strong>Lịch Dạy Tuần</strong> để chọn lớp và bấm xếp / đổi buổi linh hoạt trên bảng tuần nhé!</span>
+          <span>Sau khi tạo lớp, cô vào mục <strong>Thời khóa biểu</strong> để chọn lớp và bấm xếp / đổi buổi linh hoạt trên bảng tuần nhé!</span>
         </div>
 
         <button type="submit" class="w-full py-3 rounded-xl bg-brand-accent text-white font-bold text-sm shadow hover:bg-brand-pinkDark">
@@ -1856,14 +1856,14 @@
 
     // ==================== TEACHER FUNCTIONS ====================
     const TEACHER_TAB_LABELS = {
-      classes: 'Lớp Học',
-      students: 'Quản Lý Học Sinh',
-      assignments: 'Bài Tập & Chấm Điểm',
-      schedules: 'Lịch Dạy Tuần',
-      leads: 'Phụ Huynh Đăng Ký',
-      reminders: 'Nhắc Lịch & Email',
-      tuition: 'Điểm Danh & Học Phí',
-      salary: 'Thống Kê Lương'
+      classes: 'Lớp học',
+      students: 'Học sinh',
+      assignments: 'Bài tập & chấm điểm',
+      schedules: 'Thời khóa biểu',
+      leads: 'Phụ huynh đăng ký',
+      reminders: 'Nhắc lịch & email',
+      tuition: 'Điểm danh & học phí',
+      salary: 'Thống kê lương'
     };
 
     function toggleAdminSidebar() {
@@ -1924,6 +1924,7 @@
       if (mobLabel) mobLabel.innerText = TEACHER_TAB_LABELS[tab] || tab;
       closeAdminSidebar();
 
+      if (tab === 'classes') updateAgendaClock();
       if (tab === 'students') loadTeacherStudentAccounts();
       if (tab === 'schedules') loadTeacherSchedules();
       if (tab === 'leads') loadTeacherLeads();
@@ -2120,7 +2121,7 @@
         await loadTeacherClasses();
         await loadTeacherStats();
         await loadTeacherSchedules();
-        showToast('Đã tạo lớp mới! Cô có thể vào "Lịch Dạy Tuần" để bấm xếp buổi.');
+        showToast('Đã tạo lớp mới! Cô có thể vào "Thời khóa biểu" để bấm xếp buổi.');
       } else {
         const data = await res.json();
         alert(data.error || 'Lỗi khi tạo lớp học');
@@ -2548,6 +2549,7 @@
           }).join('')
         : `<span class="text-xs text-brand-brownLight italic">Chưa có lớp nào thuộc môn này.</span>`;
 
+      document.getElementById('planLabel').textContent = selectedCls ? 'Đang xếp lịch cho ' + selectedCls.name : 'Chọn lớp để xếp lịch nhanh';
       const statusBanner = selectedCls
         ? `<div class="picked-class"><span>Đang xếp lịch cho <strong>${escapeHtml(selectedCls.name)}</strong></span>
              <button type="button" onclick="selectScheduleClassForPlanner(${selectedCls.id})">Bỏ chọn</button></div>`
@@ -2557,7 +2559,7 @@
         <div class="flex flex-wrap items-center justify-between gap-2">
           <span class="text-xs font-extrabold text-brand-brownDark flex items-center gap-1.5">
             <i data-lucide="layers" class="w-4 h-4 text-brand-accent"></i>
-            <span>Chọn lớp để xếp lịch</span>
+            <span>Lớp giảng dạy</span>
           </span>
           <div class="flex flex-wrap items-center gap-1.5">${subjectTabsHtml}</div>
         </div>
@@ -2726,6 +2728,36 @@
       </div>`;
     }
 
+    function updateAgendaClock(now = new Date()) {
+      const hub = document.getElementById('teacherTodayHub');
+      if (!hub.dataset.date || document.hidden || !hub.getClientRects().length) return;
+      if (hub.dataset.date !== now.toDateString()) {
+        renderTeacherTodayHub(teacherSchedulesCache);
+        lucide.createIcons();
+        return;
+      }
+      const hour = now.getHours();
+      hub.querySelector('h2').firstChild.textContent = greetingFor(hour) + ',';
+      const minutes = hour * 60 + now.getMinutes();
+      let found = false;
+      for (const row of hub.querySelectorAll('.agenda li')) {
+        const mark = row.querySelector('.next-session');
+        const show = !found && Number(row.dataset.end) > minutes;
+        mark.hidden = !show;
+        if (show) {
+          mark.textContent = Number(row.dataset.start) <= minutes ? 'Đang diễn ra' : 'Tiếp theo';
+          found = true;
+        }
+      }
+    }
+
+    function greetingFor(hour) {
+      return hour < 12 ? 'Chào buổi sáng' : hour < 18 ? 'Chào buổi chiều' : 'Chào buổi tối';
+    }
+
+    setInterval(updateAgendaClock, 15000);
+    document.addEventListener('visibilitychange', () => updateAgendaClock());
+
     function renderTeacherTodayHub(schedules) {
       const hub = document.getElementById('teacherTodayHub');
       if (!hub) return;
@@ -2734,47 +2766,41 @@
       const jsDayNames = ['Chủ Nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'];
       const todayName = jsDayNames[now.getDay()];
       const dateLabel = `${todayName}, ${String(now.getDate()).padStart(2, '0')}/${String(now.getMonth() + 1).padStart(2, '0')}/${now.getFullYear()}`;
-      const hr = now.getHours();
-      const greeting = hr < 12 ? 'Chào buổi sáng' : (hr < 18 ? 'Chào buổi chiều' : 'Chào buổi tối');
+      hub.dataset.date = now.toDateString();
+      const greeting = greetingFor(now.getHours());
 
       const todaySessions = (schedules || [])
         .filter(s => s.day_of_week === todayName)
         .sort((a, b) => getScheduleMinutes(a.start_time) - getScheduleMinutes(b.start_time));
 
-      const sessionBtns = todaySessions.length > 0
-        ? todaySessions.map(s => {
-            const st = String(s.start_time || '').substring(0, 5);
-            return `
-              <button type="button" onclick="quickAttendForClass(${s.class_id})"
-                class="px-3 py-2 rounded-2xl bg-white hover:bg-emerald-50 border border-brand-pink/45 hover:border-emerald-300 shadow-xs transition-all flex items-center gap-2 text-left">
-                <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: ${classTint(s.color)};"></span>
-                <div class="min-w-0">
-                  <p class="text-xs font-extrabold text-brand-brownDark truncate max-w-[150px]">${escapeHtml(s.class_name)}</p>
-                  <p class="text-[10px] font-bold text-emerald-700">${st} • Bấm điểm danh</p>
-                </div>
-              </button>
-            `;
-          }).join('')
-        : `<button type="button" onclick="switchTeacherTab('schedules')" class="px-3.5 py-2 rounded-2xl bg-white/90 hover:bg-brand-pinkSoft border border-brand-pink/50 text-xs font-bold text-brand-brownDark flex items-center gap-1.5 transition-all">
-             <i data-lucide="calendar-plus" class="w-4 h-4 text-brand-accent"></i>
-             <span>Xem lịch tuần</span>
-           </button>`;
+      const agenda = todaySessions.map(s => {
+        const start = String(s.start_time).slice(0,5);
+        const end = String(s.end_time).slice(0,5);
+        return `<li data-start="${getScheduleMinutes(start)}" data-end="${getScheduleMinutes(end)}" style="--class-color:${classTint(s.color)}">
+          <div class="when"><time>${start}</time><span> – ${end}</span></div>
+          <div class="lesson-name">
+            <b>${escapeHtml(s.class_name)}</b>
+            <small>${escapeHtml(s.room_location || 'Tại nhà cô')}</small>
+          </div>
+          <span class="next-session" hidden></span>
+          <button type="button" class="check-in" onclick="quickAttendForClass(${Number(s.class_id)})">
+            <i data-lucide="list-checks"></i>Điểm danh
+          </button>
+        </li>`;
+      }).join('');
 
       hub.innerHTML = `
-        <div class="space-y-1">
-          <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/90 border border-brand-pink/40 text-[11px] font-extrabold text-brand-accent">
-            <span>${dateLabel}</span>
-          </span>
-          <h2 class="font-display font-extrabold text-lg sm:text-xl text-brand-brownDark"><span>${greeting},</span> cô Trinh!</h2>
-          <p class="text-xs text-brand-brownLight">
-            ${todaySessions.length > 0
-              ? `Hôm nay cô có <strong class="text-brand-accent">${todaySessions.length} ca dạy</strong> — chọn lớp để điểm danh.`
-              : 'Hôm nay cô chưa có ca dạy.'
-            }
-          </p>
+        <div class="morning-view">
+          <div class="day-stamp"><i data-lucide="calendar-days"></i>${dateLabel}</div>
+          <h2>${greeting},<br>cô Trinh!</h2>
+          <button type="button" onclick="switchTeacherTab('schedules')">
+            Xem lịch tuần <i data-lucide="arrow-up-right"></i>
+          </button>
         </div>
-        <div class="flex flex-wrap items-center gap-2">${sessionBtns}</div>
+        ${agenda ? `<div class="agenda"><h3>Lịch hôm nay <span>${todaySessions.length} ca</span></h3><ul>${agenda}</ul></div>`
+          : '<p class="free-day">Hôm nay cô chưa có ca dạy.</p>'}
       `;
+      updateAgendaClock();
     }
 
     async function loadTeacherSchedules() {

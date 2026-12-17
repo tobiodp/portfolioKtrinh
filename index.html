@@ -218,12 +218,9 @@
               <span>Gia sư THCS · Hòa Tiến, Đà Nẵng</span>
             </div>
 
-            <h1 class="font-display font-bold text-brand-brownDark">
-              Học cùng cô Trinh<br>
-              <span>Toán &amp; Khoa học<br>tự nhiên</span>
-            </h1>
+            <h1>Học Toán và<br> Khoa học tự nhiên<br>cùng cô Trinh</h1>
             <p class="text-base sm:text-lg leading-relaxed max-w-lg mx-auto lg:mx-0">
-              Cô dạy <strong>Toán lớp 6–8</strong> và <strong>Khoa học tự nhiên lớp 6–9</strong>.
+              <strong>Toán lớp 6–8</strong> và <strong>Khoa học tự nhiên lớp 6–9</strong>.
               Học riêng hoặc theo nhóm tối đa 5 bạn, tại nhà cô hoặc nhà học sinh.
             </p>
             <div class="flex flex-wrap gap-3 justify-center lg:justify-start">
@@ -237,41 +234,10 @@
             </a>
           </div>
 
-          <!-- Right Column: Teacher Portrait Card -->
-          <div class="lg:col-span-5 flex justify-center">
-            <div class="relative w-full max-w-sm">
-
-              <!-- Decorative Backdrop -->
-              <div class="absolute inset-0 bg-brand-pink rounded-3xl rotate-3 scale-95 opacity-60"></div>
-              <div class="absolute inset-0 bg-brand-sage rounded-3xl -rotate-2 scale-98 opacity-70"></div>
-
-              <!-- Main Card -->
-              <div class="portrait relative bg-white p-3 rounded-3xl shadow-soft border border-brand-pink/40 space-y-4">
-
-                <!-- Image Wrapper with fallback and easy link instructions -->
-                <div class="relative w-full aspect-[4/5] rounded-2xl overflow-hidden bg-brand-cream border border-brand-pink/30 shadow-inner group">
-                  <!--
-                    HƯỚNG DẪN THAY ẢNH:
-                    Bạn chỉ cần thay đường dẫn trong src bên dưới bằng link ảnh chân dung của cô Trinh
-                    Ví dụ: src="assets/co_trinh.jpg" hoặc link ảnh online https://...
-                  -->
-                  <img
-                    id="teacherAvatar"
-                    src="assets/co_trinh.jpg"
-                    alt="Cô Trinh - Giáo viên Toán và Khoa Học Tự Nhiên"
-                    class="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500"
-                    onerror="this.src='assets/poster.jpg'"
-                  />
-
-                  <div class="absolute bottom-3 left-3 right-3 p-3 rounded-xl bg-white/90 backdrop-blur-md border border-white/40 shadow-sm">
-                    <p class="font-display font-bold text-sm text-brand-brownDark">Cô Trinh</p>
-                    <p class="text-[11px] text-brand-brownLight">Cử nhân Sư phạm Khoa học tự nhiên</p>
-                  </div>
-                </div>
-
-                </div>
-            </div>
-          </div>
+          <figure class="teacher-photo lg:col-span-5">
+            <img id="teacherAvatar" src="assets/co_trinh.jpg" alt="Cô Trinh" onerror="this.onerror=null;this.src='assets/poster.jpg'">
+            <figcaption><span>Cô Trinh</span>Cử nhân Sư phạm Khoa học tự nhiên</figcaption>
+          </figure>
         </div>
       </div>
     </section>
