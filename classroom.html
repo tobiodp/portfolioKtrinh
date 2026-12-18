@@ -104,6 +104,7 @@
     }
   </style>
   <link rel="stylesheet" href="assets/theme.css">
+  <link rel="stylesheet" href="assets/workspace.css">
   <link rel="stylesheet" href="assets/messages.css">
   <script defer src="/socket.io/socket.io.js"></script>
   <script defer src="assets/messages.js"></script>
@@ -666,7 +667,7 @@
                 <span class="w-9 h-9 rounded-xl bg-yellow-100 border border-yellow-300 text-amber-800 flex items-center justify-center shadow-xs">
                   <i data-lucide="calendar-check" class="w-5 h-5"></i>
                 </span>
-                <span>Điểm Danh & Quản Lý Học Phí</span>
+                <span>Điểm danh và học phí</span>
               </h2>
               <p class="text-xs text-brand-brownLight mt-1">Chạm vào lịch từng học sinh để điểm danh tức thì, tạo QR SePay tự động và xuất Excel theo mẫu</p>
             </div>
@@ -674,7 +675,7 @@
             <div class="flex flex-wrap gap-2">
               <button onclick="openBulkAttendanceModal()" class="px-3.5 py-2.5 rounded-xl bg-gradient-to-r from-brand-accent to-brand-pinkDark text-white font-bold text-xs flex items-center gap-1.5 shadow-sm shadow-brand-accent/25 hover:opacity-95 transition-all">
                 <i data-lucide="check-square" class="w-3.5 h-3.5"></i>
-                <span>Điểm Danh Theo Ngày</span>
+                <span>Điểm danh theo ngày</span>
               </button>
               <button onclick="autoFillMonthSchedule()" class="px-3.5 py-2.5 rounded-xl bg-brand-pinkSoft text-brand-brownDark border border-brand-pink font-bold text-xs flex items-center gap-1.5 hover:bg-brand-pink/60 transition-all">
                 <i data-lucide="sparkles" class="w-3.5 h-3.5 text-brand-accent"></i>
@@ -728,7 +729,7 @@
             </div>
             <div class="p-4 rounded-2xl bg-gradient-to-br from-brand-pinkSoft/75 to-white border border-brand-pink/50 flex items-center justify-between gap-3">
               <div>
-                <p class="text-[11px] text-brand-brownLight font-semibold">Tổng dự thu tháng</p>
+                <p class="text-[11px] text-brand-brownLight font-semibold">Dự thu tháng</p>
                 <p class="font-display font-extrabold text-xl sm:text-2xl text-brand-accent tabular-nums mt-0.5" id="tuitionStatTotal">0đ</p>
               </div>
               <div class="w-10 h-10 rounded-xl bg-brand-pinkSoft border border-brand-pink text-brand-accent flex items-center justify-center shrink-0">
@@ -737,7 +738,7 @@
             </div>
             <div class="p-4 rounded-2xl bg-gradient-to-br from-emerald-50/90 to-white border border-emerald-200 flex items-center justify-between gap-3">
               <div>
-                <p class="text-[11px] text-emerald-700 font-semibold">Đã thu (SePay / TM)</p>
+                <p class="text-[11px] text-emerald-700 font-semibold">Đã thu</p>
                 <p class="font-display font-extrabold text-xl sm:text-2xl text-emerald-700 tabular-nums mt-0.5" id="tuitionStatPaid">0đ</p>
               </div>
               <div class="w-10 h-10 rounded-xl bg-emerald-100 border border-emerald-200 text-emerald-700 flex items-center justify-center shrink-0">
@@ -746,7 +747,7 @@
             </div>
             <div class="p-4 rounded-2xl bg-gradient-to-br from-amber-50/90 to-white border border-amber-200 flex items-center justify-between gap-3">
               <div>
-                <p class="text-[11px] text-amber-800 font-semibold">Còn chưa đóng</p>
+                <p class="text-[11px] text-amber-800 font-semibold">Còn phải thu</p>
                 <p class="font-display font-extrabold text-xl sm:text-2xl text-amber-700 tabular-nums mt-0.5" id="tuitionStatUnpaid">0đ</p>
               </div>
               <div class="w-10 h-10 rounded-xl bg-amber-100 border border-amber-200 text-amber-700 flex items-center justify-center shrink-0">
@@ -805,7 +806,13 @@
             </div>
           </div>
 
-          <!-- Student Tuition & Attendance Table -->
+          <div id="feeTools" hidden>
+            <input type="search" id="feeQuery" placeholder="Tìm học sinh, mã hóa đơn…" aria-label="Tìm học sinh hoặc mã hóa đơn" oninput="filterFees()">
+            <select id="feeState" aria-label="Trạng thái học phí" onchange="filterFees()">
+              <option value="">Mọi trạng thái</option><option value="due">Còn phải thu</option><option value="paid">Đã đóng</option>
+            </select>
+            <output id="feeCount"></output>
+          </div>
           <div class="overflow-x-auto rounded-2xl border border-brand-pink/35 bg-white shadow-xs">
             <table class="w-full text-left text-xs">
               <thead class="bg-brand-cream/90 font-bold text-brand-brownDark border-b border-brand-pink/35 text-[11px] uppercase tracking-wider">
@@ -1043,25 +1050,30 @@
       <div class="bg-white/95 rounded-2xl p-2 border border-brand-pink/40 card-elevated flex flex-wrap gap-2">
         <button onclick="switchStudentTab('assignments')" id="stTabBtn-assignments" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-brand-accent text-white flex items-center gap-2 transition-all">
           <i data-lucide="edit-3" class="w-4 h-4"></i>
-          <span>Bài tập về nhà</span>
+          <span class="fullTab">Bài tập về nhà</span><span class="briefTab">Bài tập</span>
         </button>
         <button onclick="switchStudentTab('schedules')" id="stTabBtn-schedules" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-white text-brand-brown hover:bg-brand-pinkSoft flex items-center gap-2 transition-all">
           <i data-lucide="clock" class="w-4 h-4"></i>
-          <span>Thời khóa biểu</span>
+          <span class="fullTab">Thời khóa biểu</span><span class="briefTab">Lịch học</span>
         </button>
         <button onclick="switchStudentTab('classes')" id="stTabBtn-classes" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-white text-brand-brown hover:bg-brand-pinkSoft flex items-center gap-2 transition-all">
           <i data-lucide="book" class="w-4 h-4"></i>
-          <span>Lớp của em</span>
+          <span class="fullTab">Lớp của em</span><span class="briefTab">Lớp học</span>
         </button>
         <button onclick="switchStudentTab('tuition')" id="stTabBtn-tuition" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-white text-brand-brown hover:bg-brand-pinkSoft flex items-center gap-2 transition-all">
           <i data-lucide="wallet" class="w-4 h-4"></i>
-          <span>Học phí & điểm danh</span>
+          <span class="fullTab">Học phí & điểm danh</span><span class="briefTab">Học phí</span>
           <span id="stTuitionBadgeCount" class="hidden px-1.5 py-0.5 rounded-full bg-red-500 text-white text-[10px] font-extrabold leading-none">0</span>
         </button>
       </div>
 
       <!-- Student Tab: Assignments -->
       <div id="stTab-assignments" class="space-y-4">
+        <div id="studyTools" hidden>
+          <label for="studyProgress"></label><progress id="studyProgress"></progress>
+          <div><button onclick="filterStudy(0)">Tất cả</button><button onclick="filterStudy(1)">Chưa nộp</button><button onclick="filterStudy(2)">Chờ chấm</button><button onclick="filterStudy(3)">Đã chấm</button></div>
+          <p role="status"></p>
+        </div>
         <div id="studentAssignmentsList" class="space-y-4">
           <!-- Rendered by JS -->
         </div>
@@ -1094,7 +1106,24 @@
 
 
   <!-- ==================== TOAST CONTAINER ==================== -->
-  <div id="toastContainer"></div>
+  <nav id="quickNav" aria-label="Truy cập nhanh">
+    <button data-tab="classes" onclick="switchTeacherTab('classes')"><i data-lucide="book"></i>Lớp học</button>
+    <button data-tab="schedules" onclick="switchTeacherTab('schedules')"><i data-lucide="calendar-days"></i>Lịch dạy</button>
+    <button data-tab="assignments" onclick="switchTeacherTab('assignments')"><i data-lucide="edit-3"></i>Bài tập</button>
+    <button data-tab="tuition" onclick="switchTeacherTab('tuition')"><i data-lucide="wallet"></i>Học phí</button>
+    <button data-tab="more" aria-expanded="false" onclick="toggleAdminSidebar()" aria-controls="adminSidebar"><i data-lucide="menu"></i>Thêm</button>
+  </nav>
+  <dialog id="cashReview" aria-labelledby="cashTitle" aria-describedby="cashInfo cashAmount cashNote">
+    <form method="dialog">
+      <h2 id="cashTitle"></h2>
+      <p id="cashInfo"></p>
+      <strong id="cashAmount"></strong>
+      <p id="cashNote"></p>
+      <footer><button autofocus value="cancel">Hủy</button><button id="cashAccept" value="ok"></button></footer>
+    </form>
+  </dialog>
+  <div id="toastContainer" role="status"></div>
+  <script src="assets/workspace.js"></script>
 
 
   <!-- ==================== MODALS ==================== -->
@@ -1712,8 +1741,9 @@
       }`;
       toast.innerHTML = `
         <span class="${isSuccess ? 'text-emerald-600' : 'text-red-600'}">${isSuccess ? '✓' : '⚠'}</span>
-        <span>${message}</span>
+        <span></span>
       `;
+      toast.lastElementChild.textContent = message;
       container.appendChild(toast);
       setTimeout(() => {
         toast.style.opacity = '0';
@@ -1856,6 +1886,7 @@
       if (currentUser.role === 'teacher') {
         document.getElementById('teacherPortal').classList.remove('hidden');
         document.getElementById('studentPortal').classList.add('hidden');
+        updateQuickNav("classes");
         loadTeacherData();
       } else {
         document.getElementById('studentPortal').classList.remove('hidden');
@@ -1884,7 +1915,7 @@
       const backdrop = document.getElementById('adminSidebarBackdrop');
       if (!aside) return;
       const isClosed = aside.classList.contains('hidden');
-      document.getElementById('teacherMenu').setAttribute('aria-expanded', String(isClosed));
+      document.querySelectorAll('#teacherMenu, #quickNav [data-tab="more"]').forEach(button => button.setAttribute('aria-expanded', isClosed));
       if (isClosed) {
         aside.classList.remove('hidden');
         if (backdrop) backdrop.classList.remove('hidden');
@@ -1895,7 +1926,7 @@
     }
 
     function closeAdminSidebar() {
-      document.getElementById('teacherMenu').setAttribute('aria-expanded', 'false');
+      document.querySelectorAll('#teacherMenu, #quickNav [data-tab="more"]').forEach(button => button.setAttribute('aria-expanded', 'false'));
       const aside = document.getElementById('adminSidebar');
       const backdrop = document.getElementById('adminSidebarBackdrop');
       if (aside) aside.classList.add('hidden');
@@ -1903,6 +1934,7 @@
     }
 
     function switchTeacherTab(tab) {
+      updateQuickNav(tab);
       const inactiveCls = ['text-brand-brown', 'hover:bg-brand-pinkSoft/70'];
       const activeCls = ['bg-gradient-to-r', 'from-brand-accent', 'to-brand-pinkDark', 'text-white', 'shadow-md', 'shadow-brand-accent/25'];
 
@@ -2009,7 +2041,7 @@
     }
     searchBox.addEventListener('input', filterClassCards);
     document.addEventListener('keydown', event => {
-      const trigger = document.getElementById('teacherMenu');
+      const trigger = matchMedia('(max-width:767px)').matches ? document.querySelector('#quickNav [data-tab="more"]') : document.getElementById('teacherMenu');
       if (event.key === 'Escape' && trigger.getAttribute('aria-expanded') === 'true') {
         closeAdminSidebar();
         trigger.focus();
@@ -2354,7 +2386,7 @@
         <div class="bg-white rounded-2xl p-5 border border-brand-pink/40 shadow-sm flex flex-col md:flex-row md:items-start justify-between gap-4">
           <div class="space-y-1.5 max-w-xl flex-grow">
             <div class="flex items-center gap-2">
-              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold" style="background: ${a.class_color}20; color: ${a.class_color}">${a.class_name}</span>
+              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold" style="background: ${classTint(a.class_color)}20; color: var(--ink)">${escapeHtml(a.class_name)}</span>
               <span class="text-xs text-brand-brownLight">Hạn nộp: ${a.due_date ? new Date(a.due_date).toLocaleString('vi-VN') : 'Không giới hạn'}</span>
             </div>
             <h3 class="font-bold text-base text-brand-brownDark">${a.title}</h3>
@@ -2811,7 +2843,7 @@
           </button>
         </div>
         ${agenda ? `<div class="agenda"><h3>Lịch hôm nay <span>${todaySessions.length} ca</span></h3><ul>${agenda}</ul></div>`
-          : '<p class="free-day">Hôm nay cô chưa có ca dạy.</p>'}
+          : '<div class="free-day"><i data-lucide="calendar-days"></i><h3>Hôm nay chưa có ca dạy</h3><button onclick="openNewScheduleModal()">+ Thêm lịch dạy</button></div>'}
       `;
       updateAgendaClock();
     }
@@ -3265,6 +3297,11 @@
 
     // ==================== STUDENT FUNCTIONS ====================
     function switchStudentTab(tab) {
+      window.scrollTo(0, 0);
+      document.querySelectorAll('[id^="stTabBtn-"]').forEach(btn => {
+        if (btn.id === 'stTabBtn-' + tab) btn.setAttribute('aria-current', 'page');
+        else btn.removeAttribute('aria-current');
+      });
       ['assignments', 'schedules', 'classes', 'tuition'].forEach(t => {
         const panel = document.getElementById(`stTab-${t}`);
         if (panel) {
@@ -3302,6 +3339,9 @@
       const res = await fetch(API_BASE + '/api/assignments', { headers: getAuthHeaders() });
       const data = await res.json();
       const assignments = data.assignments || [];
+      const due = a => Date.parse(a.due_date) || Infinity;
+      assignments.sort((a,b) => Number(a.submission_id != null) - Number(b.submission_id != null) || due(a) - due(b));
+      document.getElementById('studyTools').hidden = !assignments.length;
 
       const listEl = document.getElementById('studentAssignmentsList');
       if (assignments.length === 0) {
@@ -3310,8 +3350,8 @@
       }
 
       listEl.innerHTML = assignments.map(a => {
-        const isSubmitted = a.submission_id !== null;
-        const isGraded = a.score !== null;
+        const isSubmitted = a.submission_id != null;
+        const isGraded = a.score != null;
 
         let statusBadge = `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800">Chưa nộp</span>`;
         if (isGraded) {
@@ -3321,25 +3361,25 @@
         }
 
         return `
-          <div class="bg-white rounded-3xl p-6 border border-brand-pink/40 shadow-sm space-y-4">
+          <div data-study="${isGraded ? 3 : isSubmitted ? 2 : 1}" class="bg-white rounded-3xl p-6 border border-brand-pink/40 shadow-sm space-y-4">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div class="flex items-center gap-2">
-                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold" style="background: ${a.class_color}20; color: ${a.class_color}">${a.class_name}</span>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold" style="background: ${classTint(a.class_color)}20; color: var(--ink)">${escapeHtml(a.class_name)}</span>
                 <span class="text-xs text-brand-brownLight">Hạn nộp: ${a.due_date ? new Date(a.due_date).toLocaleString('vi-VN') : 'Không giới hạn'}</span>
               </div>
               <div>${statusBadge}</div>
             </div>
 
             <div class="space-y-1.5">
-              <h3 class="font-bold text-lg text-brand-brownDark">${a.title}</h3>
-              <p class="text-xs sm:text-sm text-brand-brown leading-relaxed">${a.description || 'Không có mô tả thêm'}</p>
+              <h3 class="font-bold text-lg text-brand-brownDark">${escapeHtml(a.title)}</h3>
+              <p class="text-xs sm:text-sm text-brand-brown leading-relaxed">${escapeHtml(a.description || '')}</p>
               ${renderAttachmentHTML(a.attachment_url)}
             </div>
 
-            ${isGraded ? `
+            ${isGraded && a.feedback ? `
               <div class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 space-y-1">
                 <p class="font-bold flex items-center gap-1"><i data-lucide="check-circle" class="w-4 h-4 text-emerald-600"></i> Lời nhận xét của Cô Trinh:</p>
-                <p class="italic">"${a.feedback || 'Em làm bài rất tốt, tiếp tục phát huy nhé!'}"</p>
+                <p class="italic">"${escapeHtml(a.feedback)}"</p>
               </div>
             ` : ''}
 
@@ -3354,6 +3394,7 @@
         `;
       }).join('');
 
+      filterStudy(0);
       renderNewIcons();
     }
 
@@ -3617,6 +3658,7 @@
       if (progBar) progBar.style.width = `${pct}%`;
       if (progText) progText.innerText = `${pct}% (${paidStudents}/${studentList.length} HS)`;
 
+      document.getElementById('feeTools').hidden = !studentList.length;
       if (studentList.length === 0) {
         tbody.innerHTML = `<tr><td colspan="6" class="p-8 text-center text-brand-brownLight">Lớp này chưa có học sinh. Hãy bấm "+ Thêm học sinh" ở tab Lớp Học.</td></tr>`;
         return;
@@ -3643,7 +3685,7 @@
           : '';
 
         return `
-          <tr class="hover:bg-brand-cream/45 transition-colors">
+          <tr data-fee="${inv.status === 'paid' ? 'paid' : 'due'}" class="hover:bg-brand-cream/45 transition-colors">
             <td class="p-3.5">
               <div class="flex items-center gap-2.5">
                 <div class="w-9 h-9 rounded-xl border ${getAvatarClasses(st.id)} flex items-center justify-center font-display font-extrabold text-xs shrink-0">
@@ -3692,9 +3734,19 @@
           </tr>
         `;
       }).join('');
+      filterFees();
     }
 
+    let feeRequest = 0;
     async function loadTeacherTuition() {
+      const request = ++feeRequest;
+      const controls = document.getElementById('feeTools');
+      controls.hidden = true;
+      if (controls.dataset.group !== document.getElementById('tuitionClassSelect').value) {
+        controls.dataset.group = document.getElementById('tuitionClassSelect').value;
+        document.getElementById('feeQuery').value = '';
+        document.getElementById('feeState').value = '';
+      }
       const classId = document.getElementById('tuitionClassSelect').value;
       const month = document.getElementById('tuitionMonthSelect').value;
       const year = document.getElementById('tuitionYearSelect').value;
@@ -3710,15 +3762,16 @@
           headers: getAuthHeaders()
         });
         const data = await res.json();
+        if (request !== feeRequest) return;
         if (!res.ok) {
-          tbody.innerHTML = `<tr><td colspan="6" class="p-6 text-center text-red-600">${data.error || 'Lỗi tải dữ liệu'}</td></tr>`;
+          tbody.innerHTML = `<tr><td colspan="6" class="p-6 text-center text-red-600">${escapeHtml(data.error) || 'Lỗi tải dữ liệu'}</td></tr>`;
           return;
         }
         tuitionCache = data;
         renderTuitionFromCache();
         renderNewIcons();
       } catch (e) {
-        console.error(e);
+        if (request === feeRequest) tbody.innerHTML = '<tr><td colspan="6"><button onclick="loadTeacherTuition()">Không tải được học phí · Thử lại</button></td></tr>';
       }
     }
 
@@ -4267,19 +4320,6 @@
         await loadTeacherTuition();
       } else {
         alert(data.error || 'Không thể tự điền lịch');
-      }
-    }
-
-    async function markInvoicePaid(invoiceId, status) {
-      const res = await fetch(`${API_BASE}/api/tuition/invoices/${invoiceId}/mark-paid`, {
-        method: 'POST',
-        headers: getAuthHeaders(),
-        body: JSON.stringify({ status, payment_method: 'cash' })
-      });
-      const data = await res.json();
-      if (res.ok) {
-        showToast(data.message);
-        await loadTeacherTuition();
       }
     }
 
@@ -5355,7 +5395,7 @@
 
     // Global Escape key handler for modals & mobile admin drawer
     document.addEventListener('keydown', (e) => {
-      if (e.key !== 'Escape') return;
+      if (e.key !== 'Escape' || document.querySelector('dialog[open]')) return;
       document.querySelectorAll('[id$="Modal"]').forEach((modal) => {
         if (!modal.classList.contains('hidden')) {
           modal.classList.add('hidden');
