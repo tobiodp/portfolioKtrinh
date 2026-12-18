@@ -12,6 +12,7 @@ const { buildSingleStudentWorkbook, buildClassSummaryWorkbook, buildYearlySalary
 require('dotenv').config();
 
 const app = express();
+const server = require('node:http').createServer(app);
 const PORT = process.env.PORT || 3000;
 const JWT_SECRET = process.env.JWT_SECRET || 'cotrinh_secret_key_2026';
 
@@ -413,6 +414,8 @@ function authenticateToken(req, res, next) {
     next();
   });
 }
+
+app.use('/api/messages', authenticateToken, require('./messages')(pool, server, JWT_SECRET));
 
 // File Upload Endpoint
 app.post('/api/upload', authenticateToken, upload.single('file'), async (req, res) => {
@@ -3010,7 +3013,7 @@ app.use((err, req, res, next) => {
 });
 
 // Start Server
-app.listen(PORT, () => {
+server.listen(PORT, () => {
   console.log(`=================================================`);
   console.log(`  LỚP HỌC CÔ TRINH - PRODUCTION SERVER RUNNING`);
   console.log(`  Port: ${PORT}`);

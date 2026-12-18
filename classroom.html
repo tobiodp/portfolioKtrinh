@@ -104,6 +104,9 @@
     }
   </style>
   <link rel="stylesheet" href="assets/theme.css">
+  <link rel="stylesheet" href="assets/messages.css">
+  <script defer src="/socket.io/socket.io.js"></script>
+  <script defer src="assets/messages.js"></script>
 </head>
 <body class="app-bg-mesh text-brand-brown font-sans antialiased min-h-screen flex flex-col selection:bg-brand-pink selection:text-brand-brownDark">
 
@@ -1816,6 +1819,7 @@
 
     // Render Views
     function renderLoggedOut() {
+      inbox.stop();
       document.getElementById('loginSection').classList.remove('hidden');
       document.getElementById('teacherPortal').classList.add('hidden');
       document.getElementById('studentPortal').classList.add('hidden');
@@ -1834,6 +1838,9 @@
         : `<span class="bg-brand-sage text-brand-brownDark font-bold px-2.5 py-0.5 rounded-full text-[11px]">Học sinh</span>`;
 
       document.getElementById('userHeaderArea').innerHTML = `
+        <button id="openInbox" type="button" aria-label="Tin nhắn" title="Tin nhắn">
+          <i data-lucide="message-circle"></i><span hidden></span>
+        </button>
         <div class="flex items-center gap-3">
           <div class="text-right">
             <div class="font-bold text-xs sm:text-sm text-brand-brownDark">${currentUser.full_name}</div>
@@ -1845,6 +1852,7 @@
         </div>
       `;
 
+      inbox.start(currentUser.id);
       if (currentUser.role === 'teacher') {
         document.getElementById('teacherPortal').classList.remove('hidden');
         document.getElementById('studentPortal').classList.add('hidden');
@@ -5358,5 +5366,53 @@
       }
     });
   </script>
+  <dialog id="inbox" aria-labelledby="inboxTitle">
+    <div class="mail-top">
+      <button type="button" id="mailBack" aria-label="Quay lại danh sách"><i data-lucide="arrow-left"></i></button>
+      <h2 id="inboxTitle"><i data-lucide="messages-square"></i>Tin nhắn</h2>
+      <div id="mailName"></div>
+      <small id="mailConnection" role="status"></small>
+      <button type="button" id="mailSound" aria-label="Âm báo tin nhắn"><i data-lucide="volume-2"></i></button>
+      <button type="button" id="mailNotify" aria-label="Thông báo khi chuyển tab"><i data-lucide="bell"></i></button>
+      <button type="button" id="mailClose" aria-label="Đóng hộp thư"><i data-lucide="x"></i></button>
+    </div>
+    <div class="mail-body">
+      <aside>
+        <label class="mail-search"><i data-lucide="search"></i><input type="search" id="mailSearch" placeholder="Tìm người trò chuyện" aria-label="Tìm tên hoặc tài khoản"></label>
+        <div id="mailPeople"></div>
+      </aside>
+      <section>
+        <div class="mail-welcome"><i data-lucide="messages-square"></i><h3>Chọn người để trò chuyện</h3><p>Gửi lời nhắn hoặc chia sẻ ảnh bài tập tại đây.</p></div>
+        <div id="mailScroll">
+          <button type="button" id="mailOlder" hidden>Xem tin trước</button>
+          <div id="mailLog" role="log" aria-label="Cuộc trò chuyện"></div>
+        </div>
+        <div class="mail-jump"><button type="button" id="mailLatest" hidden aria-label="Xuống tin mới nhất" title="Xuống tin mới nhất"><i data-lucide="arrow-down"></i></button></div>
+        <form id="mailForm" hidden>
+          <div id="mailPreview" hidden>
+            <img alt="Ảnh sắp gửi">
+            <button type="button" id="mailRemove" aria-label="Bỏ ảnh"><i data-lucide="x"></i></button>
+          </div>
+          <div id="mailEmojis" hidden aria-label="Biểu tượng cảm xúc"></div>
+          <div id="mailTools">
+            <button type="button" id="mailSmile" aria-label="Biểu tượng cảm xúc" title="Biểu tượng cảm xúc" aria-expanded="false" aria-controls="mailEmojis"><i data-lucide="smile"></i></button>
+            <button type="button" id="mailCamera" aria-label="Chụp ảnh" title="Chụp ảnh"><i data-lucide="camera"></i></button>
+            <button type="button" id="mailUpload" aria-label="Chọn ảnh" title="Chọn ảnh từ thiết bị"><i data-lucide="image"></i></button>
+          </div>
+          <input hidden id="mailFile" type="file" accept="image/jpeg,image/png,image/webp">
+          <input hidden id="mailCapture" type="file" accept="image/*" capture="environment">
+          <textarea id="mailText" maxlength="2000" rows="1" aria-label="Nội dung tin nhắn" placeholder="Nhắn tin…"></textarea>
+          <button type="submit" aria-label="Gửi tin nhắn" title="Gửi tin nhắn"><i data-lucide="send"></i></button>
+        </form>
+      </section>
+    </div>
+    <p id="mailStatus" role="status"></p>
+  </dialog>
+  <dialog id="mailMedia" aria-label="Xem hoặc chụp ảnh">
+    <button type="button" id="mediaClose" aria-label="Đóng ảnh"><i data-lucide="x"></i></button>
+    <img hidden alt="Ảnh trong tin nhắn">
+    <video hidden autoplay muted playsinline></video>
+    <button type="button" id="mediaShot" hidden>Chụp ảnh</button>
+  </dialog>
 </body>
 </html>
