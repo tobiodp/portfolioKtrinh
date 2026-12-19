@@ -2289,6 +2289,7 @@
         headers: { 'Authorization': `Bearer ${token}` },
         body: formData
       });
+      if (res.status === 413) throw new Error('Tệp vượt quá giới hạn tải lên của máy chủ. Vui lòng chọn tệp nhỏ hơn.');
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Lỗi khi tải file');
       return data.fileUrl;

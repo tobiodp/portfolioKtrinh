@@ -9,32 +9,28 @@ const nodemailer = require('nodemailer');
 const cron = require('node-cron');
 const multer = require('multer');
 const { buildSingleStudentWorkbook, buildClassSummaryWorkbook, buildYearlySalaryWorkbook, formatVnd } = require('./tuition-excel');
-require('dotenv').config();
+require('dotenv').config({ quiet: true });
+const onVercel = process.env.VERCEL === '1';
 
 const app = express();
 const server = require('node:http').createServer(app);
 const PORT = process.env.PORT || 3000;
 const JWT_SECRET = process.env.JWT_SECRET || 'cotrinh_secret_key_2026';
 
-// Ensure uploads directory exists
+// Vercel has no persistent local disk. Keep the existing MySQL storage as the source of truth.
 const uploadsDir = path.join(__dirname, 'uploads');
-if (!fs.existsSync(uploadsDir)) {
-  fs.mkdirSync(uploadsDir, { recursive: true });
+if (!onVercel) fs.mkdirSync(uploadsDir, { recursive: true });
+
+function uploadName(file) {
+  const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1e9);
+  return uniqueSuffix + '-' + file.originalname.replace(/[^a-zA-Z0-9.-]/g, '_');
 }
 
-// Multer Storage Configuration
-const storage = multer.diskStorage({
-  destination: function (req, file, cb) {
-    cb(null, uploadsDir);
-  },
-  filename: function (req, file, cb) {
-    const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1e9);
-    const cleanName = file.originalname.replace(/[^a-zA-Z0-9.-]/g, '_');
-    cb(null, uniqueSuffix + '-' + cleanName);
-  }
-});
 const upload = multer({
-  storage: storage,
+  storage: onVercel ? multer.memoryStorage() : multer.diskStorage({
+    destination: uploadsDir,
+    filename: (req, file, cb) => cb(null, uploadName(file))
+  }),
   limits: { fileSize: 25 * 1024 * 1024 } // 25MB max
 });
 
@@ -42,7 +38,9 @@ const upload = multer({
 app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
-app.use(express.static(path.join(__dirname)));
+// Vercel's CDN serves public/ directly. Express serves the same URLs locally.
+app.use(express.static(path.join(__dirname, 'public'), { index: 'index.html' }));
+app.get('/', (req, res) => res.redirect('/index.html'));
 
 // MySQL Connection Pool
 const pool = mysql.createPool({
@@ -58,7 +56,7 @@ const pool = mysql.createPool({
 });
 
 // Ensure file_storage and system_settings tables exist
-(async () => {
+async function initializeDatabase() {
   try {
     await pool.execute(`
       CREATE TABLE IF NOT EXISTS file_storage (
@@ -200,14 +198,17 @@ const pool = mysql.createPool({
   } catch (err) {
     console.error('Error verifying database tables:', err.message);
   }
-})();
+}
+
+// Never replay startup migrations or payment backfills on function cold starts.
+if (!onVercel && require.main === module) initializeDatabase();
 
 // Serve uploaded files (fallback to MySQL file_storage if not on local disk)
 app.get('/uploads/:filename', async (req, res) => {
   const filename = path.basename(req.params.filename);
   const localFilePath = path.join(uploadsDir, filename);
 
-  if (fs.existsSync(localFilePath)) {
+  if (!onVercel && fs.existsSync(localFilePath)) {
     return res.sendFile(localFilePath);
   }
 
@@ -216,7 +217,7 @@ app.get('/uploads/:filename', async (req, res) => {
     if (rows.length > 0 && rows[0].file_data) {
       const file = rows[0];
       try {
-        fs.writeFileSync(localFilePath, file.file_data);
+        if (!onVercel) fs.writeFileSync(localFilePath, file.file_data);
       } catch (writeErr) {
         // ignore disk write error if disk is read-only
       }
@@ -424,19 +425,20 @@ app.post('/api/upload', authenticateToken, upload.single('file'), async (req, re
       return res.status(400).json({ error: 'Không tìm thấy file tải lên' });
     }
 
-    // Persist file into MySQL file_storage table so it persists across Render restarts/redeploys
+    const filename = req.file.filename || uploadName(req.file);
     try {
-      const fileBuffer = fs.readFileSync(req.file.path);
+      const fileBuffer = req.file.buffer || fs.readFileSync(req.file.path);
       await pool.execute(`
         INSERT INTO file_storage (filename, mime_type, file_data, file_size)
         VALUES (?, ?, ?, ?)
         ON DUPLICATE KEY UPDATE file_data = VALUES(file_data), mime_type = VALUES(mime_type), file_size = VALUES(file_size)
-      `, [req.file.filename, req.file.mimetype, fileBuffer, req.file.size]);
+      `, [filename, req.file.mimetype, fileBuffer, req.file.size]);
     } catch (saveErr) {
-      console.error('Lỗi lưu file vào DB:', saveErr.message);
+      if (onVercel) return res.status(503).json({ error: 'Không lưu được tệp. Vui lòng thử lại.' });
+      console.error('Lỗi lưu file vào DB:', saveErr.code);
     }
 
-    const fileUrl = `/uploads/${req.file.filename}`;
+    const fileUrl = `/uploads/${filename}`;
     res.json({
       success: true,
       fileUrl: fileUrl,
@@ -3012,12 +3014,8 @@ app.use((err, req, res, next) => {
   res.status(500).json({ error: 'Đã xảy ra sự cố nội bộ trên máy chủ: ' + err.message });
 });
 
-// Start Server
-server.listen(PORT, () => {
-  console.log(`=================================================`);
-  console.log(`  LỚP HỌC CÔ TRINH - PRODUCTION SERVER RUNNING`);
-  console.log(`  Port: ${PORT}`);
-  console.log(`  Landing page: http://localhost:${PORT}/index.html`);
-  console.log(`  Classroom LMS: http://localhost:${PORT}/classroom.html`);
-  console.log(`=================================================`);
-});
+// Socket.IO and Express must share the same HTTP server, including on Vercel.
+module.exports = server;
+if (require.main === module && !onVercel) {
+  server.listen(PORT, () => console.log('Lớp học Cô Trinh · http://localhost:' + PORT));
+}

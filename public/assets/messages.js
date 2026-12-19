@@ -166,6 +166,7 @@ const inbox = (() => {
     images.observe(button);
     return button;
   }
+  let syncTimer, haveSnapshot = false;
   let me, socket, retry, contacts = [], thread, generation = 0, listRequest = 0;
   const connection = el('mailConnection');
   const pageTitle = document.title;
@@ -437,6 +438,7 @@ const inbox = (() => {
   }
 
   async function refresh() {
+    clearTimeout(syncTimer);
     if (!me) return;
     clearTimeout(retry);
     const run = ++listRequest;
@@ -444,6 +446,10 @@ const inbox = (() => {
       const data = await request('');
       if (run !== listRequest) return;
       const changed = JSON.stringify(contacts) !== JSON.stringify(data.people);
+      // A peer can be connected to a different function instance.
+      if (haveSnapshot && data.people.some(person =>
+        Number(person.unread) > Number(contacts.find(c => c.id === person.id)?.unread || 0))) incomingNotice();
+      haveSnapshot = true;
       contacts = data.people;
       badge();
       if (!dialog.open) return;
@@ -468,6 +474,11 @@ const inbox = (() => {
       status.dataset.offline = '1';
       status.textContent = 'Chưa kết nối được hộp thư. Đang thử lại…';
       retryRefresh();
+    } finally {
+      if (me && run === listRequest) {
+        const delay = document.hidden ? 60000 : dialog.open ? (socket?.connected ? 15000 : 4000) : 45000;
+        syncTimer = setTimeout(refresh, delay);
+      }
     }
   }
 
@@ -475,10 +486,6 @@ const inbox = (() => {
     event.preventDefault();
     const t = thread, body = input.value.trim();
     if (!t || t.sending) return;
-    if (!socket?.connected) {
-      status.textContent = 'Chưa kết nối. Tin vẫn ở bản nháp, hãy gửi lại sau khi kết nối.';
-      return;
-    }
     const file = attachment;
     if (!body && !file) {
       status.textContent = 'Vui lòng nhập nội dung tin nhắn.';
@@ -492,9 +499,11 @@ const inbox = (() => {
     if (file) status.textContent = 'Đang gửi ảnh…';
     try {
       const result = file ? await sendImage(t,body,file)
+        : !socket?.connected ? await request('/' + t.id, {body})
         : await socket.timeout(12000).emitWithAck('message:send', {peer:t.id, body});
       if (result.error) throw new Error(String(result.error));
       if (generation !== session) return;
+      refresh();
       playTone(false);
       if (drafts.get(t.id) === original) drafts.delete(t.id);
       if (thread?.id !== t.id) return;
@@ -546,6 +555,8 @@ const inbox = (() => {
     generation++;
     listRequest++;
     clearTimeout(retry);
+    clearTimeout(syncTimer);
+    haveSnapshot = false;
     socket?.removeAllListeners();
     socket?.disconnect();
     socket = null;
@@ -575,8 +586,9 @@ const inbox = (() => {
       }
       refresh();
     };
+    refresh();
     if (!window.io) {
-      connection.textContent = 'Hãy tải lại trang';
+      connection.textContent = '';
       return;
     }
     connection.textContent = 'Đang kết nối…';
@@ -588,15 +600,12 @@ const inbox = (() => {
       if (!thread?.sendFailed) status.textContent = '';
       refresh();
     });
-    socket.on('inbox:changed', event => {
-      refresh();
-      if (event?.incoming) incomingNotice();
-    });
+    socket.on('inbox:changed', refresh);
     socket.on('disconnect', reason => {
       connection.textContent = reason === 'io server disconnect' ? 'Đăng nhập lại' : 'Đang kết nối lại…';
     });
     socket.on('connect_error', () => {
-      connection.textContent = socket.active ? 'Đang kết nối lại…' : 'Đăng nhập lại';
+      connection.textContent = socket.active ? '' : 'Đăng nhập lại';
     });
   }};
 })();

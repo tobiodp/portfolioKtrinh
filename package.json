@@ -2,6 +2,7 @@
   "name": "portfolioktrinh",
   "version": "1.0.0",
   "description": "Website & Classroom LMS Cô Trinh - Lớp Học Toán & Khoa Học Tự Nhiên THCS",
+  "type": "commonjs",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
