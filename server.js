@@ -1027,8 +1027,17 @@ app.get('/api/schedules', authenticateToken, async (req, res) => {
         JOIN classes c ON s.class_id = c.id
         LEFT JOIN class_members cm ON c.id = cm.class_id
         WHERE c.teacher_id = ?
-        GROUP BY s.id
-        ORDER BY FIELD(s.day_of_week, 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7', 'Chủ Nhật'), s.start_time ASC
+        GROUP BY s.id, c.name, c.subject, c.grade, c.color
+        ORDER BY CASE s.day_of_week
+          WHEN 'Thứ 2' THEN 1
+          WHEN 'Thứ 3' THEN 2
+          WHEN 'Thứ 4' THEN 3
+          WHEN 'Thứ 5' THEN 4
+          WHEN 'Thứ 6' THEN 5
+          WHEN 'Thứ 7' THEN 6
+          WHEN 'Chủ Nhật' THEN 7
+          ELSE 8
+        END, s.start_time ASC
       `, [req.user.id]);
       res.json({ schedules });
     } else {
@@ -1039,7 +1048,16 @@ app.get('/api/schedules', authenticateToken, async (req, res) => {
         JOIN class_members cm ON c.id = cm.class_id
         JOIN users u ON c.teacher_id = u.id
         WHERE cm.student_id = ?
-        ORDER BY FIELD(s.day_of_week, 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7', 'Chủ Nhật'), s.start_time ASC
+        ORDER BY CASE s.day_of_week
+          WHEN 'Thứ 2' THEN 1
+          WHEN 'Thứ 3' THEN 2
+          WHEN 'Thứ 4' THEN 3
+          WHEN 'Thứ 5' THEN 4
+          WHEN 'Thứ 6' THEN 5
+          WHEN 'Thứ 7' THEN 6
+          WHEN 'Chủ Nhật' THEN 7
+          ELSE 8
+        END, s.start_time ASC
       `, [req.user.id]);
       res.json({ schedules });
     }
@@ -1120,7 +1138,7 @@ app.get('/api/assignments', authenticateToken, async (req, res) => {
         LEFT JOIN class_members cm ON c.id = cm.class_id
         LEFT JOIN submissions sub ON a.id = sub.assignment_id
         WHERE a.teacher_id = ?
-        GROUP BY a.id
+        GROUP BY a.id, c.name, c.color
         ORDER BY a.created_at DESC
       `, [req.user.id]);
       res.json({ assignments });
