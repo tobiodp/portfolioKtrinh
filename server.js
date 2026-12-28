@@ -2,7 +2,7 @@ const express = require('express');
 const cors = require('cors');
 const path = require('path');
 const fs = require('fs');
-const mysql = require('mysql2/promise');
+const { pool } = require('./db');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const nodemailer = require('nodemailer');
@@ -42,77 +42,146 @@ app.use(express.urlencoded({ extended: true }));
 app.use(express.static(path.join(__dirname, 'public'), { index: 'index.html' }));
 app.get('/', (req, res) => res.redirect('/index.html'));
 
-// MySQL Connection Pool
-const pool = mysql.createPool({
-  host: process.env.DB_HOST,
-  port: parseInt(process.env.DB_PORT || '23095'),
-  user: process.env.DB_USER,
-  password: process.env.DB_PASS,
-  database: process.env.DB_NAME,
-  ssl: { rejectUnauthorized: false },
-  waitForConnections: true,
-  connectionLimit: 10,
-  queueLimit: 0
-});
+// PostgreSQL Connection Pool (configured in ./db.js)
 
-// Ensure file_storage and system_settings tables exist
+// Ensure all PostgreSQL tables exist on startup
 async function initializeDatabase() {
   try {
     await pool.execute(`
+      CREATE TABLE IF NOT EXISTS users (
+        id SERIAL PRIMARY KEY,
+        role VARCHAR(20) NOT NULL CHECK (role IN ('teacher', 'student')),
+        full_name VARCHAR(150) NOT NULL,
+        username VARCHAR(100) NOT NULL UNIQUE,
+        email VARCHAR(150) DEFAULT '',
+        phone VARCHAR(30) DEFAULT '',
+        password_hash VARCHAR(255) NOT NULL,
+        is_active SMALLINT NOT NULL DEFAULT 1,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      )
+    `);
+    await pool.execute(`
+      CREATE TABLE IF NOT EXISTS classes (
+        id SERIAL PRIMARY KEY,
+        teacher_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        name VARCHAR(150) NOT NULL,
+        subject VARCHAR(100) NOT NULL,
+        grade VARCHAR(50) NOT NULL,
+        color VARCHAR(20) DEFAULT '#E7786B',
+        description TEXT,
+        tuition_per_session INT NOT NULL DEFAULT 60000,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      )
+    `);
+    await pool.execute(`
+      CREATE TABLE IF NOT EXISTS class_members (
+        id SERIAL PRIMARY KEY,
+        class_id INT NOT NULL REFERENCES classes(id) ON DELETE CASCADE,
+        student_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        joined_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        UNIQUE (class_id, student_id)
+      )
+    `);
+    await pool.execute(`
+      CREATE TABLE IF NOT EXISTS schedules (
+        id SERIAL PRIMARY KEY,
+        class_id INT NOT NULL REFERENCES classes(id) ON DELETE CASCADE,
+        day_of_week VARCHAR(30) NOT NULL,
+        start_time TIME NOT NULL,
+        end_time TIME NOT NULL,
+        room_location VARCHAR(255) DEFAULT 'Tại nhà cô',
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        UNIQUE (class_id, day_of_week, start_time)
+      )
+    `);
+    await pool.execute(`
+      CREATE TABLE IF NOT EXISTS assignments (
+        id SERIAL PRIMARY KEY,
+        class_id INT NOT NULL REFERENCES classes(id) ON DELETE CASCADE,
+        teacher_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        title VARCHAR(255) NOT NULL,
+        description TEXT,
+        due_date TIMESTAMP NULL,
+        attachment_url TEXT,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      )
+    `);
+    await pool.execute(`
+      CREATE TABLE IF NOT EXISTS submissions (
+        id SERIAL PRIMARY KEY,
+        assignment_id INT NOT NULL REFERENCES assignments(id) ON DELETE CASCADE,
+        student_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        content TEXT,
+        attachment_url TEXT,
+        score VARCHAR(50) DEFAULT NULL,
+        feedback TEXT,
+        submitted_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        UNIQUE (assignment_id, student_id)
+      )
+    `);
+    await pool.execute(`
+      CREATE TABLE IF NOT EXISTS leads (
+        id SERIAL PRIMARY KEY,
+        name VARCHAR(150) NOT NULL,
+        phone VARCHAR(30) NOT NULL,
+        grade VARCHAR(50) DEFAULT '',
+        format VARCHAR(100) DEFAULT '',
+        note TEXT,
+        status VARCHAR(30) NOT NULL DEFAULT 'new',
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      )
+    `);
+    await pool.execute(`
+      CREATE TABLE IF NOT EXISTS email_logs (
+        id SERIAL PRIMARY KEY,
+        recipient_email VARCHAR(150) NOT NULL,
+        subject VARCHAR(255) NOT NULL,
+        body TEXT,
+        status VARCHAR(30) NOT NULL DEFAULT 'sent',
+        sent_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      )
+    `);
+    await pool.execute(`
       CREATE TABLE IF NOT EXISTS file_storage (
-        id INT AUTO_INCREMENT PRIMARY KEY,
+        id SERIAL PRIMARY KEY,
         filename VARCHAR(255) NOT NULL UNIQUE,
         mime_type VARCHAR(100) DEFAULT 'application/octet-stream',
-        file_data LONGBLOB NOT NULL,
+        file_data BYTEA NOT NULL,
         file_size INT DEFAULT 0,
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+      )
     `);
     await pool.execute(`
       CREATE TABLE IF NOT EXISTS system_settings (
         setting_key VARCHAR(100) PRIMARY KEY,
         setting_value TEXT,
-        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
-      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      )
     `);
-    const [colCheck] = await pool.execute(`
-      SELECT COUNT(*) AS cnt
-      FROM INFORMATION_SCHEMA.COLUMNS
-      WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'classes' AND COLUMN_NAME = 'tuition_per_session'
-    `);
-    if (colCheck[0].cnt === 0) {
-      await pool.execute(`ALTER TABLE classes ADD COLUMN tuition_per_session INT NOT NULL DEFAULT 60000`);
-    }
-    const [activeColCheck] = await pool.execute(`
-      SELECT COUNT(*) AS cnt
-      FROM INFORMATION_SCHEMA.COLUMNS
-      WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'users' AND COLUMN_NAME = 'is_active'
-    `);
-    if (activeColCheck[0].cnt === 0) {
-      await pool.execute(`ALTER TABLE users ADD COLUMN is_active TINYINT(1) NOT NULL DEFAULT 1`);
-    }
+    await pool.execute(`ALTER TABLE classes ADD COLUMN IF NOT EXISTS tuition_per_session INT NOT NULL DEFAULT 60000`);
+    await pool.execute(`ALTER TABLE users ADD COLUMN IF NOT EXISTS is_active SMALLINT NOT NULL DEFAULT 1`);
     await pool.execute(`
       CREATE TABLE IF NOT EXISTS attendance_records (
-        id INT AUTO_INCREMENT PRIMARY KEY,
+        id SERIAL PRIMARY KEY,
         class_id INT NOT NULL,
         student_id INT NOT NULL,
         attend_date DATE NOT NULL,
-        status ENUM('present', 'absent_excused', 'absent_unexcused', 'makeup') NOT NULL DEFAULT 'present',
+        status VARCHAR(30) NOT NULL DEFAULT 'present' CHECK (status IN ('present', 'absent_excused', 'absent_unexcused', 'makeup')),
         note VARCHAR(255) DEFAULT '',
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-        UNIQUE KEY uq_attendance_class_student_date (class_id, student_id, attend_date),
-        INDEX idx_attendance_class_date (class_id, attend_date),
-        INDEX idx_attendance_student_date (student_id, attend_date)
-      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        UNIQUE (class_id, student_id, attend_date)
+      )
     `);
+    await pool.execute(`CREATE INDEX IF NOT EXISTS idx_attendance_class_date ON attendance_records (class_id, attend_date)`);
+    await pool.execute(`CREATE INDEX IF NOT EXISTS idx_attendance_student_date ON attendance_records (student_id, attend_date)`);
     await pool.execute(`
       CREATE TABLE IF NOT EXISTS tuition_invoices (
-        id INT AUTO_INCREMENT PRIMARY KEY,
+        id SERIAL PRIMARY KEY,
         invoice_code VARCHAR(64) NOT NULL UNIQUE,
         class_id INT NOT NULL,
         student_id INT NOT NULL,
-        month TINYINT NOT NULL,
+        month SMALLINT NOT NULL,
         year SMALLINT NOT NULL,
         session_count INT NOT NULL DEFAULT 0,
         unit_price INT NOT NULL DEFAULT 60000,
@@ -120,32 +189,25 @@ async function initializeDatabase() {
         discount INT NOT NULL DEFAULT 0,
         total_amount INT NOT NULL DEFAULT 0,
         paid_amount INT NOT NULL DEFAULT 0,
-        status ENUM('unpaid', 'partial', 'paid') NOT NULL DEFAULT 'unpaid',
+        status VARCHAR(20) NOT NULL DEFAULT 'unpaid' CHECK (status IN ('unpaid', 'partial', 'paid')),
         payment_method VARCHAR(32) DEFAULT NULL,
         sepay_tx_id VARCHAR(100) DEFAULT NULL,
         sepay_reference VARCHAR(120) DEFAULT NULL,
         note VARCHAR(255) DEFAULT '',
-        paid_at DATETIME DEFAULT NULL,
+        notified_at TIMESTAMP DEFAULT NULL,
+        notify_count INT NOT NULL DEFAULT 0,
+        paid_at TIMESTAMP DEFAULT NULL,
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-        UNIQUE KEY uq_invoice_class_student_month (class_id, student_id, month, year),
-        INDEX idx_invoice_month_year (year, month)
-      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        UNIQUE (class_id, student_id, month, year)
+      )
     `);
-    const [notifyColCheck] = await pool.execute(`
-      SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS
-      WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'tuition_invoices' AND COLUMN_NAME IN ('notified_at', 'notify_count')
-    `);
-    const existingNotifyCols = new Set(notifyColCheck.map((r) => r.COLUMN_NAME));
-    if (!existingNotifyCols.has('notified_at')) {
-      await pool.execute(`ALTER TABLE tuition_invoices ADD COLUMN notified_at DATETIME DEFAULT NULL`);
-    }
-    if (!existingNotifyCols.has('notify_count')) {
-      await pool.execute(`ALTER TABLE tuition_invoices ADD COLUMN notify_count INT NOT NULL DEFAULT 0`);
-    }
+    await pool.execute(`CREATE INDEX IF NOT EXISTS idx_invoice_month_year ON tuition_invoices (year, month)`);
+    await pool.execute(`ALTER TABLE tuition_invoices ADD COLUMN IF NOT EXISTS notified_at TIMESTAMP DEFAULT NULL`);
+    await pool.execute(`ALTER TABLE tuition_invoices ADD COLUMN IF NOT EXISTS notify_count INT NOT NULL DEFAULT 0`);
     await pool.execute(`
       CREATE TABLE IF NOT EXISTS sepay_transactions (
-        id INT AUTO_INCREMENT PRIMARY KEY,
+        id SERIAL PRIMARY KEY,
         sepay_id VARCHAR(100) NOT NULL UNIQUE,
         gateway VARCHAR(60) DEFAULT '',
         transaction_date VARCHAR(60) DEFAULT '',
@@ -158,28 +220,29 @@ async function initializeDatabase() {
         status VARCHAR(40) NOT NULL DEFAULT 'unmatched',
         raw_payload TEXT,
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+      )
     `);
     await pool.execute(`
       CREATE TABLE IF NOT EXISTS tuition_payments (
-        id INT AUTO_INCREMENT PRIMARY KEY,
+        id SERIAL PRIMARY KEY,
         invoice_id INT NOT NULL,
         class_id INT NOT NULL,
         student_id INT NOT NULL,
-        month TINYINT NOT NULL,
+        month SMALLINT NOT NULL,
         year SMALLINT NOT NULL,
         amount INT NOT NULL DEFAULT 0,
         payment_method VARCHAR(32) NOT NULL DEFAULT 'sepay',
         reference_code VARCHAR(120) DEFAULT '',
         note VARCHAR(255) DEFAULT '',
-        status ENUM('completed', 'reverted') NOT NULL DEFAULT 'completed',
-        paid_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-        INDEX idx_tp_year_month (year, month),
-        INDEX idx_tp_invoice (invoice_id),
-        INDEX idx_tp_paid_at (paid_at)
-      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+        status VARCHAR(20) NOT NULL DEFAULT 'completed' CHECK (status IN ('completed', 'reverted')),
+        paid_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      )
     `);
+    await pool.execute(`CREATE INDEX IF NOT EXISTS idx_tp_year_month ON tuition_payments (year, month)`);
+    await pool.execute(`CREATE INDEX IF NOT EXISTS idx_tp_invoice ON tuition_payments (invoice_id)`);
+    await pool.execute(`CREATE INDEX IF NOT EXISTS idx_tp_paid_at ON tuition_payments (paid_at)`);
+
     // Backfill existing paid invoices into tuition_payments ledger once
     await pool.execute(`
       INSERT INTO tuition_payments (invoice_id, class_id, student_id, month, year, amount, payment_method, reference_code, note, status, paid_at)
@@ -431,7 +494,7 @@ app.post('/api/upload', authenticateToken, upload.single('file'), async (req, re
       await pool.execute(`
         INSERT INTO file_storage (filename, mime_type, file_data, file_size)
         VALUES (?, ?, ?, ?)
-        ON DUPLICATE KEY UPDATE file_data = VALUES(file_data), mime_type = VALUES(mime_type), file_size = VALUES(file_size)
+        ON CONFLICT (filename) DO UPDATE SET file_data = EXCLUDED.file_data, mime_type = EXCLUDED.mime_type, file_size = EXCLUDED.file_size
       `, [filename, req.file.mimetype, fileBuffer, req.file.size]);
     } catch (saveErr) {
       if (onVercel) return res.status(503).json({ error: 'Không lưu được tệp. Vui lòng thử lại.' });
@@ -550,7 +613,7 @@ app.get('/api/classes', authenticateToken, async (req, res) => {
                COUNT(DISTINCT cm.student_id) AS student_count,
                COUNT(DISTINCT a.id) AS assignment_count,
                (
-                 SELECT GROUP_CONCAT(CONCAT(s.day_of_week, ' (', TIME_FORMAT(s.start_time, '%H:%i'), '-', TIME_FORMAT(s.end_time, '%H:%i'), ')') SEPARATOR ', ')
+                 SELECT STRING_AGG(s.day_of_week || ' (' || TO_CHAR(s.start_time, 'HH24:MI') || '-' || TO_CHAR(s.end_time, 'HH24:MI') || ')', ', ')
                  FROM schedules s
                  WHERE s.class_id = c.id
                ) AS schedule_text
@@ -566,7 +629,7 @@ app.get('/api/classes', authenticateToken, async (req, res) => {
       const [classes] = await pool.execute(`
         SELECT c.*, u.full_name as teacher_name, u.phone as teacher_phone,
                (
-                 SELECT GROUP_CONCAT(CONCAT(s.day_of_week, ' (', TIME_FORMAT(s.start_time, '%H:%i'), '-', TIME_FORMAT(s.end_time, '%H:%i'), ')') SEPARATOR ', ')
+                 SELECT STRING_AGG(s.day_of_week || ' (' || TO_CHAR(s.start_time, 'HH24:MI') || '-' || TO_CHAR(s.end_time, 'HH24:MI') || ')', ', ')
                  FROM schedules s
                  WHERE s.class_id = c.id
                ) AS schedule_text
@@ -595,6 +658,7 @@ app.post('/api/classes', authenticateToken, async (req, res) => {
     const [result] = await pool.execute(`
       INSERT INTO classes (teacher_id, name, subject, grade, color, description, tuition_per_session)
       VALUES (?, ?, ?, ?, ?, ?, ?)
+      RETURNING id
     `, [req.user.id, name.trim(), subject, grade, color || '#E7786B', description ? description.trim() : '', parsedRate]);
 
     const classId = result.insertId;
@@ -659,11 +723,12 @@ app.post('/api/classes/:id/students', authenticateToken, async (req, res) => {
       const [newUser] = await pool.execute(`
         INSERT INTO users (role, full_name, username, email, phone, password_hash)
         VALUES ('student', ?, ?, ?, ?, ?)
+        RETURNING id
       `, [full_name.trim(), username.trim(), email ? email.trim() : `${username.trim()}@student.local`, phone ? phone.trim() : '', hashed]);
       studentId = newUser.insertId;
     }
 
-    await pool.execute('INSERT IGNORE INTO class_members (class_id, student_id) VALUES (?, ?)', [classId, studentId]);
+    await pool.execute('INSERT INTO class_members (class_id, student_id) VALUES (?, ?) ON CONFLICT (class_id, student_id) DO NOTHING', [classId, studentId]);
 
     res.json({ success: true, message: 'Đã thêm học sinh vào lớp thành công' });
   } catch (err) {
@@ -799,6 +864,7 @@ app.post('/api/teacher/students', authenticateToken, async (req, res) => {
     const [ins] = await pool.execute(`
       INSERT INTO users (role, full_name, username, email, phone, password_hash, is_active)
       VALUES ('student', ?, ?, ?, ?, ?, 1)
+      RETURNING id
     `, [cleanName, cleanUsername, cleanEmail, cleanPhone, hashed]);
     const studentId = ins.insertId;
 
@@ -810,7 +876,7 @@ app.post('/api/teacher/students', authenticateToken, async (req, res) => {
       );
       if (teacherClasses.length > 0) {
         const vals = teacherClasses.map((c) => [c.id, studentId]);
-        await pool.query('INSERT IGNORE INTO class_members (class_id, student_id) VALUES ?', [vals]);
+        await pool.query('INSERT INTO class_members (class_id, student_id) VALUES ? ON CONFLICT (class_id, student_id) DO NOTHING', [vals]);
       }
     }
 
@@ -878,7 +944,7 @@ app.put('/api/teacher/students/:id', authenticateToken, async (req, res) => {
         const targetIds = class_ids.map((v) => parseInt(v, 10)).filter((v) => ownedSet.has(v));
         await pool.query('DELETE FROM class_members WHERE student_id = ? AND class_id IN (?)', [studentId, ownedIds]);
         if (targetIds.length > 0) {
-          await pool.query('INSERT IGNORE INTO class_members (class_id, student_id) VALUES ?', [targetIds.map((cid) => [cid, studentId])]);
+          await pool.query('INSERT INTO class_members (class_id, student_id) VALUES ? ON CONFLICT (class_id, student_id) DO NOTHING', [targetIds.map((cid) => [cid, studentId])]);
         }
       }
     }
@@ -993,6 +1059,7 @@ app.post('/api/schedules', authenticateToken, async (req, res) => {
     const [resInsert] = await pool.execute(`
       INSERT INTO schedules (class_id, day_of_week, start_time, end_time, room_location)
       VALUES (?, ?, ?, ?, ?)
+      RETURNING id
     `, [class_id, day_of_week, start_time, end_time, room_location ? room_location.trim() : 'Tại nhà cô']);
 
     res.json({ success: true, scheduleId: resInsert.insertId });
@@ -1088,6 +1155,7 @@ app.post('/api/assignments', authenticateToken, async (req, res) => {
     const [resInsert] = await pool.execute(`
       INSERT INTO assignments (class_id, teacher_id, title, description, due_date, attachment_url)
       VALUES (?, ?, ?, ?, ?, ?)
+      RETURNING id
     `, [class_id, req.user.id, title.trim(), description ? description.trim() : '', due_date || null, attachment_url ? attachment_url.trim() : null]);
 
     res.json({ success: true, assignmentId: resInsert.insertId });
@@ -1115,7 +1183,7 @@ app.post('/api/assignments/:id/submit', authenticateToken, async (req, res) => {
     await pool.execute(`
       INSERT INTO submissions (assignment_id, student_id, content, attachment_url, submitted_at)
       VALUES (?, ?, ?, ?, NOW())
-      ON DUPLICATE KEY UPDATE content=VALUES(content), attachment_url=VALUES(attachment_url), submitted_at=NOW()
+      ON CONFLICT (assignment_id, student_id) DO UPDATE SET content = EXCLUDED.content, attachment_url = EXCLUDED.attachment_url, submitted_at = NOW()
     `, [assignmentId, req.user.id, content ? content.trim() : '', attachment_url ? attachment_url.trim() : '']);
 
     res.json({ success: true, message: 'Đã nộp bài tập thành công!' });
@@ -1172,6 +1240,7 @@ app.post('/api/leads', async (req, res) => {
     const [resInsert] = await pool.execute(`
       INSERT INTO leads (name, phone, grade, format, note)
       VALUES (?, ?, ?, ?, ?)
+      RETURNING id
     `, [name.trim(), phone.trim(), grade || '', format || '', note ? note.trim() : '']);
 
     // Tự động gửi thông báo tức thì tới email của Cô Trinh
@@ -1653,7 +1722,7 @@ app.post('/api/teacher/smtp-config', authenticateToken, async (req, res) => {
       await pool.execute(`
         INSERT INTO system_settings (setting_key, setting_value)
         VALUES (?, ?)
-        ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value)
+        ON CONFLICT (setting_key) DO UPDATE SET setting_value = EXCLUDED.setting_value, updated_at = NOW()
       `, [k, v]);
     }
 
@@ -1795,7 +1864,7 @@ async function getBillableAttendanceForMonth(classId, month, year, studentId = n
   const endDate = `${year}-${String(month).padStart(2, '0')}-${String(lastDay).padStart(2, '0')}`;
 
   let sql = `
-    SELECT student_id, DAY(attend_date) AS day_num, DATE_FORMAT(attend_date, '%Y-%m-%d') AS date_str, status, note
+    SELECT student_id, EXTRACT(DAY FROM attend_date)::int AS day_num, TO_CHAR(attend_date, 'YYYY-MM-DD') AS date_str, status, note
     FROM attendance_records
     WHERE class_id = ? AND attend_date BETWEEN ? AND ?
   `;
@@ -1906,6 +1975,7 @@ async function syncInvoiceForStudent(classId, studentId, month, year, overrides 
   const [ins] = await pool.execute(`
     INSERT INTO tuition_invoices (invoice_code, class_id, student_id, month, year, session_count, unit_price, extra_fee, discount, total_amount, paid_amount, status, note)
     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, 'unpaid', ?)
+    RETURNING id
   `, [invoiceCode, classId, studentId, month, year, sessionCount, unitPrice, extraFee, discount, totalAmount, note]);
 
   const createdInv = {
@@ -2242,7 +2312,7 @@ app.post('/api/attendance/toggle', authenticateToken, async (req, res) => {
       await pool.execute(`
         INSERT INTO attendance_records (class_id, student_id, attend_date, status, note)
         VALUES (?, ?, ?, ?, ?)
-        ON DUPLICATE KEY UPDATE status = VALUES(status), note = VALUES(note)
+        ON CONFLICT (class_id, student_id, attend_date) DO UPDATE SET status = EXCLUDED.status, note = EXCLUDED.note, updated_at = NOW()
       `, [classId, studentId, attend_date, status, note ? String(note).trim() : '']);
     }
 
@@ -2283,7 +2353,7 @@ app.post('/api/attendance/bulk-day', authenticateToken, async (req, res) => {
         ? pool.query(`
             INSERT INTO attendance_records (class_id, student_id, attend_date, status, note)
             VALUES ?
-            ON DUPLICATE KEY UPDATE status = VALUES(status), note = VALUES(note)
+            ON CONFLICT (class_id, student_id, attend_date) DO UPDATE SET status = EXCLUDED.status, note = EXCLUDED.note, updated_at = NOW()
           `, [toUpsert.map((item) => [classId, parseInt(item.student_id, 10), attend_date, item.status, item.note ? String(item.note).trim() : ''])])
         : Promise.resolve()
     ]);
@@ -2356,8 +2426,9 @@ app.post('/api/attendance/auto-fill-schedule', authenticateToken, async (req, re
     let inserted = 0;
     if (bulkValues.length > 0) {
       const [resIns] = await pool.query(`
-        INSERT IGNORE INTO attendance_records (class_id, student_id, attend_date, status)
+        INSERT INTO attendance_records (class_id, student_id, attend_date, status)
         VALUES ?
+        ON CONFLICT (class_id, student_id, attend_date) DO NOTHING
       `, [bulkValues]);
       inserted = resIns.affectedRows || 0;
     }
@@ -2604,7 +2675,7 @@ app.post('/api/teacher/sepay-config', authenticateToken, async (req, res) => {
       await pool.execute(`
         INSERT INTO system_settings (setting_key, setting_value)
         VALUES (?, ?)
-        ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value)
+        ON CONFLICT (setting_key) DO UPDATE SET setting_value = EXCLUDED.setting_value, updated_at = NOW()
       `, [k, v]);
     }
     sepayConfigCache = null;
@@ -3015,6 +3086,7 @@ app.use((err, req, res, next) => {
 });
 
 // Socket.IO and Express must share the same HTTP server, including on Vercel.
+server.initializeDatabase = initializeDatabase;
 module.exports = server;
 if (require.main === module && !onVercel) {
   server.listen(PORT, () => console.log('Lớp học Cô Trinh · http://localhost:' + PORT));

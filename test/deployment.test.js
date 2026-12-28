@@ -10,16 +10,14 @@ test('Express deployment: pages, files, API boundaries and persisted attachments
   const saved = new Map();
   const secret = require('node:crypto').randomBytes(32).toString('hex');
   t.mock.method(require('dotenv'), 'config', () => ({}));
-  t.mock.method(require('mysql2/promise'), 'createPool', () => ({
-    async execute(sql, args) {
-      if (sql.includes('INSERT INTO file_storage')) {
-        saved.set(args[0], {mime_type: args[1], file_data: args[2]});
-        return [{}];
-      }
-      if (sql.includes('FROM file_storage')) return [[saved.get(args[0])].filter(Boolean)];
-      throw new Error('Unexpected database query');
+  t.mock.method(require('../db').pool, 'execute', async (sql, args) => {
+    if (sql.includes('INSERT INTO file_storage')) {
+      saved.set(args[0], {mime_type: args[1], file_data: args[2]});
+      return [{}];
     }
-  }));
+    if (sql.includes('FROM file_storage')) return [[saved.get(args[0])].filter(Boolean)];
+    throw new Error('Unexpected database query');
+  });
   process.env.VERCEL = '1';
   process.env.JWT_SECRET = secret;
   const server = require('../server');

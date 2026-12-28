@@ -1,18 +1,11 @@
-const mysql = require('mysql2/promise');
+const { pool } = require('./db');
+const { initializeDatabase } = require('./server');
 const bcrypt = require('bcryptjs');
 require('dotenv').config();
 
 async function seed() {
-  const connection = await mysql.createConnection({
-    host: process.env.DB_HOST,
-    port: process.env.DB_PORT,
-    user: process.env.DB_USER,
-    password: process.env.DB_PASS,
-    database: process.env.DB_NAME,
-    ssl: { rejectUnauthorized: false }
-  });
-
-  console.log('Connected to MySQL. Seeding data...');
+  await initializeDatabase();
+  console.log('Connected to PostgreSQL. Seeding data...');
 
   // Hash passwords
   const teacherPass = await bcrypt.hash('cotrinh123', 10);
@@ -27,15 +20,15 @@ async function seed() {
   ];
 
   for (const u of users) {
-    await connection.execute(`
+    await pool.execute(`
       INSERT INTO users (role, full_name, username, email, phone, password_hash)
       VALUES (?, ?, ?, ?, ?, ?)
-      ON DUPLICATE KEY UPDATE full_name=VALUES(full_name), email=VALUES(email), phone=VALUES(phone), password_hash=VALUES(password_hash)
+      ON CONFLICT (username) DO UPDATE SET full_name=EXCLUDED.full_name, email=EXCLUDED.email, phone=EXCLUDED.phone, password_hash=EXCLUDED.password_hash
     `, [u.role, u.full_name, u.username, u.email, u.phone, u.password]);
   }
 
   // Get teacher ID
-  const [teacherRows] = await connection.execute('SELECT id FROM users WHERE username = ?', ['cotrinh']);
+  const [teacherRows] = await pool.execute('SELECT id FROM users WHERE username = ?', ['cotrinh']);
   const teacherId = teacherRows[0].id;
 
   // 2. Insert Classes
@@ -46,12 +39,13 @@ async function seed() {
   ];
 
   for (const c of classes) {
-    const [existing] = await connection.execute('SELECT id FROM classes WHERE name = ?', [c.name]);
+    const [existing] = await pool.execute('SELECT id FROM classes WHERE name = ?', [c.name]);
     let classId;
     if (existing.length === 0) {
-      const [res] = await connection.execute(`
+      const [res] = await pool.execute(`
         INSERT INTO classes (teacher_id, name, subject, grade, color, description)
         VALUES (?, ?, ?, ?, ?, ?)
+        RETURNING id
       `, [teacherId, c.name, c.subject, c.grade, c.color, c.description]);
       classId = res.insertId;
     } else {
@@ -59,39 +53,39 @@ async function seed() {
     }
 
     // Assign students
-    const [nam] = await connection.execute('SELECT id FROM users WHERE username = ?', ['nam7']);
-    const [khoa] = await connection.execute('SELECT id FROM users WHERE username = ?', ['khoa8']);
-    const [chi] = await connection.execute('SELECT id FROM users WHERE username = ?', ['linhchi6']);
+    const [nam] = await pool.execute('SELECT id FROM users WHERE username = ?', ['nam7']);
+    const [khoa] = await pool.execute('SELECT id FROM users WHERE username = ?', ['khoa8']);
+    const [chi] = await pool.execute('SELECT id FROM users WHERE username = ?', ['linhchi6']);
 
     if (c.name.includes('Toán 7') && nam.length) {
-      await connection.execute('INSERT IGNORE INTO class_members (class_id, student_id) VALUES (?, ?)', [classId, nam[0].id]);
+      await pool.execute('INSERT INTO class_members (class_id, student_id) VALUES (?, ?) ON CONFLICT (class_id, student_id) DO NOTHING', [classId, nam[0].id]);
       // Schedules
-      await connection.execute('INSERT INTO schedules (class_id, day_of_week, start_time, end_time, room_location) VALUES (?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE room_location=VALUES(room_location)', [classId, 'Thứ 3', '18:00:00', '19:30:00', 'Tại nhà cô (Hòa Tiến)']);
-      await connection.execute('INSERT INTO schedules (class_id, day_of_week, start_time, end_time, room_location) VALUES (?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE room_location=VALUES(room_location)', [classId, 'Thứ 5', '18:00:00', '19:30:00', 'Tại nhà cô (Hòa Tiến)']);
+      await pool.execute('INSERT INTO schedules (class_id, day_of_week, start_time, end_time, room_location) VALUES (?, ?, ?, ?, ?) ON CONFLICT (class_id, day_of_week, start_time) DO UPDATE SET room_location=EXCLUDED.room_location', [classId, 'Thứ 3', '18:00:00', '19:30:00', 'Tại nhà cô (Hòa Tiến)']);
+      await pool.execute('INSERT INTO schedules (class_id, day_of_week, start_time, end_time, room_location) VALUES (?, ?, ?, ?, ?) ON CONFLICT (class_id, day_of_week, start_time) DO UPDATE SET room_location=EXCLUDED.room_location', [classId, 'Thứ 5', '18:00:00', '19:30:00', 'Tại nhà cô (Hòa Tiến)']);
       // Assignment
-      await connection.execute(`
+      await pool.execute(`
         INSERT INTO assignments (class_id, teacher_id, title, description, due_date)
-        VALUES (?, ?, ?, ?, DATE_ADD(NOW(), INTERVAL 3 DAY))
+        VALUES (?, ?, ?, ?, NOW() + INTERVAL '3 days')
       `, [classId, teacherId, 'Bài tập Đại số: Rút gọn biểu thức và tính giá trị', 'Các em hoàn thành các bài tập 1, 2, 3 trong phiếu bài tập cô đã gửi. Trình bày cẩn thận từng bước giải ra vở.']);
     } else if (c.name.includes('KHTN 8') && khoa.length) {
-      await connection.execute('INSERT IGNORE INTO class_members (class_id, student_id) VALUES (?, ?)', [classId, khoa[0].id]);
+      await pool.execute('INSERT INTO class_members (class_id, student_id) VALUES (?, ?) ON CONFLICT (class_id, student_id) DO NOTHING', [classId, khoa[0].id]);
       // Schedules
-      await connection.execute('INSERT INTO schedules (class_id, day_of_week, start_time, end_time, room_location) VALUES (?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE room_location=VALUES(room_location)', [classId, 'Thứ 2', '17:30:00', '19:00:00', 'Tại nhà học sinh']);
-      await connection.execute('INSERT INTO schedules (class_id, day_of_week, start_time, end_time, room_location) VALUES (?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE room_location=VALUES(room_location)', [classId, 'Thứ 6', '17:30:00', '19:00:00', 'Tại nhà học sinh']);
+      await pool.execute('INSERT INTO schedules (class_id, day_of_week, start_time, end_time, room_location) VALUES (?, ?, ?, ?, ?) ON CONFLICT (class_id, day_of_week, start_time) DO UPDATE SET room_location=EXCLUDED.room_location', [classId, 'Thứ 2', '17:30:00', '19:00:00', 'Tại nhà học sinh']);
+      await pool.execute('INSERT INTO schedules (class_id, day_of_week, start_time, end_time, room_location) VALUES (?, ?, ?, ?, ?) ON CONFLICT (class_id, day_of_week, start_time) DO UPDATE SET room_location=EXCLUDED.room_location', [classId, 'Thứ 6', '17:30:00', '19:00:00', 'Tại nhà học sinh']);
       // Assignment
-      await connection.execute(`
+      await pool.execute(`
         INSERT INTO assignments (class_id, teacher_id, title, description, due_date)
-        VALUES (?, ?, ?, ?, DATE_ADD(NOW(), INTERVAL 4 DAY))
+        VALUES (?, ?, ?, ?, NOW() + INTERVAL '4 days')
       `, [classId, teacherId, 'Cân bằng phương trình Hóa học và tính khối lượng', 'Lập phương trình hóa học và vận dụng định luật bảo toàn khối lượng để tính m(O2).']);
     } else if (c.name.includes('Toán 6') && chi.length) {
-      await connection.execute('INSERT IGNORE INTO class_members (class_id, student_id) VALUES (?, ?)', [classId, chi[0].id]);
-      await connection.execute('INSERT INTO schedules (class_id, day_of_week, start_time, end_time, room_location) VALUES (?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE room_location=VALUES(room_location)', [classId, 'Thứ 7', '08:30:00', '10:00:00', 'Tại nhà cô']);
-      await connection.execute('INSERT INTO schedules (class_id, day_of_week, start_time, end_time, room_location) VALUES (?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE room_location=VALUES(room_location)', [classId, 'Chủ Nhật', '08:30:00', '10:00:00', 'Tại nhà cô']);
+      await pool.execute('INSERT INTO class_members (class_id, student_id) VALUES (?, ?) ON CONFLICT (class_id, student_id) DO NOTHING', [classId, chi[0].id]);
+      await pool.execute('INSERT INTO schedules (class_id, day_of_week, start_time, end_time, room_location) VALUES (?, ?, ?, ?, ?) ON CONFLICT (class_id, day_of_week, start_time) DO UPDATE SET room_location=EXCLUDED.room_location', [classId, 'Thứ 7', '08:30:00', '10:00:00', 'Tại nhà cô']);
+      await pool.execute('INSERT INTO schedules (class_id, day_of_week, start_time, end_time, room_location) VALUES (?, ?, ?, ?, ?) ON CONFLICT (class_id, day_of_week, start_time) DO UPDATE SET room_location=EXCLUDED.room_location', [classId, 'Chủ Nhật', '08:30:00', '10:00:00', 'Tại nhà cô']);
     }
   }
 
   console.log('Seeded successfully!');
-  await connection.end();
+  await pool.end();
 }
 
 seed().catch(err => {
