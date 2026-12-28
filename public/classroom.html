@@ -525,7 +525,7 @@
               Hệ Thống Gửi Email Thông Báo & Nhắc Giờ Học
             </h2>
             <p class="text-xs sm:text-sm text-brand-brownLight mt-1">
-              Tự động gửi email thông báo tới học sinh vào đúng <strong>ngày có lịch học</strong> (07:30 sáng hàng ngày). Cô cũng có thể gửi ngay 1-click hoặc gửi riêng cho từng lớp.
+              Cô có thể gửi lịch học hôm nay cho từng lớp hoặc tất cả lớp có lịch.
             </p>
           </div>
 
@@ -543,7 +543,7 @@
                   Thông Báo Lịch Học Tới Ngày Cho Học Sinh
                 </h3>
                 <p class="text-xs text-brand-brownLight leading-relaxed">
-                  ⏰ <strong>Tự động mỗi sáng:</strong> Hệ thống tự động quét và gửi Gmail lúc <strong>07:30 sáng</strong> cho tất cả học sinh có lịch học trong ngày hôm nay.<br>
+                  <strong id="reminderJobStatus">Đang kiểm tra lịch gửi tự động…</strong><br>
                   ⚡ <strong>Gửi tức thì:</strong> Cô có thể bấm nút bên phải để gửi thông báo ngay bây giờ cho toàn bộ các lớp có lịch học hôm nay.
                 </p>
               </div>
@@ -680,6 +680,9 @@
               <button onclick="autoFillMonthSchedule()" class="px-3.5 py-2.5 rounded-xl bg-brand-pinkSoft text-brand-brownDark border border-brand-pink font-bold text-xs flex items-center gap-1.5 hover:bg-brand-pink/60 transition-all">
                 <i data-lucide="sparkles" class="w-3.5 h-3.5 text-brand-accent"></i>
                 <span>Điền Lịch Tuần</span>
+              </button>
+              <button id="btnNotifyClassTuition" onclick="notifyClassTuition()" class="px-3.5 py-2.5 rounded-xl bg-brand-pinkSoft text-brand-brownDark font-bold text-xs flex items-center gap-1.5 hover:bg-brand-pink">
+                <i data-lucide="bell-ring" class="w-3.5 h-3.5"></i><span>Báo Học Phí Cả Lớp</span>
               </button>
               <button onclick="exportClassExcel()" class="px-3.5 py-2.5 rounded-xl bg-emerald-600 text-white font-bold text-xs flex items-center gap-1.5 shadow-sm hover:bg-emerald-700 transition-all">
                 <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i>
@@ -1204,7 +1207,8 @@
           <label class="block text-xs font-bold text-brand-brownDark mb-1">Tên đăng nhập (Username) *</label>
           <input type="text" id="newStUsername" required placeholder="Ví dụ: nam7 hoặc hocsinh1" class="w-full px-3.5 py-2.5 rounded-xl bg-brand-cream border border-brand-pink/50 text-xs">
         </div>
-        <input type="hidden" id="newStEmail" value="">
+        <label for="newStEmail" class="block font-bold text-brand-brownDark mb-1">Email nhận lịch học (tùy chọn)</label>
+        <input type="email" id="newStEmail" class="w-full px-3 py-2.5 rounded-xl bg-brand-cream border border-brand-pink/50">
         <div>
           <label class="block text-xs font-bold text-brand-brownDark mb-1">Số điện thoại liên hệ</label>
           <input type="tel" id="newStPhone" placeholder="Ví dụ: 0905 xxx xxx" class="w-full px-3.5 py-2.5 rounded-xl bg-brand-cream border border-brand-pink/50 text-xs">
@@ -1660,7 +1664,10 @@
         </div>
 
         <div>
-          <input type="hidden" id="saEmail" value="">
+          <label for="saEmail" class="block font-bold text-brand-brownDark mb-1">Email nhận lịch học (tùy chọn)</label>
+          <input type="email" id="saEmail" class="w-full px-3 py-2.5 rounded-xl bg-brand-cream border border-brand-pink/50">
+        </div>
+        <div>
           <label class="block font-bold text-brand-brownDark mb-1">Số điện thoại / Zalo</label>
           <input type="text" id="saPhone" placeholder="VD: 0905xxxxxx" class="w-full px-3 py-2.5 rounded-xl bg-brand-cream border border-brand-pink/50">
         </div>
@@ -2257,7 +2264,9 @@
     // ==================== ATTACHMENT & FILE UPLOAD HELPERS ====================
     function renderAttachmentHTML(url) {
       if (!url) return '';
-      const isImage = /\.(jpg|jpeg|png|webp|gif|svg)$/i.test(url) || url.includes('/uploads/');
+      if (!/^(https?:\/\/|\/uploads\/)/i.test(url)) return '';
+      const isImage = /\.(jpg|jpeg|png|webp|gif|svg)(?:[?#]|$)/i.test(url);
+      url = escapeHtml(url);
       if (isImage) {
         return `
           <div class="mt-3">
@@ -2390,8 +2399,8 @@
               <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold" style="background: ${classTint(a.class_color)}20; color: var(--ink)">${escapeHtml(a.class_name)}</span>
               <span class="text-xs text-brand-brownLight">Hạn nộp: ${a.due_date ? new Date(a.due_date).toLocaleString('vi-VN') : 'Không giới hạn'}</span>
             </div>
-            <h3 class="font-bold text-base text-brand-brownDark">${a.title}</h3>
-            <p class="text-xs text-brand-brownLight">${a.description || ''}</p>
+            <h3 class="font-bold text-base text-brand-brownDark">${escapeHtml(a.title)}</h3>
+            <p class="text-xs text-brand-brownLight">${escapeHtml(a.description || '')}</p>
             ${renderAttachmentHTML(a.attachment_url)}
           </div>
 
@@ -2399,7 +2408,7 @@
             <div class="text-right">
               <span class="block text-xs font-bold text-brand-accent">${a.submission_count} / ${a.total_students} đã nộp</span>
             </div>
-            <button onclick="viewSubmissions(${a.id}, '${a.title.replace(/'/g, "\\'")}')" class="px-4 py-2 rounded-xl bg-brand-pinkSoft border border-brand-pink text-brand-brownDark font-bold text-xs hover:bg-brand-pink flex items-center gap-1.5">
+            <button data-title="${escapeHtml(a.title)}" onclick="viewSubmissions(${a.id}, this.dataset.title)" class="px-4 py-2 rounded-xl bg-brand-pinkSoft border border-brand-pink text-brand-brownDark font-bold text-xs hover:bg-brand-pink flex items-center gap-1.5">
               <i data-lucide="check-square" class="w-4 h-4"></i>
               <span>Xem bài nộp</span>
             </button>
@@ -2411,6 +2420,11 @@
       `).join('');
 
       renderNewIcons();
+    }
+
+    async function reportAssignmentError(res) {
+      const data = await res.json().catch(() => ({}));
+      showToast(data.error || 'Không thể lưu thay đổi. Vui lòng thử lại.', 'error');
     }
 
     async function handleCreateAssignment(e) {
@@ -2448,7 +2462,7 @@
         await loadTeacherAssignments();
         await loadTeacherStats();
         showToast('Đã giao bài tập thành công cho lớp!');
-      }
+      } else await reportAssignmentError(res);
     }
 
     async function deleteAssignment(assignId) {
@@ -2458,7 +2472,7 @@
         showToast('Đã xóa bài tập');
         await loadTeacherAssignments();
         await loadTeacherStats();
-      }
+      } else await reportAssignmentError(res);
     }
 
     async function viewSubmissions(assignmentId, title) {
@@ -2469,6 +2483,10 @@
 
       const res = await fetch(`${API_BASE}/api/assignments/${assignmentId}/submissions`, { headers: getAuthHeaders() });
       const data = await res.json();
+      if (!res.ok) {
+        container.textContent = data.error || 'Không tải được bài nộp.';
+        return;
+      }
       const subs = data.submissions || [];
 
       if (subs.length === 0) {
@@ -2477,26 +2495,26 @@
       }
 
       container.innerHTML = subs.map(s => `
-        <div class="p-4 rounded-2xl bg-brand-cream border border-brand-pink/40 space-y-3">
+        <div data-submission class="p-4 rounded-2xl bg-brand-cream border border-brand-pink/40 space-y-3">
           <div class="flex items-center justify-between">
             <div>
-              <p class="font-bold text-xs sm:text-sm text-brand-brownDark">${s.student_name} (${s.student_email || ''})</p>
+              <p class="font-bold text-xs sm:text-sm text-brand-brownDark">${escapeHtml(s.student_name)} (${escapeHtml(s.student_email || '')})</p>
               <p class="text-[10px] text-brand-brownLight">Nộp lúc: ${new Date(s.submitted_at).toLocaleString('vi-VN')}</p>
             </div>
-            <div class="text-right">
-              ${s.score !== null ? `<span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 font-bold text-xs">${s.score} điểm</span>` : `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-semibold">Chưa chấm</span>`}
+            <div data-result class="text-right">
+              ${s.score !== null ? `<span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 font-bold text-xs">${escapeHtml(s.score)} điểm</span>` : `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-semibold">Chưa chấm</span>`}
             </div>
           </div>
 
           <div class="p-3.5 rounded-xl bg-white text-xs text-brand-brown leading-relaxed">
-            <p class="font-medium">${s.content || 'Không có ghi chú'}</p>
+            <p class="font-medium">${escapeHtml(s.content || 'Không có ghi chú')}</p>
             ${renderAttachmentHTML(s.attachment_url)}
           </div>
 
           <!-- Grade Form -->
           <div class="flex items-center gap-2 pt-1">
-            <input type="number" step="0.5" min="0" max="10" id="gradeScore-${s.id}" value="${s.score || ''}" placeholder="Điểm (0-10)" class="w-24 px-2.5 py-1.5 rounded-lg bg-white border border-brand-pink/50 text-xs">
-            <input type="text" id="gradeFeedback-${s.id}" value="${s.feedback || ''}" placeholder="Nhận xét của cô..." class="flex-grow px-2.5 py-1.5 rounded-lg bg-white border border-brand-pink/50 text-xs">
+            <input type="number" step="0.5" min="0" max="10" id="gradeScore-${s.id}" value="${escapeHtml(s.score ?? '')}" placeholder="Điểm (0-10)" class="w-24 px-2.5 py-1.5 rounded-lg bg-white border border-brand-pink/50 text-xs">
+            <input type="text" id="gradeFeedback-${s.id}" value="${escapeHtml(s.feedback || '')}" placeholder="Nhận xét của cô..." class="flex-grow px-2.5 py-1.5 rounded-lg bg-white border border-brand-pink/50 text-xs">
             <button onclick="submitGrade(${s.id})" class="px-3 py-1.5 rounded-lg bg-brand-accent text-white font-bold text-xs hover:bg-brand-pinkDark">Lưu điểm</button>
           </div>
         </div>
@@ -2504,7 +2522,9 @@
     }
 
     async function submitGrade(submissionId) {
-      const score = document.getElementById(`gradeScore-${submissionId}`).value;
+      const input = document.getElementById(`gradeScore-${submissionId}`);
+      const score = input.value;
+      if (!score || !input.reportValidity()) return showToast('Nhập điểm từ 0 đến 10.', 'error');
       const feedback = document.getElementById(`gradeFeedback-${submissionId}`).value;
 
       const res = await fetch(`${API_BASE}/api/submissions/${submissionId}/grade`, {
@@ -2514,7 +2534,9 @@
       });
       if (res.ok) {
         showToast('Đã lưu điểm và nhận xét cho học sinh!');
-      }
+        input.closest('[data-submission]').querySelector('[data-result]').textContent = score + ' điểm';
+        await loadTeacherStats();
+      } else await reportAssignmentError(res);
     }
 
     // ==================== SCHEDULES (SHARED 3-SHIFT x 7-DAY MATRIX + QUICK PLANNER) ====================
@@ -2998,6 +3020,9 @@
         const data = await res.json();
         const container = document.getElementById('todayClassesContainer');
         const badge = document.getElementById('todayNameAndDateBadge');
+        document.getElementById('reminderJobStatus').textContent = data.autoReminders
+          ? 'Đã bật lịch nhắc lúc 07:30 sáng theo giờ Việt Nam.'
+          : 'Lịch gửi tự động đang tắt. Cô có thể gửi thủ công.';
         if (badge && data.todayName) {
           badge.innerText = `${data.todayName}, ngày ${data.formattedDate}`;
         }
@@ -3007,7 +3032,7 @@
         if (!data.schedules || data.schedules.length === 0) {
           container.innerHTML = `
             <div class="p-4 rounded-xl bg-white border border-gray-200 text-center text-xs text-brand-brownLight">
-              🎉 Hôm nay (<strong>${data.todayName}</strong>) cô không có lịch dạy lớp nào. Khi đến ngày học trong tuần của lớp nào, hệ thống sẽ tự động quét và gửi mail lúc 07:30 sáng!
+              Hôm nay (<strong>${data.todayName}</strong>) cô không có lịch dạy lớp nào.
             </div>
           `;
           return;
@@ -3356,7 +3381,7 @@
 
         let statusBadge = `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800">Chưa nộp</span>`;
         if (isGraded) {
-          statusBadge = `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">${a.score} Điểm ★</span>`;
+          statusBadge = `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">${escapeHtml(a.score)} Điểm ★</span>`;
         } else if (isSubmitted) {
           statusBadge = `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-blue-100 text-blue-800">Đã nộp bài</span>`;
         }
@@ -3386,7 +3411,7 @@
 
             <div class="pt-3 border-t border-brand-pink/20 flex items-center justify-between">
               <span class="text-xs text-brand-brownLight">${isSubmitted ? `Đã nộp lúc: ${new Date(a.submitted_at).toLocaleString('vi-VN')}` : 'Chưa nộp bài'}</span>
-              <button onclick="openSubmitModal(${a.id})" class="px-5 py-2 rounded-xl bg-brand-accent text-white font-bold text-xs hover:bg-brand-pinkDark transition-all flex items-center gap-1.5">
+              <button onclick="openSubmitModal(${a.id}, ${isGraded})" class="px-5 py-2 rounded-xl bg-brand-accent text-white font-bold text-xs hover:bg-brand-pinkDark transition-all flex items-center gap-1.5">
                 <i data-lucide="send" class="w-3.5 h-3.5"></i>
                 <span>${isSubmitted ? 'Nộp lại bài làm' : 'Nộp bài ngay'}</span>
               </button>
@@ -3399,7 +3424,12 @@
       renderNewIcons();
     }
 
-    function openSubmitModal(assignmentId) {
+    function openSubmitModal(assignmentId, graded) {
+      if (graded && !confirm('Nộp lại sẽ thay bài cũ và xóa điểm, nhận xét để cô chấm lại. Em muốn tiếp tục?')) return;
+      document.getElementById('subContent').value = '';
+      document.getElementById('subUrl').value = '';
+      document.getElementById('studentFileInput').value = '';
+      document.getElementById('studentFilePreview').innerHTML = '';
       document.getElementById('submitAssignmentId').value = assignmentId;
       openModal('studentSubmitModal');
     }
@@ -3455,6 +3485,7 @@
         }
       }
 
+      if (!content && !attachment_url) return showToast('Em hãy nhập bài làm hoặc đính kèm tệp.', 'error');
       const res = await fetch(`${API_BASE}/api/assignments/${assignmentId}/submit`, {
         method: 'POST',
         headers: getAuthHeaders(),
@@ -3468,7 +3499,7 @@
         document.getElementById('studentFilePreview').innerHTML = '';
         await loadStudentAssignments();
         showToast('Chúc mừng em đã nộp bài tập thành công cho Cô Trinh! 🎉');
-      }
+      } else await reportAssignmentError(res);
     }
 
     async function loadStudentSchedules() {
@@ -3591,7 +3622,9 @@
 
     async function saveClassTuitionRate() {
       const classId = document.getElementById('tuitionClassSelect').value;
-      const rate = parseInt(document.getElementById('classTuitionRateInput').value, 10) || 0;
+      const rateInput = document.getElementById('classTuitionRateInput');
+      if (!rateInput.value || !rateInput.reportValidity()) return showToast('Kiểm tra học phí mỗi buổi.', 'error');
+      const rate = Number(rateInput.value);
       if (!classId) return;
       const res = await fetch(`${API_BASE}/api/classes/${classId}/tuition-rate`, {
         method: 'PUT',
@@ -3628,7 +3661,7 @@
       const tbody = document.getElementById('tuitionStudentsBody');
       if (!tbody) return;
 
-      document.getElementById('classTuitionRateInput').value = data.classInfo.tuition_per_session || 60000;
+      document.getElementById('classTuitionRateInput').value = data.classInfo.tuition_per_session ?? 60000;
 
       const sepayDot = document.getElementById('sepayStatusDot');
       if (sepayDot) {
@@ -3723,6 +3756,7 @@
                 <button onclick="openQrShareModal(${st.id})" class="px-2.5 py-1.5 rounded-xl bg-brand-sageSoft hover:bg-brand-sage border border-brand-sage text-brand-sageDark font-bold text-[11px] transition-colors" title="Lấy mã QR SePay & Link Zalo">
                   QR / Zalo
                 </button>
+                ${inv.id && Number(inv.total_amount) > Number(inv.paid_amount || 0) ? `<button onclick="notifySingleStudentTuition(${inv.id})" class="px-2.5 py-1.5 rounded-xl bg-brand-pinkSoft text-brand-brownDark font-bold text-[11px] hover:bg-brand-pink">Báo học phí</button>` : ''}
                 <button onclick="exportSingleStudentExcel(${st.id})" class="px-2.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold text-[11px] transition-colors" title="Xuất phiếu Excel cho học sinh này">
                   Excel
                 </button>
@@ -3877,7 +3911,7 @@
 
       document.getElementById('calModalTitle').innerText = `HỌC PHÍ THÁNG ${month}/${year} — ${item.student.full_name.toUpperCase()}`;
       document.getElementById('calModalSub').innerText = `Lớp: ${classInfo.name} (${classInfo.subject}) • Mã HĐ: ${inv.invoice_code}`;
-      document.getElementById('calUnitPrice').value = inv.unit_price || 60000;
+      document.getElementById('calUnitPrice').value = inv.unit_price ?? 60000;
       document.getElementById('calExtraFee').value = inv.extra_fee || 0;
       document.getElementById('calDiscount').value = inv.discount || 0;
       document.getElementById('calNote').value = inv.note || '';
@@ -5188,7 +5222,6 @@
       document.getElementById('saPhone').value = '';
       document.getElementById('saSendEmail').checked = false;
       document.getElementById('saPasswordWrap').classList.remove('hidden');
-      document.getElementById('saSendEmailWrap').classList.remove('hidden');
       document.getElementById('saCreatedSuccessBox').classList.add('hidden');
       document.getElementById('saForm').classList.remove('hidden');
       document.getElementById('saSubmitBtn').innerText = 'Cấp Tài Khoản Học Sinh';
@@ -5209,7 +5242,6 @@
       document.getElementById('saEmail').value = st.email && !st.email.endsWith('@student.local') ? st.email : '';
       document.getElementById('saPhone').value = st.phone || '';
       document.getElementById('saPasswordWrap').classList.add('hidden');
-      document.getElementById('saSendEmailWrap').classList.add('hidden');
       document.getElementById('saCreatedSuccessBox').classList.add('hidden');
       document.getElementById('saForm').classList.remove('hidden');
       document.getElementById('saSubmitBtn').innerText = 'Lưu Thay Đổi';

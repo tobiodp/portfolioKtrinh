@@ -125,7 +125,11 @@ function convertPlaceholders(sql, params = []) {
 }
 
 async function query(sql, params = []) {
-  const { text, values } = convertPlaceholders(sql, params);
+  let effectiveSql = sql;
+  if (/^\s*INSERT\s+INTO\s+direct_messages\b/i.test(effectiveSql) && !/\bRETURNING\b/i.test(effectiveSql)) {
+    effectiveSql = `${effectiveSql} RETURNING id`;
+  }
+  const { text, values } = convertPlaceholders(effectiveSql, params);
   const result = await pgPool.query(text, values);
   const rows = Array.isArray(result.rows) ? result.rows : [];
   rows.affectedRows = result.rowCount || 0;

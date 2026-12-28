@@ -653,7 +653,11 @@ app.post('/api/classes', authenticateToken, async (req, res) => {
     if (!name || !subject || !grade) {
       return res.status(400).json({ error: 'Vui lòng nhập tên lớp, môn học và khối lớp' });
     }
-    const parsedRate = Math.max(0, parseInt(tuition_per_session, 10) || 60000);
+    const parsedRate = tuition_per_session == null || tuition_per_session === '' ? 60000 : Number(tuition_per_session);
+    if (!Number.isInteger(parsedRate) || parsedRate < 0 || parsedRate > 2147483647)
+      return res.status(400).json({error:'Học phí mỗi buổi không hợp lệ.'});
+    if ((day_of_week || start_time || end_time) && !validSchedule(day_of_week, start_time, end_time))
+      return res.status(400).json({error:'Kiểm tra lại thứ và giờ học.'});
 
     const [result] = await pool.execute(`
       INSERT INTO classes (teacher_id, name, subject, grade, color, description, tuition_per_session)
@@ -687,9 +691,17 @@ app.delete('/api/classes/:id', authenticateToken, async (req, res) => {
   }
 });
 
-app.get('/api/classes/:id/students', authenticateToken, async (req, res) => {
+async function requireClassTeacher(req, res, next) {
+  if (req.user.role !== 'teacher') return res.status(403).json({error:'Chỉ giáo viên có quyền'});
+  const [classes] = await pool.execute('SELECT id FROM classes WHERE id = ? AND teacher_id = ?',
+    [req.params.classId, req.user.id]);
+  if (!classes.length) return res.status(404).json({error:'Không tìm thấy lớp học.'});
+  next();
+}
+
+app.get('/api/classes/:classId/students', authenticateToken, requireClassTeacher, async (req, res) => {
   try {
-    const classId = req.params.id;
+    const classId = req.params.classId;
     const [students] = await pool.execute(`
       SELECT u.id, u.full_name, u.username, u.email, u.phone, cm.joined_at
       FROM users u
@@ -703,10 +715,9 @@ app.get('/api/classes/:id/students', authenticateToken, async (req, res) => {
   }
 });
 
-app.post('/api/classes/:id/students', authenticateToken, async (req, res) => {
+app.post('/api/classes/:classId/students', authenticateToken, requireClassTeacher, async (req, res) => {
   try {
-    if (req.user.role !== 'teacher') return res.status(403).json({ error: 'Chỉ giáo viên mới có quyền thêm học sinh' });
-    const classId = req.params.id;
+    const classId = req.params.classId;
     const { username, full_name, email, phone, password } = req.body;
 
     if (!username) return res.status(400).json({ error: 'Vui lòng nhập tên đăng nhập học sinh' });
@@ -714,6 +725,7 @@ app.post('/api/classes/:id/students', authenticateToken, async (req, res) => {
     let studentId;
     const [existing] = await pool.execute('SELECT id, role FROM users WHERE username = ?', [username.trim()]);
     if (existing.length > 0) {
+      if (existing[0].role !== 'student') return res.status(409).json({error:'Tên đăng nhập đã thuộc tài khoản giáo viên.'});
       studentId = existing[0].id;
     } else {
       if (!full_name || !password) {
@@ -736,9 +748,8 @@ app.post('/api/classes/:id/students', authenticateToken, async (req, res) => {
   }
 });
 
-app.delete('/api/classes/:classId/students/:studentId', authenticateToken, async (req, res) => {
+app.delete('/api/classes/:classId/students/:studentId', authenticateToken, requireClassTeacher, async (req, res) => {
   try {
-    if (req.user.role !== 'teacher') return res.status(403).json({ error: 'Chỉ giáo viên có quyền' });
     await pool.execute('DELETE FROM class_members WHERE class_id = ? AND student_id = ?', [req.params.classId, req.params.studentId]);
     res.json({ success: true, message: 'Đã xóa học sinh khỏi lớp' });
   } catch (err) {
@@ -1066,22 +1077,30 @@ app.get('/api/schedules', authenticateToken, async (req, res) => {
   }
 });
 
+function validSchedule(day, start, end) {
+  const time = /^(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d)?$/;
+  return /^(Thứ [2-7]|Chủ Nhật)$/.test(day) && time.test(start) && time.test(end)
+    && start.padEnd(8, ':00') < end.padEnd(8, ':00');
+}
+
 app.post('/api/schedules', authenticateToken, async (req, res) => {
   try {
     if (req.user.role !== 'teacher') return res.status(403).json({ error: 'Chỉ giáo viên có quyền' });
     const { class_id, day_of_week, start_time, end_time, room_location } = req.body;
-    if (!class_id || !day_of_week || !start_time || !end_time) {
-      return res.status(400).json({ error: 'Vui lòng điền đầy đủ lớp học, thứ trong tuần và thời gian' });
+    if (!class_id || !validSchedule(day_of_week, start_time, end_time)) {
+      return res.status(400).json({ error: 'Chọn lớp, thứ và giờ kết thúc sau giờ bắt đầu.' });
     }
 
     const [resInsert] = await pool.execute(`
       INSERT INTO schedules (class_id, day_of_week, start_time, end_time, room_location)
-      VALUES (?, ?, ?, ?, ?)
+      SELECT id, ?, ?, ?, ? FROM classes WHERE id = ? AND teacher_id = ?
       RETURNING id
-    `, [class_id, day_of_week, start_time, end_time, room_location ? room_location.trim() : 'Tại nhà cô']);
+    `, [day_of_week, start_time, end_time, room_location?.trim() || 'Tại nhà cô', class_id, req.user.id]);
+    if (!resInsert.length) return res.status(404).json({ error: 'Không tìm thấy lớp học' });
 
     res.json({ success: true, scheduleId: resInsert.insertId });
   } catch (err) {
+    if (err.code === '23505') return res.status(409).json({error:'Lớp đã có buổi học vào giờ này.'});
     res.status(500).json({ error: err.message });
   }
 });
@@ -1090,26 +1109,21 @@ app.put('/api/schedules/:id', authenticateToken, async (req, res) => {
   try {
     if (req.user.role !== 'teacher') return res.status(403).json({ error: 'Chỉ giáo viên có quyền' });
     const { class_id, day_of_week, start_time, end_time, room_location } = req.body;
-    if (!day_of_week || !start_time || !end_time) {
-      return res.status(400).json({ error: 'Vui lòng điền đầy đủ thứ trong tuần và thời gian' });
+    if (!validSchedule(day_of_week, start_time, end_time)) {
+      return res.status(400).json({ error: 'Chọn thứ và giờ kết thúc sau giờ bắt đầu.' });
     }
 
-    if (class_id) {
-      await pool.execute(`
-        UPDATE schedules
-        SET class_id = ?, day_of_week = ?, start_time = ?, end_time = ?, room_location = ?
-        WHERE id = ?
-      `, [class_id, day_of_week, start_time, end_time, room_location ? room_location.trim() : 'Tại nhà cô', req.params.id]);
-    } else {
-      await pool.execute(`
-        UPDATE schedules
-        SET day_of_week = ?, start_time = ?, end_time = ?, room_location = ?
-        WHERE id = ?
-      `, [day_of_week, start_time, end_time, room_location ? room_location.trim() : 'Tại nhà cô', req.params.id]);
-    }
+    const [updated] = await pool.execute(`
+      UPDATE schedules SET class_id = COALESCE(?, class_id), day_of_week = ?, start_time = ?, end_time = ?, room_location = ?
+      WHERE id = ? AND class_id IN (SELECT id FROM classes WHERE teacher_id = ?)
+        AND COALESCE(?, class_id) IN (SELECT id FROM classes WHERE teacher_id = ?)
+    `, [class_id || null, day_of_week, start_time, end_time, room_location?.trim() || 'Tại nhà cô',
+        req.params.id, req.user.id, class_id || null, req.user.id]);
+    if (!updated.affectedRows) return res.status(404).json({error:'Không tìm thấy lịch hoặc lớp học.'});
 
     res.json({ success: true, message: 'Đã cập nhật buổi dạy thành công' });
   } catch (err) {
+    if (err.code === '23505') return res.status(409).json({error:'Lớp đã có buổi học vào giờ này.'});
     res.status(500).json({ error: err.message });
   }
 });
@@ -1117,7 +1131,8 @@ app.put('/api/schedules/:id', authenticateToken, async (req, res) => {
 app.delete('/api/schedules/:id', authenticateToken, async (req, res) => {
   try {
     if (req.user.role !== 'teacher') return res.status(403).json({ error: 'Chỉ giáo viên có quyền' });
-    await pool.execute('DELETE FROM schedules WHERE id = ?', [req.params.id]);
+    const [deleted] = await pool.execute('DELETE FROM schedules WHERE id = ? AND class_id IN (SELECT id FROM classes WHERE teacher_id = ?)', [req.params.id, req.user.id]);
+    if (!deleted.affectedRows) return res.status(404).json({error:'Không tìm thấy buổi học.'});
     res.json({ success: true, message: 'Đã xóa buổi dạy thành công' });
   } catch (err) {
     res.status(500).json({ error: err.message });
@@ -1166,15 +1181,16 @@ app.post('/api/assignments', authenticateToken, async (req, res) => {
   try {
     if (req.user.role !== 'teacher') return res.status(403).json({ error: 'Chỉ giáo viên mới có quyền giao bài tập' });
     const { class_id, title, description, due_date, attachment_url } = req.body;
-    if (!class_id || !title) {
+    if (!class_id || typeof title !== 'string' || !title.trim()) {
       return res.status(400).json({ error: 'Vui lòng chọn lớp học và nhập tiêu đề bài tập' });
     }
 
     const [resInsert] = await pool.execute(`
       INSERT INTO assignments (class_id, teacher_id, title, description, due_date, attachment_url)
-      VALUES (?, ?, ?, ?, ?, ?)
+      SELECT id, teacher_id, ?, ?, ?, ? FROM classes WHERE id = ? AND teacher_id = ?
       RETURNING id
-    `, [class_id, req.user.id, title.trim(), description ? description.trim() : '', due_date || null, attachment_url ? attachment_url.trim() : null]);
+    `, [title.trim(), description?.trim() || '', due_date || null, attachment_url?.trim() || null, class_id, req.user.id]);
+    if (!resInsert.length) return res.status(404).json({error:'Không tìm thấy lớp học.'});
 
     res.json({ success: true, assignmentId: resInsert.insertId });
   } catch (err) {
@@ -1185,7 +1201,8 @@ app.post('/api/assignments', authenticateToken, async (req, res) => {
 app.delete('/api/assignments/:id', authenticateToken, async (req, res) => {
   try {
     if (req.user.role !== 'teacher') return res.status(403).json({ error: 'Chỉ giáo viên có quyền' });
-    await pool.execute('DELETE FROM assignments WHERE id = ? AND teacher_id = ?', [req.params.id, req.user.id]);
+    const [deleted] = await pool.execute('DELETE FROM assignments WHERE id = ? AND teacher_id = ?', [req.params.id, req.user.id]);
+    if (!deleted.affectedRows) return res.status(404).json({error:'Không tìm thấy bài tập.'});
     res.json({ success: true, message: 'Đã xóa bài tập thành công' });
   } catch (err) {
     res.status(500).json({ error: err.message });
@@ -1196,13 +1213,18 @@ app.post('/api/assignments/:id/submit', authenticateToken, async (req, res) => {
   try {
     if (req.user.role !== 'student') return res.status(403).json({ error: 'Chỉ học sinh mới nộp bài tập' });
     const assignmentId = req.params.id;
-    const { content, attachment_url } = req.body;
-
-    await pool.execute(`
+    const content = typeof req.body.content === 'string' ? req.body.content.trim() : '';
+    const attachment = typeof req.body.attachment_url === 'string' ? req.body.attachment_url.trim() : '';
+    if (!content && !attachment) return res.status(400).json({error:'Em hãy nhập bài làm hoặc đính kèm tệp.'});
+    const [saved] = await pool.execute(`
       INSERT INTO submissions (assignment_id, student_id, content, attachment_url, submitted_at)
-      VALUES (?, ?, ?, ?, NOW())
-      ON CONFLICT (assignment_id, student_id) DO UPDATE SET content = EXCLUDED.content, attachment_url = EXCLUDED.attachment_url, submitted_at = NOW()
-    `, [assignmentId, req.user.id, content ? content.trim() : '', attachment_url ? attachment_url.trim() : '']);
+      SELECT a.id, cm.student_id, ?, ?, NOW() FROM assignments a
+      JOIN class_members cm ON cm.class_id = a.class_id
+      WHERE a.id = ? AND cm.student_id = ?
+      ON CONFLICT (assignment_id, student_id) DO UPDATE SET content = EXCLUDED.content,
+        attachment_url = EXCLUDED.attachment_url, submitted_at = NOW(), score = NULL, feedback = NULL
+    `, [content, attachment, assignmentId, req.user.id]);
+    if (!saved.affectedRows) return res.status(404).json({error:'Không tìm thấy bài tập trong lớp của em.'});
 
     res.json({ success: true, message: 'Đã nộp bài tập thành công!' });
   } catch (err) {
@@ -1219,9 +1241,10 @@ app.get('/api/assignments/:id/submissions', authenticateToken, async (req, res) 
       SELECT sub.*, u.full_name as student_name, u.email as student_email, u.phone as student_phone
       FROM submissions sub
       JOIN users u ON sub.student_id = u.id
-      WHERE sub.assignment_id = ?
+      JOIN assignments a ON a.id = sub.assignment_id
+      WHERE sub.assignment_id = ? AND a.teacher_id = ?
       ORDER BY sub.submitted_at DESC
-    `, [assignmentId]);
+    `, [assignmentId, req.user.id]);
 
     res.json({ submissions });
   } catch (err) {
@@ -1233,11 +1256,16 @@ app.post('/api/submissions/:id/grade', authenticateToken, async (req, res) => {
   try {
     if (req.user.role !== 'teacher') return res.status(403).json({ error: 'Chỉ giáo viên có quyền' });
     const { score, feedback } = req.body;
-    await pool.execute(`
+    if (!['number','string'].includes(typeof score) || !String(score).trim() ||
+        !Number.isFinite(Number(score)) || Number(score) < 0 || Number(score) > 10) {
+      return res.status(400).json({error:'Điểm phải từ 0 đến 10.'});
+    }
+    const [graded] = await pool.execute(`
       UPDATE submissions
       SET score = ?, feedback = ?
-      WHERE id = ?
-    `, [score, feedback ? feedback.trim() : '', req.params.id]);
+      WHERE id = ? AND assignment_id IN (SELECT id FROM assignments WHERE teacher_id = ?)
+    `, [String(Number(score)), feedback?.trim() || '', req.params.id, req.user.id]);
+    if (!graded.affectedRows) return res.status(404).json({error:'Không tìm thấy bài nộp.'});
 
     res.json({ success: true, message: 'Đã lưu điểm và nhận xét thành công' });
   } catch (err) {
@@ -1376,7 +1404,12 @@ async function sendClassReminderEmail(recipientEmail, studentName, className, ti
 }
 
 // Helper: Get Teacher Email
-async function getTeacherEmail() {
+async function getTeacherEmail(teacherId) {
+  if (teacherId) {
+    const [teachers] = await pool.execute("SELECT email FROM users WHERE role = 'teacher' AND id = ?", [teacherId]);
+    if (!teachers[0]?.email) throw new Error('Giáo viên chưa có email.');
+    return teachers[0].email;
+  }
   try {
     const [rows] = await pool.execute("SELECT email FROM users WHERE role = 'teacher' LIMIT 1");
     if (rows.length > 0 && rows[0].email) return rows[0].email;
@@ -1529,6 +1562,7 @@ app.get('/api/teacher/today-classes', authenticateToken, async (req, res) => {
     res.json({
       todayName,
       formattedDate,
+      autoReminders: Boolean(reminderJob),
       schedules: result
     });
   } catch (err) {
@@ -1536,49 +1570,71 @@ app.get('/api/teacher/today-classes', authenticateToken, async (req, res) => {
   }
 });
 
+let reminderJob;
+async function sendDailyReminders(teacherId) {
+  const todayName = getTodayVietnameseDay();
+
+  const [schedules] = await pool.execute(`
+    SELECT s.*, c.name as class_name, c.id as class_id
+    FROM schedules s
+    JOIN classes c ON s.class_id = c.id
+    WHERE s.day_of_week = ? AND c.teacher_id = ?
+  `, [todayName, teacherId]);
+
+  if (schedules.length === 0) {
+    return null;
+  }
+
+  const tasks = [];
+  for (const sch of schedules) {
+    const [students] = await pool.execute(`
+      SELECT u.id, u.full_name, u.email
+      FROM users u
+      JOIN class_members cm ON u.id = cm.student_id
+      WHERE cm.class_id = ? AND u.is_active = 1
+    `, [sch.class_id]);
+    const timeText = `${todayName} (${sch.start_time.substring(0, 5)} - ${sch.end_time.substring(0, 5)})`;
+    for (const st of students) {
+      tasks.push({ st, sch, timeText });
+    }
+  }
+
+  const studentResults = await runInBatches(tasks, 3, ({ st, sch, timeText }) =>
+    sendClassReminderEmail(st.email, st.full_name, sch.class_name, timeText, sch.room_location)
+  );
+  const summary = summarizeEmailBatchResults(studentResults);
+
+  // Gửi tóm tắt lịch dạy hôm nay tới Cô Trinh (không làm hỏng luồng nếu lỗi phụ)
+  try {
+    const teacherEmail = await getTeacherEmail(teacherId);
+    await sendTeacherDailyScheduleEmail(teacherEmail, todayName, schedules);
+  } catch (e) {
+    console.error('Lỗi gửi mail lịch dạy tới cô Trinh:', e.message);
+  }
+  return {summary, todayName};
+}
+
+if (require.main === module && !onVercel && process.env.AUTO_REMINDERS === 'true') {
+  reminderJob = cron.schedule('30 7 * * *', async () => {
+    const [teachers] = await pool.execute("SELECT id FROM users WHERE role = 'teacher' AND is_active = 1");
+    for (const teacher of teachers) {
+      try {
+        const result = await sendDailyReminders(teacher.id);
+        if (result?.summary.failedCount) console.error('Nhắc lịch thất bại:', result.summary.failedCount);
+      } catch (err) {
+        console.error('Không gửi được lịch dạy:', err.message);
+      }
+    }
+  }, {timezone:'Asia/Ho_Chi_Minh', noOverlap:true});
+}
+
 // Teacher: Send reminders for all classes scheduled TODAY
 app.post('/api/teacher/send-today-reminders', authenticateToken, async (req, res) => {
   try {
     if (req.user.role !== 'teacher') return res.status(403).json({ error: 'Chỉ giáo viên có quyền' });
-    const todayName = getTodayVietnameseDay();
-
-    const [schedules] = await pool.execute(`
-      SELECT s.*, c.name as class_name, c.id as class_id
-      FROM schedules s
-      JOIN classes c ON s.class_id = c.id
-      WHERE s.day_of_week = ? AND c.teacher_id = ?
-    `, [todayName, req.user.id]);
-
-    if (schedules.length === 0) {
-      return res.status(400).json({ error: `Hôm nay (${todayName}) không có lịch dạy lớp nào.` });
-    }
-
-    const tasks = [];
-    for (const sch of schedules) {
-      const [students] = await pool.execute(`
-        SELECT u.id, u.full_name, u.email
-        FROM users u
-        JOIN class_members cm ON u.id = cm.student_id
-        WHERE cm.class_id = ?
-      `, [sch.class_id]);
-      const timeText = `${todayName} (${sch.start_time.substring(0, 5)} - ${sch.end_time.substring(0, 5)})`;
-      for (const st of students) {
-        tasks.push({ st, sch, timeText });
-      }
-    }
-
-    const studentResults = await runInBatches(tasks, 3, ({ st, sch, timeText }) =>
-      sendClassReminderEmail(st.email, st.full_name, sch.class_name, timeText, sch.room_location)
-    );
-    const summary = summarizeEmailBatchResults(studentResults);
-
-    // Gửi tóm tắt lịch dạy hôm nay tới Cô Trinh (không làm hỏng luồng nếu lỗi phụ)
-    try {
-      const teacherEmail = await getTeacherEmail();
-      await sendTeacherDailyScheduleEmail(teacherEmail, todayName, schedules);
-    } catch (e) {
-      console.error('Lỗi gửi mail lịch dạy tới cô Trinh:', e.message);
-    }
+    const result = await sendDailyReminders(req.user.id);
+    if (!result) return res.status(400).json({error:'Hôm nay không có lịch dạy.'});
+    const {summary, todayName} = result;
 
     if (summary.failedCount > 0 && summary.sentCount === 0 && summary.simulatedCount === 0) {
       return res.status(502).json({
@@ -1983,7 +2039,7 @@ async function syncInvoiceForStudent(classId, studentId, month, year, overrides 
 
   const unitPrice = overrides.unit_price !== undefined
     ? Math.max(0, parseInt(overrides.unit_price, 10) || 0)
-    : Number(cls.tuition_per_session || 60000);
+    : Number(cls.tuition_per_session ?? 60000);
   const extraFee = overrides.extra_fee !== undefined ? Math.max(0, parseInt(overrides.extra_fee, 10) || 0) : 0;
   const discount = overrides.discount !== undefined ? Math.max(0, parseInt(overrides.discount, 10) || 0) : 0;
   const note = overrides.note !== undefined ? String(overrides.note || '').trim() : '';
@@ -2215,8 +2271,12 @@ async function processSepayPayload(payload) {
 app.put('/api/classes/:id/tuition-rate', authenticateToken, async (req, res) => {
   try {
     if (req.user.role !== 'teacher') return res.status(403).json({ error: 'Chỉ giáo viên có quyền' });
-    const rate = Math.max(0, parseInt(req.body.tuition_per_session, 10) || 0);
-    await pool.execute('UPDATE classes SET tuition_per_session = ? WHERE id = ? AND teacher_id = ?', [rate, req.params.id, req.user.id]);
+    const rate = Number(req.body.tuition_per_session);
+    if (req.body.tuition_per_session == null || req.body.tuition_per_session === '' ||
+        !Number.isInteger(rate) || rate < 0 || rate > 2147483647)
+      return res.status(400).json({error:'Học phí mỗi buổi không hợp lệ.'});
+    const [updated] = await pool.execute('UPDATE classes SET tuition_per_session = ? WHERE id = ? AND teacher_id = ?', [rate, req.params.id, req.user.id]);
+    if (!updated.affectedRows) return res.status(404).json({error:'Không tìm thấy lớp học.'});
     res.json({ success: true, tuition_per_session: rate });
   } catch (err) {
     res.status(500).json({ error: err.message });
@@ -2308,6 +2368,23 @@ app.get('/api/attendance', authenticateToken, async (req, res) => {
 });
 
 // Teacher: Toggle or set attendance for 1 student on 1 date
+async function attendanceError(classId, attend_date, entries) {
+  const date = new Date(attend_date);
+  const statuses = ['none','present','makeup','absent_excused','absent_unexcused'];
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(attend_date) || !Number.isFinite(date.getTime()) ||
+      date.toISOString().slice(0,10) !== attend_date || !Array.isArray(entries) || !entries.length ||
+      entries.some(item => !item?.student_id || !statuses.includes(item.status))) {
+    return 'Kiểm tra ngày học, học sinh và trạng thái điểm danh.';
+  }
+  const ids = new Set(entries.map(item => Number(item.student_id)));
+  const [members] = await pool.execute('SELECT student_id FROM class_members WHERE class_id = ?', [classId]);
+  const allowed = new Set(members.map(row => Number(row.student_id)));
+  if (ids.size !== entries.length || [...ids].some(id => !allowed.has(id))) {
+    return 'Danh sách có học sinh trùng hoặc không thuộc lớp.';
+  }
+  return null;
+}
+
 app.post('/api/attendance/toggle', authenticateToken, async (req, res) => {
   try {
     if (req.user.role !== 'teacher') return res.status(403).json({ error: 'Chỉ giáo viên có quyền' });
@@ -2320,6 +2397,8 @@ app.post('/api/attendance/toggle', authenticateToken, async (req, res) => {
     const studentId = parseInt(student_id, 10);
     const [clsCheck] = await pool.execute('SELECT id, name, subject, grade, tuition_per_session FROM classes WHERE id = ? AND teacher_id = ?', [classId, req.user.id]);
     if (clsCheck.length === 0) return res.status(403).json({ error: 'Không có quyền trên lớp này' });
+    const error = await attendanceError(classId, attend_date, [req.body]);
+    if (error) return res.status(400).json({error});
 
     if (!status || status === 'none') {
       await pool.execute(
@@ -2358,7 +2437,9 @@ app.post('/api/attendance/bulk-day', authenticateToken, async (req, res) => {
     const [yStr, mStr] = String(attend_date).split('-');
     const month = parseInt(mStr, 10);
     const year = parseInt(yStr, 10);
-    const validEntries = entries.filter((item) => item && item.student_id);
+    const error = await attendanceError(classId, attend_date, entries);
+    if (error) return res.status(400).json({error});
+    const validEntries = entries;
 
     const toDelete = validEntries.filter((item) => !item.status || item.status === 'none').map((item) => parseInt(item.student_id, 10));
     const toUpsert = validEntries.filter((item) => item.status && item.status !== 'none');
@@ -2495,6 +2576,8 @@ app.post('/api/tuition/generate', authenticateToken, async (req, res) => {
     if (clsCheck.length === 0) return res.status(403).json({ error: 'Không có quyền trên lớp này' });
 
     if (student_id) {
+      const [members] = await pool.execute('SELECT student_id FROM class_members WHERE class_id = ? AND student_id = ?', [classId, student_id]);
+      if (!members.length) return res.status(400).json({error:'Học sinh không thuộc lớp.'});
       const synced = await syncInvoiceForStudent(classId, parseInt(student_id, 10), m, y, { unit_price, extra_fee, discount, note });
       return res.json({ success: true, ...synced });
     }

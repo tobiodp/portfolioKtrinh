@@ -1,6 +1,17 @@
 # HỆ THỐNG CLASSROOM & LANDING PAGE LỚP HỌC CÔ TRINH
 
-Trang web Landing Page kết hợp **Hệ thống Quản lý Lớp học trực tuyến (Classroom LMS)** kết nối trực tiếp với **Cơ sở dữ liệu MySQL trên Aiven Cloud**.
+Trang giới thiệu và hệ thống quản lý lớp học dùng Node.js, Express và PostgreSQL.
+
+## Kiểm thử cục bộ
+
+Mở `LapTrinhUngDungWeb.code-workspace` và chạy các lệnh sau trong thư mục `portfolioKtrinh` bằng PowerShell. Dùng Node.js 22.16 trở lên để có `node:sqlite`.
+
+```powershell
+$env:CHROME_BIN = 'C:\Program Files\Google\Chrome\Application\chrome.exe'
+npm.cmd test
+```
+
+Nếu bỏ qua biến `CHROME_BIN`, bộ test sẽ bỏ qua phần Chrome. Các kiểm thử dùng dữ liệu tạm, mô phỏng email và không cần kết nối PostgreSQL thật.
 
 ---
 
@@ -41,12 +52,9 @@ Hệ thống đã được nạp sẵn dữ liệu mẫu trong cơ sở dữ li�
 
 ---
 
-## 3. CƠ SỞ DỮ LIỆU MYSQL (AIVEN CLOUD)
+## 3. CƠ SỞ DỮ LIỆU POSTGRESQL
 
-* **Host:** `mysql-148f4d0d-thungo3011-4212.f.aivencloud.com`
-* **Port:** `23095`
-* **Database:** `cotrinh_classroom` *(Được tạo riêng biệt, bảo toàn nguyên vẹn cơ sở dữ liệu cũ của bạn)*
-* **SSL Mode:** Bật mã hóa bảo mật `REQUIRED`.
+Đặt `DATABASE_URL` trong môi trường máy chủ hoặc cấu hình các biến `DB_*` ở mục 5. Kết nối SSL được bật mặc định.
 * **Các bảng dữ liệu:**
   * `users`: Tài khoản giáo viên và học sinh (mật khẩu mã hóa Bcrypt).
   * `classes`: Các lớp học (Toán 6, Toán 7, KHTN 8...).
@@ -60,7 +68,7 @@ Hệ thống đã được nạp sẵn dữ liệu mẫu trong cơ sở dữ li�
 
 ## 4. HỆ THỐNG GỬI EMAIL NHẮC LỊCH TỰ ĐỘNG
 
-* **Cron Job ngầm:** Chạy tự động mỗi 15 phút, tự động quét thời khóa biểu hôm nay để nhắc nhở học sinh trước giờ học.
+* Đặt `AUTO_REMINDERS=true` trên một máy chủ Node.js chạy liên tục rồi khởi động lại bằng `npm start` để nhắc lịch lúc 07:30 theo giờ Việt Nam. Chỉ bật trên một tiến trình để tránh gửi trùng. Mặc định tính năng này tắt và không chạy trên Vercel. Khi chưa cấu hình SMTP hoặc webhook, hệ thống mô phỏng gửi thư.
 * **Gửi thử nghiệm:** Có sẵn nút bấm gửi thử nghiệm và lưu vào nhật ký `email_logs`.
 * **Cấu hình Gmail thật:** Tại tab *"Nhắc Lịch & Email"* trên giao diện giáo viên, cô Trinh có thể nhập tài khoản Gmail và Mật khẩu ứng dụng (App Password) của Google để gửi mail thật tới phụ huynh/học sinh bất kỳ lúc nào.
 
@@ -78,10 +86,10 @@ Dự án đã được đóng gói chuẩn production, sẵn sàng deploy lên b
    * **Build Command:** `npm install`
    * **Start Command:** `npm start`
 4. Vào mục **Environment Variables** (Biến môi trường) trên Render, thêm các khóa từ file `.env`:
-   * `DB_HOST`: `mysql-148f4d0d-thungo3011-4212.f.aivencloud.com`
-   * `DB_PORT`: `23095`
+   * `DB_HOST` là địa chỉ máy chủ PostgreSQL.
+   * `DB_PORT` mặc định là `5432`.
    * `DB_USER`: `avnadmin`
-   * `DB_PASS`: Mật khẩu database Aiven MySQL của bạn (lấy từ file .env)
+   * `DB_PASS` là mật khẩu PostgreSQL.
    * `DB_NAME`: `cotrinh_classroom`
    * `JWT_SECRET`: `cotrinh_secret_key_2026_super_safe`
    * `SMTP_USER`: Gmail của cô Trinh

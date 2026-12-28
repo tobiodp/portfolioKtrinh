@@ -9,16 +9,14 @@ const uploadImage = multer({
 }).single('image');
 
 const schema = `CREATE TABLE IF NOT EXISTS direct_messages (
-  id INT AUTO_INCREMENT PRIMARY KEY,
+  id SERIAL PRIMARY KEY,
   sender_id INT NOT NULL,
   recipient_id INT NOT NULL,
   body VARCHAR(2000) NOT NULL,
-  image_data MEDIUMBLOB NULL,
+  image_data BYTEA NULL,
   sent_at BIGINT NOT NULL,
-  seen TINYINT NOT NULL DEFAULT 0,
-  INDEX conversation (sender_id, recipient_id, id),
-  INDEX inbox (recipient_id, seen, sender_id)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`;
+  seen SMALLINT NOT NULL DEFAULT 0
+)`;
 
 // Resolve both roles from active accounts and current class membership.
 const contacts = `SELECT DISTINCT peer.id, peer.full_name, peer.username
@@ -37,13 +35,17 @@ module.exports = function messages(pool, server, secret) {
   async function initialize() {
     await pool.execute(schema);
     try {
+      await pool.execute('CREATE INDEX IF NOT EXISTS idx_dm_conversation ON direct_messages (sender_id, recipient_id, id)');
+      await pool.execute('CREATE INDEX IF NOT EXISTS idx_dm_inbox ON direct_messages (recipient_id, seen, sender_id)');
+    } catch (_) {}
+    try {
       await pool.execute('SELECT image_data FROM direct_messages LIMIT 0');
     } catch (error) {
-      if (error.code !== 'ER_BAD_FIELD_ERROR') throw error;
+      if (error.code !== 'ER_BAD_FIELD_ERROR' && error.code !== '42703') throw error;
       try {
-        await pool.execute('ALTER TABLE direct_messages ADD COLUMN image_data MEDIUMBLOB NULL');
+        await pool.execute('ALTER TABLE direct_messages ADD COLUMN image_data BYTEA NULL');
       } catch (migrationError) {
-        if (migrationError.code !== 'ER_DUP_FIELDNAME') throw migrationError;
+        if (migrationError.code !== 'ER_DUP_FIELDNAME' && migrationError.code !== '42701') throw migrationError;
       }
     }
   }

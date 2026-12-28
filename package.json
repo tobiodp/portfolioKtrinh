@@ -5,6 +5,7 @@
   "type": "commonjs",
   "main": "server.js",
   "scripts": {
+    "test": "node --test",
     "start": "node server.js",
     "seed": "node seed.js"
   },
